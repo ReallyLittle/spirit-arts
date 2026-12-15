@@ -602,6 +602,26 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    /** Texture sheet for the 3D straw doll model (32×32; model UV units are 2 px). */
+    static Canvas dollModelSheet() {
+        Canvas cv = new Canvas("straw_doll_model", 32, 32);
+        for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) {        // vertical stalks
+            int k = x % 3, n = (x * 5 + y * 3) % 7;
+            int col = k == 0 ? STRAW_DK : n == 0 ? STRAW_LT : (y + x * 4) % 9 == 0 ? 0xFFB09858 : STRAW;
+            cv.set(x, y, col);
+            cv.set(16 + y, x, col);                                         // same, turned sideways
+        }
+        for (int x = 0; x < 16; x++) for (int y = 16; y < 20; y++)          // twisted rope
+            cv.set(x, y, (x + y) % 3 == 0 ? 0xFF2E2416 : (x + y) % 3 == 1 ? ROPE : 0xFF6A5534);
+        for (int x = 16; x < 20; x++) for (int y = 16; y < 20; y++) {
+            cv.set(x, y, y == 16 ? 0xFFDDE0E8 : 0xFF9095A0);                 // nail metal
+            cv.set(x + 4, y, (x + y) % 2 == 0 ? 0xFF8A1010 : 0xFFB01818);   // blood
+            cv.set(x + 8, y, (x + y) % 2 == 0 ? STRAW_DK : 0xFF7A6638);      // tuft straw
+            cv.set(x + 12, y, 0xFF5A5E68);                                  // nail head
+        }
+        return cv;
+    }
+
     static Canvas nailItem() {
         Canvas cv = new Canvas("nail", 16, 16);
         cv.map(3, 2, new String[]{
@@ -880,6 +900,7 @@ public class ArtGenerator {
         save(nailItem(), TEXTURES.resolve("item/nail.png"));
         save(bloodNailItem(), TEXTURES.resolve("item/blood_nail.png"));
         save(dollItem(), TEXTURES.resolve("item/straw_doll.png"));
+        save(dollModelSheet(), TEXTURES.resolve("item/straw_doll_model.png"));
 
         // Particles
         Path particles = TEXTURES.resolve("particle");
