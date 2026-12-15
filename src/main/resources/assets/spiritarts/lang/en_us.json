@@ -12,20 +12,13 @@
   "ability.spiritarts.spatial.attract": "Attract",
   "ability.spiritarts.spatial.infinity_barrier": "Infinity Barrier",
 
-  "hud.spiritarts.no_technique": "No Innate Technique",
-  "hud.spiritarts.reinforcing": "REINFORCED",
-  "hud.spiritarts.ability_ready": "%s · %s",
-  "hud.spiritarts.ability_cooldown": "%s %ss",
-  "hud.spiritarts.ability_on": "%s [ON]",
 
   "message.spiritarts.soul_strike": "CRITICAL SOUL STRIKE!",
   "message.spiritarts.no_technique": "You have no Innate Technique.",
   "message.spiritarts.cooldown": "%s is recovering (%ss)",
   "message.spiritarts.not_enough_se": "Not enough Spirit Energy (needs %s)",
   "message.spiritarts.toggle_depleted": "%s collapsed: Spirit Energy depleted",
-  "message.spiritarts.ultimate_threshold": "Your Reality Dome needs at least %s%% Spirit Energy",
   "message.spiritarts.dome_unavailable": "Reality Domes are not built yet (Step 3).",
-  "message.spiritarts.technique_awakened": "Your Innate Technique has awakened: %s",
 
   "command.spiritarts.set": "Spirit Energy set to %s / %s",
   "command.spiritarts.technique_set": "Innate Technique set to %s",
