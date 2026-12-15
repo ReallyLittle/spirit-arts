@@ -43,7 +43,13 @@ final class ScreenPages {
             String stats = fill("screen.spiritarts.stats.dome", values);
             String meta = locked ? tr("screen.spiritarts.locked") + " · " + stats : stats;
             entries.add(new ScreenPage.Entry(AbilityText.dome(d.id()), meta, locked ? LOCKED : META,
-                    fill(AbilityText.key("dome", d.id()) + ".desc", values)));
+                    fill(AbilityText.key("dome", d.id()) + ".desc", values)));        } else if (ClientDefinitions.ability(t.domeId()) instanceof ClientInfo.Ability u) {
+            // An ultimate ability instead of a dome (Straw Doll's Mass Resonance).
+            boolean locked = !t.id().equals(ClientSpiritState.techniqueId)
+                    || ClientSpiritState.domeState == DomeAccess.State.LOCKED;
+            String stats = tr("screen.spiritarts.stats.ultimate");
+            entries.add(new ScreenPage.Entry(AbilityText.ability(u.id()), locked ? tr("screen.spiritarts.locked") + " · " + stats : stats,
+                    locked ? LOCKED : META, fill(AbilityText.key("ability", u.id()) + ".desc", u.placeholders())));
         }
         return new ScreenPage(title, AbilityText.technique(t.id()), t.icon(),
                 tr(AbilityText.key("technique", t.id()) + ".desc"), entries);

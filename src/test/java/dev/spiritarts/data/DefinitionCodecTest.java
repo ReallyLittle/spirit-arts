@@ -92,4 +92,12 @@ class DefinitionCodecTest {
         assertEquals(0.4f, b.simpleDomain().drainPerTick());
         assertEquals(120, b.simpleDomain().holdTicks());
     }
+
+    @Test
+    void drawbacksAreOptional() {
+        assertEquals(java.util.List.of(), decode(TechniqueDefinition.CODEC,
+                "{\"abilities\":[\"a:b\"],\"ultimate\":\"a:d\",\"icon\":\"a:e\"}").result().orElseThrow().drawbacks());
+        assertEquals(java.util.List.of(net.minecraft.util.Identifier.of("a", "x")), decode(TechniqueDefinition.CODEC,
+                "{\"abilities\":[\"a:b\"],\"ultimate\":\"a:d\",\"icon\":\"a:e\",\"drawbacks\":[\"a:x\"]}").result().orElseThrow().drawbacks());
+    }
 }

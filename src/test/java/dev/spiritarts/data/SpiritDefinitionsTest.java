@@ -109,4 +109,14 @@ class SpiritDefinitionsTest {
         assertEquals(first.technique(TECH).ability(0).id(), second.technique(TECH).ability(0).id());
         assertEquals(9.0, ((RepulseParams) second.ability(REPULSE).params()).radius());
     }
+
+    @Test
+    void abilityCanBeTheUltimate() {
+        List<String> errors = new ArrayList<>();
+        Map<Identifier, JsonElement> tech = Map.of(TECH, json("{\"abilities\":[\"spiritarts:spatial/repulse\"],\"ultimate\":\"spiritarts:spatial/attract\",\"icon\":\"spiritarts:icon/technique/spatial_manipulation\"}"));
+        SpiritDefinitions defs = SpiritDefinitions.build(validAbilities(), tech, Map.of(), null, errors::add);
+        assertNotNull(defs.technique(TECH), errors.toString());
+        assertNull(defs.technique(TECH).dome());
+        assertEquals(ATTRACT, defs.technique(TECH).ultimateAbility().id());
+    }
 }

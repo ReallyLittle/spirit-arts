@@ -52,7 +52,11 @@ public final class TechniqueManager {
                 if (data.burnoutTicks() > 0) deny(player); // Burnout: the technique is overheated
                 else activate(player, data, technique.ability(data.selectedAbility()));
             }
-            case ULTIMATE -> DomeCasting.press(player);
+            case ULTIMATE -> {
+                if (technique.dome() != null) DomeCasting.press(player);
+                else if (!data.domeUnlocked() || data.burnoutTicks() > 0) deny(player);
+                else activate(player, data, technique.ultimateAbility());
+            }
         }
         SpiritEnergy.sync(player);
     }

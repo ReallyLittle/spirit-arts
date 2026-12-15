@@ -98,11 +98,12 @@ public final class SpiritDefinitions {
                 continue;
             }
             DomeDefinition dome = domes.get(def.ultimate());
-            if (dome == null) {
-                errorLog.accept(skip("technique", id, "unknown or invalid dome " + def.ultimate()));
+            ResolvedAbility<?> ultimateAbility = dome == null ? abilities.get(def.ultimate()) : null;
+            if (dome == null && ultimateAbility == null) {
+                errorLog.accept(skip("technique", id, "unknown or invalid ultimate " + def.ultimate()));
                 continue;
             }
-            techniques.put(id, new ResolvedTechnique(id, def, List.copyOf(list), def.ultimate(), dome));
+            techniques.put(id, new ResolvedTechnique(id, def, List.copyOf(list), def.ultimate(), dome, ultimateAbility));
         }
         return new SpiritDefinitions(abilities, techniques, domes, basics);
     }

@@ -41,7 +41,7 @@ public final class DomeCasting {
         }
         SpiritData data = SpiritEnergy.get(player);
         ResolvedTechnique t = TechniqueManager.techniqueOf(player);
-        if (t == null || !data.domeUnlocked() || data.burnoutTicks() > 0 || isWindingUp(player)) {
+        if (t == null || t.dome() == null || !data.domeUnlocked() || data.burnoutTicks() > 0 || isWindingUp(player)) {
             deny(player);
             return;
         }
@@ -76,7 +76,7 @@ public final class DomeCasting {
     private static void finish(ServerPlayerEntity p) {
         WINDUP.remove(p.getUuid());
         ResolvedTechnique t = TechniqueManager.techniqueOf(p);
-        ResolvedDome<?> dome = t == null ? null : DomeTypes.resolve(t.domeId(), t.dome());
+        ResolvedDome<?> dome = t == null || t.dome() == null ? null : DomeTypes.resolve(t.domeId(), t.dome());
         if (dome == null || DomeManager.activeOf(p).isPresent() || !DomeManager.canOpen(p, dome.definition().radius())) {
             deny(p);
             return;

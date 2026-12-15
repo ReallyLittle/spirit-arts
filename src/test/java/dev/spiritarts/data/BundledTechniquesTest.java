@@ -22,7 +22,9 @@ class BundledTechniquesTest {
             JsonObject json = read("technique/" + t);
             assertTrue(TechniqueDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().isPresent(), t);
             for (var a : json.getAsJsonArray("abilities")) read("ability/" + a.getAsString().substring("spiritarts:".length()));
-            read("dome/" + json.get("ultimate").getAsString().substring("spiritarts:".length()));
+            String ultimate = json.get("ultimate").getAsString().substring("spiritarts:".length());
+            boolean dome = BundledTechniquesTest.class.getResource("/data/spiritarts/spiritarts/dome/" + ultimate + ".json") != null;
+            read((dome ? "dome/" : "ability/") + ultimate);
         }
     }
 }

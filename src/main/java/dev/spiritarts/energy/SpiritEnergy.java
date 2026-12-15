@@ -70,7 +70,7 @@ public final class SpiritEnergy {
         var active = DomeManager.activeOf(player);
         DomeAccess.State dome = technique == null ? DomeAccess.State.LOCKED : DomeAccess.state(d.domeUnlocked(),
                 d.burnoutTicks(), active.isPresent(), DomeCasting.isWindingUp(player), d.fraction(),
-                technique.dome().seCostFraction());
+                technique.ultimateCostFraction());
         ServerPlayNetworking.send(player, new SyncSpiritPayload(
                 d.currentSe(), d.maxSe(), d.techniqueId(), d.selectedAbility(),
                 d.reinforcementActive(), zone == null ? 0 : zone.getDuration(), cooldowns, activeMask,
