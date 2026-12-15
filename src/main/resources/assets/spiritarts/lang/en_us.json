@@ -37,7 +37,7 @@
   "ability.spiritarts.spatial.infinity_barrier.desc": "While active, space thickens around you: projectiles slow to a stop within {field_radius} blocks, enemies can never quite reach you, and each hit it stops costs {block_cost} SE. Drains {drain} SE per second. Press again to turn it off.",
   "ability.spiritarts.spatial.infinity_barrier.summary": "Nothing can touch you.",
   "dome.spiritarts.sensory_void": "Sensory Void",
-  "dome.spiritarts.sensory_void.desc": "Your Domain. Raises a sphere of void that overloads everyone inside, so your attacks can't miss. Costs {percent}% of your max SE; if you don't have enough, the rest is paid in health.",
+  "dome.spiritarts.sensory_void.desc": "Your Domain Expansion. Press {key} and hold a {windup}-second hand sign — any hit breaks it, and nothing is spent. Then a black sphere with a {radius}-block radius closes around you for up to {seconds}, and everyone inside is trapped. Your abilities can't miss anyone trapped: Repulse hits them all, Attract locks on. Sensory Void floods everyone inside with endless sensation: they can't move, fight or use abilities — except anyone touching you. It lingers after the dome ends: 1 second for every 3 spent inside, up to {linger}. Press {key} again to close it early. The wall can't be broken from inside, but {wall} damage from outside shatters it. If another dome overlaps yours, they clash: neither sure-hit works until one barrier breaks, and hitting the other caster speeds it up. Costs {percent}% of your max SE; any shortfall is paid in health, half a heart per {backlash}% missing. Afterwards your technique burns out for {burnout}: no abilities and no dome. Simple Domain still works.",
   "basics.spiritarts.reinforcement": "Reinforcement",
   "basics.spiritarts.reinforcement.stats": "{drain} SE/s",
   "basics.spiritarts.reinforcement.summary": "Hold {key} to strengthen your body.",
@@ -59,7 +59,7 @@
   "screen.spiritarts.none_available": "No Innate Techniques are available. A server admin needs to check the server's datapacks.",
   "screen.spiritarts.stats.cost": "{cost} SE · {cooldown}s",
   "screen.spiritarts.stats.toggle": "toggle · {drain} SE/s",
-  "screen.spiritarts.stats.dome": "{percent}% of max SE",
+  "screen.spiritarts.stats.dome": "{percent}% of max SE · {radius} blocks · up to {seconds}",
   "entity.spiritarts.gravity_orb": "Gravity Orb",
   "screen.spiritarts.viewer_title": "Your Innate Technique",
   "screen.spiritarts.basics_name": "Spirit Energy",
@@ -78,5 +78,5 @@
   "basics.spiritarts.simple_domain": "Simple Domain",
   "basics.spiritarts.simple_domain.stats": "{radius} blocks · {drain} SE/s",
   "basics.spiritarts.simple_domain.summary": "Hold {sneak} + {key} to block a dome's sure-hit.",
-  "basics.spiritarts.simple_domain.desc": "Crouch ({sneak}) and hold {key} to raise a small circle, {radius} blocks wide, around your feet. Inside it, a dome's sure-hit can't reach you — Sensory Void won't freeze you. You must stand still on the ground: moving or jumping breaks it. It drains {drain} SE per second, and a dome wears it down: it holds about {hold} seconds against a normal dome, less against a stronger one. You can still raise it during Burnout."
+  "basics.spiritarts.simple_domain.desc": "Crouch ({sneak}) and hold {key} to raise a small circle with a {radius}-block radius around your feet. Inside it, a dome's sure-hit can't reach you — Sensory Void won't freeze you. You must stand still on the ground: moving or jumping breaks it. It drains {drain} SE per second, and a dome wears it down: it holds about {hold} seconds against a normal dome, less against a stronger one. You can still raise it during Burnout."
 }

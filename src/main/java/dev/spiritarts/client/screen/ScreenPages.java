@@ -8,6 +8,8 @@ import dev.spiritarts.client.SpiritKeybinds;
 import dev.spiritarts.data.BasicsDefinition;
 import dev.spiritarts.network.ClientInfo;
 import net.minecraft.client.MinecraftClient;
+import dev.spiritarts.client.ClientSpiritState;
+import dev.spiritarts.dome.DomeAccess;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -33,9 +35,14 @@ final class ScreenPages {
         }
         ClientInfo.Dome d = ClientDefinitions.dome(t.domeId());
         if (d != null) {
-            Map<String, String> values = Map.of("percent", NumberText.of(d.seCostFraction() * 100));
-            String meta = tr("screen.spiritarts.locked") + " · " + fill("screen.spiritarts.stats.dome", values);
-            entries.add(new ScreenPage.Entry(AbilityText.dome(d.id()), meta, LOCKED,
+            Map<String, String> values = DomeText.values(d, ClientSpiritState.burnoutTotal,
+                    SpiritKeybinds.ULTIMATE.getBoundKeyLocalizedText().getString());
+            // Unlocked only for your own technique, once a server admin has unlocked your dome.
+            boolean locked = !t.id().equals(ClientSpiritState.techniqueId)
+                    || ClientSpiritState.domeState == DomeAccess.State.LOCKED;
+            String stats = fill("screen.spiritarts.stats.dome", values);
+            String meta = locked ? tr("screen.spiritarts.locked") + " · " + stats : stats;
+            entries.add(new ScreenPage.Entry(AbilityText.dome(d.id()), meta, locked ? LOCKED : META,
                     fill(AbilityText.key("dome", d.id()) + ".desc", values)));
         }
         return new ScreenPage(title, AbilityText.technique(t.id()), t.icon(),
