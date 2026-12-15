@@ -54,6 +54,10 @@ public final class PickerManager {
         }
         ResolvedTechnique technique = defs.technique(choice);
         TechniqueManager.setTechnique(player, choice);
+        if (technique.hasDrawback(dev.spiritarts.ability.doll.OffhandLock.DRAWBACK)) { // Straw Doll starts with nails
+            net.minecraft.item.ItemStack nails = new net.minecraft.item.ItemStack(dev.spiritarts.registry.ModItems.NAIL, 32);
+            if (!player.getInventory().insertStack(nails)) player.dropItem(nails, false);
+        }
         clear(player);
         AwakeningCeremony.start(player, technique);
     }

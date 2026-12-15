@@ -1,0 +1,6 @@
+{
+  "type": "spiritarts:resonance",
+  "se_cost": 80,
+  "cooldown_ticks": 240,
+  "icon": "spiritarts:icon/ability/resonance"
+}

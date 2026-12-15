@@ -43,7 +43,7 @@ public class ArtGenerator {
     static final class Canvas {
         final int w, h;
         final int[] px;
-        final String name;
+        String name;
 
         Canvas(String name, int w, int h) { this.name = name; this.w = w; this.h = h; this.px = new int[w * h]; }
 
@@ -574,6 +574,131 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    // ---- Straw Doll ----
+    static final int STRAW = 0xFFC8B070, STRAW_DK = 0xFF9A8248, STRAW_LT = 0xFFE0CC8C, ROPE = 0xFF4E3E26;
+
+    /** Fills a rect with straw: vertical stalks in three tones. */
+    static void straw(Canvas cv, int x, int y, int w, int h, boolean across) {
+        for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) {
+            int k = across ? j : i;
+            int col = k % 3 == 0 ? STRAW_DK : (k * 7 + (across ? i : j) / 5) % 5 == 0 ? STRAW_LT : STRAW;
+            cv.set(x + i, y + j, col);
+        }
+    }
+
+    /** The big doll on the Resonance screen (64×96, sections in DollSections). */
+    static Canvas dollScreen() {
+        Canvas cv = new Canvas("straw_doll_screen", 64, 96);
+        straw(cv, 2, 25, 60, 13, true);          // arms
+        straw(cv, 23, 22, 18, 37, false);         // torso
+        straw(cv, 24, 3, 16, 19, false);          // head
+        straw(cv, 20, 58, 11, 36, false);         // legs
+        straw(cv, 33, 58, 11, 36, false);
+        int[][] ropes = {{24, 4, 16}, {24, 19, 16}, {23, 23, 18}, {23, 40, 18}, {23, 56, 18}, {20, 70, 11}, {33, 70, 11},
+                {20, 91, 11}, {33, 91, 11}};
+        for (int[] r : ropes) cv.rect(r[0], r[1], r[2], 2, ROPE);
+        cv.rect(4, 25, 2, 13, ROPE); cv.rect(58, 25, 2, 13, ROPE);
+        cv.rect(14, 25, 1, 13, ROPE); cv.rect(49, 25, 1, 13, ROPE);
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas nailItem() {
+        Canvas cv = new Canvas("nail", 16, 16);
+        cv.map(3, 2, new String[]{
+                "kkkkk.....",
+                "kwwwk.....",
+                "kkkkk.....",
+                "..k.......",
+                "..kw......",
+                "...kw.....",
+                "....kw....",
+                ".....kw...",
+                "......kw..",
+                ".......kw.",
+                "........k.",
+        }, 'k', c(0x6A6E78), 'w', c(0xC8CCD6));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas bloodNailItem() {
+        Canvas cv = nailItem();
+        cv.name = "blood_nail";
+        int[][] drops = {{11, 9}, {12, 10}, {12, 11}, {11, 12}, {10, 8}, {13, 12}, {12, 13}};
+        for (int[] d : drops) cv.set(d[0], d[1], c(0xB02020));
+        return cv;
+    }
+
+    static Canvas dollItem() {
+        Canvas cv = new Canvas("straw_doll_item", 16, 16);
+        cv.map(1, 1, new String[]{
+                ".....hhhh.....",
+                ".....hhhh.....",
+                ".....rrrr.....",
+                "aaaaaattaaaaaa",
+                "arrraattaarrra",
+                "aaaaaattaaaaaa",
+                ".....tttt.....",
+                ".....rrrr.....",
+                ".....tttt.....",
+                "....ll..ll....",
+                "....ll..ll....",
+                "....rr..rr....",
+                "....ll..ll....",
+        }, 'h', c(STRAW_LT), 'a', c(STRAW), 't', c(STRAW), 'l', c(STRAW_DK), 'r', c(ROPE));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconStrawDoll() { Canvas cv = dollItem(); cv.name = "icon_straw_doll"; cv.set(10, 6, c(0xC8CCD6)); cv.set(11, 5, c(0x6A6E78)); return cv; }
+
+    static Canvas iconHammerFlick() {
+        Canvas cv = new Canvas("hammer_flick", 16, 16);
+        cv.map(1, 1, new String[]{
+                "hhhh..........",
+                "hhhh..........",
+                ".ww...........",
+                ".ww....s......",
+                ".ww......s....",
+                ".ww.........kk",
+                ".ww.......kkw.",
+                ".ww.....kkw...",
+                ".ww...kkw.....",
+                ".ww...........",
+                ".ww...........",
+        }, 'h', c(0x8A8E98), 'w', c(0x8A5A30), 's', c(0xFFF0A0), 'k', c(0x6A6E78));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconResonance() {
+        Canvas cv = dollItem();
+        cv.name = "resonance";
+        for (int i = 0; i < 5; i++) cv.set(12 - i, 2 + i, c(0xC8CCD6));
+        cv.set(7, 7, c(0xD02020)); cv.set(8, 7, c(0xD02020)); cv.set(7, 8, c(0xB01818));
+        return cv;
+    }
+
+    static Canvas iconMassResonance() {
+        Canvas cv = iconResonance();
+        cv.name = "mass_resonance";
+        int[][] nails = {{2, 3}, {13, 9}, {3, 11}};
+        for (int[] n : nails) { cv.set(n[0], n[1], c(0xC8CCD6)); cv.set(n[0] + 1, n[1] + 1, c(0xD02020)); }
+        return cv;
+    }
+
+    static Canvas effectIcon(String name, int col, int col2) {
+        Canvas cv = dollItem();
+        cv.name = name;
+        Canvas out = new Canvas(name, 18, 18);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int p = cv.px[y * 16 + x];
+            if (p != 0) out.set(x + 1, y + 1, p);
+        }
+        int[][] marks = name.equals("disarmed") ? new int[][]{{2, 6}, {3, 6}, {14, 6}, {15, 6}}
+                : name.equals("stunned") ? new int[][]{{6, 13}, {7, 13}, {10, 13}, {11, 13}}
+                : new int[][]{{8, 3}, {9, 3}, {8, 4}, {9, 4}};
+        for (int[] m : marks) { out.set(m[0], m[1], col); out.set(m[0], m[1] + 1, col2); }
+        return out;
+    }
+
     static Canvas iconSensoryVoid() {
         Canvas cv = dome("sensory_void", VOID, 16);
         // the eye inside the dome
@@ -744,6 +869,17 @@ public class ArtGenerator {
         save(overloaded(), TEXTURES.resolve("mob_effect/overloaded.png"));
         save(jackpotEffect(), TEXTURES.resolve("mob_effect/jackpot.png"));
         save(exhaustedEffect(), TEXTURES.resolve("mob_effect/exhausted.png"));
+        save(effectIcon("disarmed", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/disarmed.png"));
+        save(effectIcon("stunned", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/stunned.png"));
+        save(effectIcon("cursed", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/cursed.png"));
+        sprite("icon/technique/straw_doll", iconStrawDoll());
+        sprite("icon/ability/hammer_flick", iconHammerFlick());
+        sprite("icon/ability/resonance", iconResonance());
+        sprite("icon/ability/mass_resonance", iconMassResonance());
+        save(dollScreen(), TEXTURES.resolve("gui/straw_doll.png"));
+        save(nailItem(), TEXTURES.resolve("item/nail.png"));
+        save(bloodNailItem(), TEXTURES.resolve("item/blood_nail.png"));
+        save(dollItem(), TEXTURES.resolve("item/straw_doll.png"));
 
         // Particles
         Path particles = TEXTURES.resolve("particle");

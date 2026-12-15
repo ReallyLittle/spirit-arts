@@ -1,0 +1,6 @@
+{
+  "abilities": ["spiritarts:doll/hammer_flick", "spiritarts:doll/resonance"],
+  "ultimate": "spiritarts:doll/mass_resonance",
+  "icon": "spiritarts:icon/technique/straw_doll",
+  "drawbacks": ["spiritarts:offhand_doll"]
+}
