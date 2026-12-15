@@ -487,6 +487,30 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    /** Overloaded (Sensory Void's paralysis): a pale burst of static. */
+    static Canvas overloaded() {
+        Canvas cv = new Canvas("overloaded", 18, 18);
+        cv.map(1, 1, new String[]{
+                "......w.........",
+                "..w...W...w.....",
+                "...W..W..W......",
+                "....W.W.W....w..",
+                ".w...WWW........",
+                "..WWWWkWWWW.....",
+                ".....WWW....w...",
+                "....W.W.W.......",
+                "...W..W..W......",
+                "..w...W...w..w..",
+                "......w.........",
+                "...........w....",
+                "..w......w......",
+                "........w...w...",
+                "....w...........",
+                "................",
+        }, 'W', c(0xF4F6FF), 'w', c(0xA8B8E8), 'k', c(0x2A2440));
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconReinforcement() {
         Canvas cv = new Canvas("reinforcement", 16, 16);
         for (int n = 0; n < 2; n++) {
@@ -613,6 +637,7 @@ public class ArtGenerator {
         sprite("icon/basics/soul_strike", iconSoulStrike());
         sprite("icon/basics/in_the_zone", zoneFlame("in_the_zone_icon", 16));
         save(zoneFlame("in_the_zone", 18), TEXTURES.resolve("mob_effect/in_the_zone.png"));
+        save(overloaded(), TEXTURES.resolve("mob_effect/overloaded.png"));
 
         // Particles
         Path particles = TEXTURES.resolve("particle");

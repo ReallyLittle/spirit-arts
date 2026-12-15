@@ -18,6 +18,7 @@ import dev.spiritarts.dome.DomeProtection;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.dome.sensory.SensoryVoid;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.registry.ModSounds;
@@ -64,6 +65,7 @@ public final class SpiritArts implements ModInitializer {
         ModCriteria.init();
         ModEntities.init();
         ModBlocks.init();
+        SensoryVoid.init();
         SpatialAbilities.init();
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
@@ -132,6 +134,7 @@ public final class SpiritArts implements ModInitializer {
     }
 
     private static ActionResult lock(PlayerEntity player) {
+        if (player.hasStatusEffect(ModEffects.OVERLOADED)) return ActionResult.FAIL; // Sensory Void: can't act
         return player instanceof ServerPlayerEntity sp && PickerManager.isPicking(sp) ? ActionResult.FAIL : ActionResult.PASS;
     }
 }

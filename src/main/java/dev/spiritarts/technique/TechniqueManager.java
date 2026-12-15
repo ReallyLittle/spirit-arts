@@ -8,6 +8,7 @@ import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.data.TechniqueDefinition;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.registry.ModEffects;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.energy.SpiritToggles;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,6 +33,10 @@ public final class TechniqueManager {
 
     public static void handleInput(ServerPlayerEntity player, AbilityInput input) {
         if (!player.isAlive() || player.isSpectator() || PickerManager.isPicking(player)) return;
+        if (player.hasStatusEffect(ModEffects.OVERLOADED)) { // Sensory Void: no techniques either
+            deny(player);
+            return;
+        }
         ResolvedTechnique technique = techniqueOf(player);
         if (technique == null) {
             deny(player);

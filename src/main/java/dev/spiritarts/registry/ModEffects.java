@@ -12,5 +12,8 @@ public final class ModEffects {
     public static final RegistryEntry<StatusEffect> IN_THE_ZONE =
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("in_the_zone"), new InTheZoneEffect());
 
+    public static final RegistryEntry<StatusEffect> OVERLOADED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("overloaded"), new OverloadedEffect());
+
     public static void init() {}
 }

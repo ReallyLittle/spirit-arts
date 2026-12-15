@@ -12,6 +12,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import dev.spiritarts.registry.ModEffects;
 
 /**
  * Pixel-art HUD above the hunger bar: ten Spirit Energy pips, the three ability slots and the dome icon.
@@ -38,7 +39,9 @@ public final class SpiritHud {
     static void render(DrawContext ctx, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        if (player == null || client.options.hudHidden || player.isSpectator() || !ClientSpiritState.received) return;
+        if (player == null || client.options.hudHidden || player.isSpectator()) return;
+        if (player.hasStatusEffect(ModEffects.OVERLOADED)) drawOverload(ctx, player.age);
+        if (!ClientSpiritState.received) return;
 
         boolean statusBars = client.interactionManager != null && client.interactionManager.hasStatusBars();
         int mountRows = 0;
@@ -55,6 +58,19 @@ public final class SpiritHud {
         if (technique == null) return;
         drawSlots(ctx, l, technique, player.age);
         drawDome(ctx, l, player.age);
+    }
+
+    /** Sensory Void: white static and a pale wash over everything — too much to take in. */
+    private static void drawOverload(DrawContext ctx, int age) {
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        ctx.fill(0, 0, w, h, 0x30DDE6FF);
+        long seed = age * 0x9E3779B97F4A7C15L;
+        for (int i = 0; i < 260; i++) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            int x = (int) ((seed >>> 33) % w), y = (int) ((seed >>> 13) % h);
+            int a = 0x60 + (int) ((seed >>> 5) & 0x7F);
+            ctx.fill(x, y, x + 1, y + 1, (a << 24) | 0xFFFFFF);
+        }
     }
 
     private static void drawPips(DrawContext ctx, HudLayout.Layout l, int age) {

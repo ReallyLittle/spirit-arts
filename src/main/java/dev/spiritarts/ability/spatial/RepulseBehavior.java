@@ -1,5 +1,8 @@
 package dev.spiritarts.ability.spatial;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.List;
 import dev.spiritarts.registry.ModSounds;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.config.SpiritServerConfig;
@@ -26,12 +29,16 @@ public class RepulseBehavior implements AbilityBehavior<RepulseParams> {
         ServerWorld world = caster.getServerWorld();
         Vec3d center = caster.getPos().add(0, caster.getHeight() * 0.5, 0);
 
-        for (LivingEntity target : Targeting.livingAround(caster, center, cfg.radius())) {
+        // Inside your own dome the blast can't miss: everyone the sure-hit reaches takes it at full strength.
+        List<LivingEntity> sureHit = Targeting.sureHitTargets(caster);
+        Set<LivingEntity> targets = new LinkedHashSet<>(Targeting.livingAround(caster, center, cfg.radius()));
+        targets.addAll(sureHit);
+        for (LivingEntity target : targets) {
             Vec3d away = target.getPos().subtract(caster.getPos());
             double dist = Math.max(0.5, away.length());
             Vec3d dir = new Vec3d(away.x, 0, away.z).normalize();
             if (dir.lengthSquared() < 1e-4) dir = caster.getRotationVec(1f).multiply(1, 0, 1).normalize();
-            double falloff = 1.0 - MathHelper.clamp(dist / cfg.radius(), 0, 0.8);
+            double falloff = sureHit.contains(target) ? 1.0 : 1.0 - MathHelper.clamp(dist / cfg.radius(), 0, 0.8);
             target.setVelocity(dir.multiply(cfg.strength() * falloff).add(0, 0.55 * falloff + 0.2, 0));
             target.velocityModified = true;
             target.damage(caster.getDamageSources().indirectMagic(caster, caster), (float) cfg.damage() * (float) falloff);

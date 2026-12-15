@@ -85,6 +85,7 @@ public final class DomeManager {
         MinecraftServer server = world.getServer();
         Vec3d center = caster.getPos().add(0, 1, 0);
         ActiveDome d = new ActiveDome(UUID.randomUUID(), caster.getUuid(), world.getRegistryKey(), center, dome);
+        d.setServerWorld(world);
         int r = d.radius();
 
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(center, center).expand(r),

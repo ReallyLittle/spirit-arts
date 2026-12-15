@@ -2,6 +2,7 @@ package dev.spiritarts.dome;
 
 import dev.spiritarts.data.DomeDefinition;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -32,6 +33,7 @@ public final class ActiveDome {
     /** The newer dome of a clash: it uses the older dome's wall and places no blocks of its own. */
     private boolean nested;
     private BarrierSnapshot snapshot;
+    @Nullable private ServerWorld serverWorld;
 
     public ActiveDome(UUID id, UUID owner, RegistryKey<World> world, Vec3d center, ResolvedDome<?> dome) {
         this.id = id;
@@ -67,6 +69,10 @@ public final class ActiveDome {
     void setClashWith(@Nullable ActiveDome other) { clashWith = other; }
     public boolean nested() { return nested; }
     void setNested(boolean v) { nested = v; }
+
+    /** The live world, once the dome is open (null in tests). */
+    @Nullable public ServerWorld serverWorld() { return serverWorld; }
+    void setServerWorld(ServerWorld w) { serverWorld = w; }
 
     public BarrierSnapshot snapshot() { return snapshot; }
     void setSnapshot(BarrierSnapshot s) { snapshot = s; }

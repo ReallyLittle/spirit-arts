@@ -1,5 +1,9 @@
 package dev.spiritarts.ability.spatial;
 
+import dev.spiritarts.combat.Targeting;
+import java.util.List;
+import net.minecraft.entity.LivingEntity;
+
 import dev.spiritarts.registry.ModSounds;
 import dev.spiritarts.entity.GravityOrbEntity;
 import dev.spiritarts.energy.SpiritData;
@@ -20,7 +24,12 @@ public class AttractBehavior implements AbilityBehavior<AttractParams> {
         Vec3d look = caster.getRotationVec(1f);
         Vec3d point;
         HitResult hit = caster.raycast(cfg.range(), 0f, false);
-        if (hit.getType() == HitResult.Type.BLOCK) {
+        // Inside your own dome the orb locks onto a trapped target instead of where you aim.
+        List<LivingEntity> sureHit = Targeting.sureHitTargets(caster);
+        int lock = Targeting.lockOn(eye, look, sureHit.stream().map(e -> e.getBoundingBox().getCenter()).toList());
+        if (lock >= 0) {
+            point = sureHit.get(lock).getBoundingBox().getCenter();
+        } else if (hit.getType() == HitResult.Type.BLOCK) {
             // Sit just in front of the surface we hit.
             point = ((BlockHitResult) hit).getPos().subtract(look.multiply(1.2));
         } else {
