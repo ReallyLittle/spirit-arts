@@ -1,8 +1,0 @@
-{
-  "type": "spiritarts:rough_energy",
-  "se_cost": 30,
-  "drain_per_tick": 0.5,
-  "cooldown_ticks": 60,
-  "icon": "spiritarts:icon/ability/rough_energy",
-  "params": { "attack_bonus": 3.0 }
-}
