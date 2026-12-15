@@ -6,26 +6,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TechniqueScreenLayoutTest {
     @Test
-    void layoutCentredAt1080p() {
+    void windowCentredAt1080p() {
         TechniqueScreenLayout.Layout l = TechniqueScreenLayout.compute(480, 270);
-        assertEquals(256, l.panelW());
-        assertEquals(220, l.panelH());
-        assertEquals((480 - 256) / 2, l.panelX(), 1);
-        int top = l.tabsY(), bottom = l.panelY() + l.panelH();
-        assertEquals(270 / 2.0, (top + bottom) / 2.0, 1.0);
+        assertEquals((480 - 176) / 2, l.left());
+        assertEquals((270 - 182) / 2, l.top());
+    }
+
+    /** Title above, window, and the button below must all be on screen at the smallest scaled size. */
+    @Test
+    void everythingFitsSmallestScreen() {
+        TechniqueScreenLayout.Layout l = TechniqueScreenLayout.compute(320, 240);
+        assertTrue(l.titleY() >= 2, "title not cut off at the top: " + l.titleY());
+        assertTrue(l.buttonY() + 20 <= 240, "button on screen");
+        assertTrue(l.left() - 40 >= 0 && l.left() + 176 + 40 <= 320, "arrows on screen");
+        assertTrue(l.titleY() + 9 <= l.top(), "title clear of the window");
     }
 
     @Test
-    void layoutFitsSmallestScreen() {
-        TechniqueScreenLayout.Layout l = TechniqueScreenLayout.compute(320, 240);
-        assertTrue(l.tabsY() >= 0, "tabs on screen");
-        assertTrue(l.panelX() >= 0 && l.panelX() + l.panelW() <= 320, "panel fits horizontally");
-        assertTrue(l.panelY() + l.panelH() <= 240, "panel fits vertically");
-        assertEquals(5, l.rowY().length);
-        for (int y : l.rowY()) {
-            assertTrue(y >= l.panelY() && y + TechniqueScreenLayout.ROW_HEIGHT <= l.panelY() + l.panelH(),
-                    "row " + y + " inside panel");
-        }
-        for (int i = 1; i < 5; i++) assertTrue(l.rowY()[i] - l.rowY()[i - 1] >= 18, "rows at least 18 apart");
+    void scrollThumbTravelsTheTrack() {
+        TechniqueScreenLayout.Layout l = TechniqueScreenLayout.compute(480, 270);
+        assertEquals(l.top() + 36, l.thumbY(0, 100));
+        assertEquals(l.top() + 36 + 105, l.thumbY(100, 100));
+        assertEquals(l.top() + 36, l.thumbY(0, 0), "nothing to scroll: thumb rests at the top");
     }
 }

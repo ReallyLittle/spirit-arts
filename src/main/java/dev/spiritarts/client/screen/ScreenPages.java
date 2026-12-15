@@ -1,0 +1,89 @@
+package dev.spiritarts.client.screen;
+
+import dev.spiritarts.SpiritArts;
+import dev.spiritarts.ability.AbilityText;
+import dev.spiritarts.ability.NumberText;
+import dev.spiritarts.client.ClientDefinitions;
+import dev.spiritarts.client.SpiritKeybinds;
+import dev.spiritarts.data.BasicsDefinition;
+import dev.spiritarts.network.ClientInfo;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Builds the pages the technique screen shows, with every number filled in from the server's definitions. */
+final class ScreenPages {
+    private ScreenPages() {}
+
+    static final int META = 0x8AB4F8;
+    static final int LOCKED = 0xD16A6A;
+
+    static ScreenPage technique(Text title, ClientInfo.Technique t) {
+        List<ScreenPage.Entry> entries = new ArrayList<>();
+        for (var abilityId : t.abilities()) {
+            ClientInfo.Ability a = ClientDefinitions.ability(abilityId);
+            if (a == null) continue;
+            String key = AbilityText.key("ability", a.id());
+            String meta = fill(a.toggle() ? "screen.spiritarts.stats.toggle" : "screen.spiritarts.stats.cost", a.placeholders());
+            entries.add(new ScreenPage.Entry(AbilityText.ability(a.id()), meta, META, fill(key + ".desc", a.placeholders())));
+        }
+        ClientInfo.Dome d = ClientDefinitions.dome(t.domeId());
+        if (d != null) {
+            Map<String, String> values = Map.of("percent", NumberText.of(d.seCostFraction() * 100));
+            String meta = tr("screen.spiritarts.locked") + " · " + fill("screen.spiritarts.stats.dome", values);
+            entries.add(new ScreenPage.Entry(AbilityText.dome(d.id()), meta, LOCKED,
+                    fill(AbilityText.key("dome", d.id()) + ".desc", values)));
+        }
+        return new ScreenPage(title, AbilityText.technique(t.id()), t.icon(),
+                tr(AbilityText.key("technique", t.id()) + ".desc"), entries);
+    }
+
+    static ScreenPage basics() {
+        BasicsDefinition b = ClientDefinitions.basics();
+        String key = SpiritKeybinds.REINFORCE.getBoundKeyLocalizedText().getString();
+        List<ScreenPage.Entry> entries = List.of(
+                entry("reinforcement", Map.of(
+                        "key", key,
+                        "drain", NumberText.of(b.reinforcement().drainPerTick() * 20),
+                        "attack", NumberText.of(b.reinforcement().attackBonus()),
+                        "reduction", NumberText.of(b.reinforcement().damageReduction() * 100))),
+                entry("soul_strike", Map.of(
+                        "window", seconds(b.soulStrike().windowTicks()),
+                        "chance", NumberText.of(b.soulStrike().randomChance() * 100),
+                        "restore", NumberText.of(b.soulStrike().seRestoreFraction() * 100),
+                        "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0))),
+                entry("in_the_zone", Map.of(
+                        "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0),
+                        "regen", NumberText.of(b.energy().zoneRegenMultiplier()))));
+        return new ScreenPage(Text.translatable("screen.spiritarts.basics_title"),
+                Text.translatable("screen.spiritarts.basics_name"), SpiritArts.id("icon/basics/reinforcement"),
+                tr("screen.spiritarts.basics_desc"), entries);
+    }
+
+    static ScreenPage empty(Text title) {
+        return new ScreenPage(title, Text.translatable("screen.spiritarts.none_name"),
+                SpiritArts.id("icon/dome/sensory_void"), tr("screen.spiritarts.none_available"), List.of());
+    }
+
+    private static ScreenPage.Entry entry(String name, Map<String, String> values) {
+        String key = "basics.spiritarts." + name;
+        return new ScreenPage.Entry(Text.translatable(key), fill(key + ".stats", values), META, fill(key + ".desc", values));
+    }
+
+    private static String fill(String key, Map<String, String> values) {
+        return DescriptionFormatter.fill(tr(key), values);
+    }
+
+    private static String tr(String key) {
+        return Text.translatable(key).getString();
+    }
+
+    /** Short times like 0.15 s keep two decimals; NumberText would round them to 0.2. */
+    private static String seconds(double ticks) {
+        String s = String.format(Locale.ROOT, "%.2f", ticks / 20.0);
+        return s.replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+}

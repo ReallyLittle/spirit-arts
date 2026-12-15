@@ -1,35 +1,33 @@
 package dev.spiritarts.client.screen;
 
-/** Where the technique screen's panel, tabs and rows go for a given (scaled) screen size. */
+/** The technique screen's geometry, laid out like the Origins picker: a 176x182 window centred on screen. */
 public final class TechniqueScreenLayout {
     private TechniqueScreenLayout() {}
 
-    public static final int PANEL_W = 256;
-    public static final int PANEL_H = 220;
-    /** How far the tab strip sticks out above the panel. */
-    public static final int TAB_RISE = 28;
-    /** Height of one ability/dome row's content (two text lines). */
-    public static final int ROW_HEIGHT = 20;
-    /** Offset from the panel top where the first ability row may start (header + description + divider). */
-    public static final int CONTENT_TOP = 64;
-    private static final int MARGIN = 4;
-    private static final int BOTTOM_PAD = 6;
-    private static final int MIN_SPACING = 18;
+    public static final int W = 176, H = 182;
+    /** Content column: x offset, text wrap width, first line, and the visible band (window-relative). */
+    public static final int CONTENT_X = 18, WRAP = 128, CONTENT_TOP = 46, VIEW_TOP = 38, VIEW_BOTTOM = 172;
+    public static final int SLOT_X = 155, SLOT_Y = 35, SLOT_H = 134;
+    public static final int THUMB_X = 156, THUMB_W = 6, THUMB_H = 27;
+    private static final int THUMB_TRAVEL = SLOT_H - THUMB_H - 2;
 
-    /** @param rowY rowY[0] is the header; rowY[1..3] the abilities; rowY[4] the dome */
-    public record Layout(int panelX, int panelY, int panelW, int panelH, int[] rowY, int tabsY) {}
+    public record Layout(int left, int top) {
+        public int titleY() { return top - 15; }
+        public int buttonY() { return top + H + 5; }
+
+        public int thumbY(float scroll, float maxScroll) {
+            float f = maxScroll <= 0 ? 0 : Math.min(1f, Math.max(0f, scroll / maxScroll));
+            return top + SLOT_Y + 1 + Math.round(THUMB_TRAVEL * f);
+        }
+
+        /** Scroll position for a thumb whose top is dragged to {@code thumbTop}. */
+        public float scrollFor(double thumbTop, float maxScroll) {
+            double f = (thumbTop - (top + SLOT_Y + 1)) / THUMB_TRAVEL;
+            return (float) (Math.min(1, Math.max(0, f)) * maxScroll);
+        }
+    }
 
     public static Layout compute(int screenW, int screenH) {
-        int panelH = Math.min(PANEL_H, screenH - TAB_RISE - 2 * MARGIN);
-        int groupH = TAB_RISE + panelH;
-        int tabsY = Math.max(0, (screenH - groupH) / 2);
-        int panelY = tabsY + TAB_RISE;
-        int panelX = (screenW - PANEL_W) / 2;
-
-        int spacing = Math.max(MIN_SPACING, (panelH - CONTENT_TOP - BOTTOM_PAD) / 4);
-        int[] rowY = new int[5];
-        rowY[0] = panelY + 8;
-        for (int i = 1; i < 5; i++) rowY[i] = panelY + CONTENT_TOP + (i - 1) * spacing;
-        return new Layout(panelX, panelY, PANEL_W, panelH, rowY, tabsY);
+        return new Layout((screenW - W) / 2, (screenH - H) / 2);
     }
 }

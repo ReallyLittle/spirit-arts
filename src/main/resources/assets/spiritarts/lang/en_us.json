@@ -57,13 +57,14 @@
   "screen.spiritarts.picker_title": "Choose your Innate Technique",
   "screen.spiritarts.awaken": "Awaken",
   "screen.spiritarts.locked": "Locked",
-  "screen.spiritarts.tab.technique": "Technique",
-  "screen.spiritarts.tab.basics": "Basics",
   "screen.spiritarts.basics_title": "The Basics",
-  "screen.spiritarts.basics_desc": "Every sorcerer can do these, whatever their technique. Hover a row to see exactly how it works.",
+  "screen.spiritarts.basics_desc": "Every sorcerer can do these, whatever their technique. Use the arrows to go back to your technique.",
   "screen.spiritarts.none_available": "No Innate Techniques are available. A server admin needs to check the server's datapacks.",
   "screen.spiritarts.stats.cost": "{cost} SE · {cooldown}s",
   "screen.spiritarts.stats.toggle": "toggle · {drain} SE/s",
   "screen.spiritarts.stats.dome": "{percent}% of max SE",
-  "entity.spiritarts.gravity_orb": "Gravity Orb"
+  "entity.spiritarts.gravity_orb": "Gravity Orb",
+  "screen.spiritarts.viewer_title": "Your Innate Technique",
+  "screen.spiritarts.basics_name": "Spirit Energy",
+  "screen.spiritarts.none_name": "Nothing to awaken"
 }

@@ -267,6 +267,38 @@ public class ArtGenerator {
         return cv.outline(c(0x202020));
     }
 
+    // ---------------------------------------------------------------- dark screen (Origins-style layout)
+    /** Raised dark box: black rim with rounded corners, light top-left bevel, dark bottom-right bevel. */
+    static Canvas darkRaised(String name, int w, int h, int fill, int light, int dark) {
+        Canvas cv = new Canvas(name, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int cx = Math.min(x, w - 1 - x), cy = Math.min(y, h - 1 - y);
+            if (cx + cy < 2) continue;
+            if (cx == 0 || cy == 0 || (cx == 1 && cy == 1)) { cv.set(x, y, c(0x000000)); continue; }
+            boolean tl = x == 1 || y == 1, br = x == w - 2 || y == h - 2;
+            cv.set(x, y, tl && !br ? light : br && !tl ? dark : fill);
+        }
+        return cv;
+    }
+
+    /** Sunken dark box: dark top-left edge, light bottom-right edge. */
+    static Canvas darkInset(String name, int w, int h, int fill, int light, int dark) {
+        Canvas cv = new Canvas(name, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            boolean tl = x == 0 || y == 0, br = x == w - 1 || y == h - 1;
+            cv.set(x, y, tl && !br ? dark : br && !tl ? light : fill);
+        }
+        return cv;
+    }
+
+    static Canvas window() {
+        Canvas cv = darkRaised("window", 176, 182, c(0x141418), c(0x4A4A56), c(0x060608));
+        // a thin inner frame, like Origins' border
+        for (int x = 4; x < 172; x++) { cv.set(x, 4, c(0x24242C)); cv.set(x, 177, c(0x24242C)); }
+        for (int y = 4; y < 178; y++) { cv.set(4, y, c(0x24242C)); cv.set(171, y, c(0x24242C)); }
+        return cv;
+    }
+
     // ---------------------------------------------------------------- icons (16x16)
     static Canvas iconSpatial() {
         Canvas cv = new Canvas("spatial_manipulation", 16, 16);
@@ -448,20 +480,11 @@ public class ArtGenerator {
         sprite("hud/dome_burnout", burnout.outline(OUTLINE));
 
         // Screen
-        sprite("screen/panel", panel("panel", 64, 64, c(0xC6C6C6), false));
-        text(SPRITES.resolve("screen/panel.png.mcmeta"),
-                "{\"gui\":{\"scaling\":{\"type\":\"nine_slice\",\"width\":64,\"height\":64,\"border\":4}}}\n");
-        sprite("screen/tab", panel("tab", 28, 32, c(0xA8A8A8), false));
-        sprite("screen/tab_selected", panel("tab_selected", 28, 32, c(0xC6C6C6), true));
-        sprite("screen/arrow_left", arrow("arrow_left", false, false));
-        sprite("screen/arrow_right", arrow("arrow_right", true, false));
-        sprite("screen/arrow_left_highlighted", arrow("arrow_left_highlighted", false, true));
-        sprite("screen/arrow_right_highlighted", arrow("arrow_right_highlighted", true, true));
-        Canvas divider = new Canvas("divider", 1, 2);
-        divider.set(0, 0, c(0x555555));
-        divider.set(0, 1, c(0xFFFFFF));
-        sprite("screen/divider", divider);
-        text(SPRITES.resolve("screen/divider.png.mcmeta"), "{\"gui\":{\"scaling\":{\"type\":\"stretch\"}}}\n");
+        sprite("screen/window", window());
+        sprite("screen/name_plate", darkInset("name_plate", 150, 26, c(0x1C1C22), c(0x3A3A46), c(0x050507)));
+        sprite("screen/scroll_slot", darkInset("scroll_slot", 8, 134, c(0x0B0B0E), c(0x34343E), c(0x020203)));
+        sprite("screen/scroll_thumb", darkRaised("scroll_thumb", 6, 27, c(0x5A5A68), c(0x8E8E9E), c(0x30303A)));
+        sprite("screen/scroll_thumb_pressed", darkRaised("scroll_thumb_pressed", 6, 27, c(0x74748A), c(0xB0B0C4), c(0x40404C)));
 
         // Icons
         sprite("icon/technique/spatial_manipulation", iconSpatial());

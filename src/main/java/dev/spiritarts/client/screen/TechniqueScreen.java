@@ -6,53 +6,46 @@ import dev.spiritarts.client.ClientSpiritState;
 import dev.spiritarts.network.ChooseTechniquePayload;
 import dev.spiritarts.network.ClientInfo;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import static dev.spiritarts.client.screen.TechniqueScreenLayout.*;
+
 /**
- * The technique screen. PICKER is the mandatory first-join choice (no Esc, one tab, Awaken button); VIEWER shows
- * the player's own technique and the Basics tab.
+ * The technique screen, laid out like the Origins picker. PICKER is the mandatory first-join choice (no Esc, arrows
+ * between techniques, Awaken button); VIEWER shows your technique and the Basics, switched with the arrows.
  */
 public class TechniqueScreen extends Screen {
     public enum Mode { PICKER, VIEWER }
 
-    private static final Identifier PANEL = SpiritArts.id("screen/panel");
-    private static final Identifier TAB = SpiritArts.id("screen/tab");
-    private static final Identifier TAB_SELECTED = SpiritArts.id("screen/tab_selected");
-    private static final Identifier ARROW_LEFT = SpiritArts.id("screen/arrow_left");
-    private static final Identifier ARROW_RIGHT = SpiritArts.id("screen/arrow_right");
-    private static final Identifier ARROW_LEFT_HI = SpiritArts.id("screen/arrow_left_highlighted");
-    private static final Identifier ARROW_RIGHT_HI = SpiritArts.id("screen/arrow_right_highlighted");
-    private static final int TAB_W = 28, TAB_H = 32, TAB_STEP = 29;
-    private static final int ARROW_W = 14, ARROW_H = 22;
+    private static final Identifier WINDOW = SpiritArts.id("screen/window");
+    private static final Identifier NAME_PLATE = SpiritArts.id("screen/name_plate");
+    private static final Identifier SCROLL_SLOT = SpiritArts.id("screen/scroll_slot");
+    private static final Identifier SCROLL_THUMB = SpiritArts.id("screen/scroll_thumb");
+    private static final Identifier SCROLL_THUMB_PRESSED = SpiritArts.id("screen/scroll_thumb_pressed");
+    private static final int BODY = 0xCCCCCC, HEADING = 0xFFFFFF, LINE = 12, ENTRY_GAP = 8;
     private static final int CLOSE_DELAY_TICKS = 15;
 
     private final Mode mode;
-    private final List<ScreenTab> tabs = new ArrayList<>();
-    private int selectedTab;
-    private int techniqueIndex;
-    private TechniqueScreenLayout.Layout layout;
-    @Nullable private ButtonWidget awaken;
+    private int index;
+    private float scroll, maxScroll;
+    private boolean dragging;
+    private double dragOffset;
+    private Layout layout;
+    @Nullable private ButtonWidget mainButton;
     private int closeIn = -1;
-    @Nullable private List<OrderedText> tooltip;
 
     public TechniqueScreen(Mode mode) {
-        super(Text.translatable(mode == Mode.PICKER ? "screen.spiritarts.picker_title" : "screen.spiritarts.tab.technique"));
+        super(Text.translatable(mode == Mode.PICKER ? "screen.spiritarts.picker_title" : "screen.spiritarts.viewer_title"));
         this.mode = mode;
-        tabs.add(new TechniqueTab(this));
-        if (mode == Mode.VIEWER) tabs.add(new BasicsTab(this));
     }
 
     public Mode mode() { return mode; }
@@ -60,39 +53,64 @@ public class TechniqueScreen extends Screen {
     /** True during the short pause after Awaken is pressed. */
     public boolean isClosing() { return closeIn >= 0; }
 
-    @Nullable
-    ClientInfo.Technique shownTechnique() {
-        if (mode == Mode.VIEWER) return ClientDefinitions.technique(ClientSpiritState.techniqueId);
-        List<ClientInfo.Technique> all = ClientDefinitions.techniques();
-        return all.isEmpty() ? null : all.get(Math.floorMod(techniqueIndex, all.size()));
+    private int pageCount() {
+        return mode == Mode.PICKER ? ClientDefinitions.techniques().size() : 2;
     }
 
-    TechniqueScreenLayout.Layout layout() { return layout; }
-    TextRenderer font() { return textRenderer; }
-    void showTooltip(List<OrderedText> lines) { tooltip = lines; }
+    @Nullable
+    private ClientInfo.Technique pickedTechnique() {
+        List<ClientInfo.Technique> all = ClientDefinitions.techniques();
+        return all.isEmpty() ? null : all.get(Math.floorMod(index, all.size()));
+    }
+
+    private ScreenPage page() {
+        if (mode == Mode.PICKER) {
+            ClientInfo.Technique t = pickedTechnique();
+            return t == null ? ScreenPages.empty(title) : ScreenPages.technique(title, t);
+        }
+        if (Math.floorMod(index, 2) == 1) return ScreenPages.basics();
+        ClientInfo.Technique own = ClientDefinitions.technique(ClientSpiritState.techniqueId);
+        return own == null ? ScreenPages.empty(title) : ScreenPages.technique(title, own);
+    }
 
     @Override
     protected void init() {
         layout = TechniqueScreenLayout.compute(width, height);
-        if (mode == Mode.PICKER) {
-            awaken = ButtonWidget.builder(Text.translatable("screen.spiritarts.awaken"), b -> awaken())
-                    .dimensions(layout.panelX() + layout.panelW() - 8 - 64, layout.rowY()[0], 64, 20).build();
-            awaken.active = closeIn < 0 && shownTechnique() != null;
-            addDrawableChild(awaken);
+        int left = layout.left();
+        if (pageCount() > 1) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> turn(-1))
+                    .dimensions(left - 40, height / 2 - 10, 20, 20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> turn(1))
+                    .dimensions(left + W + 20, height / 2 - 10, 20, 20).build());
         }
+        if (mode == Mode.PICKER) {
+            mainButton = ButtonWidget.builder(Text.translatable("screen.spiritarts.awaken"), b -> awaken())
+                    .dimensions(left + 38, layout.buttonY(), 100, 20).build();
+            mainButton.active = closeIn < 0 && pickedTechnique() != null;
+        } else {
+            mainButton = ButtonWidget.builder(Text.translatable("gui.done"), b -> close())
+                    .dimensions(left + 38, layout.buttonY(), 100, 20).build();
+        }
+        addDrawableChild(mainButton);
+    }
+
+    private void turn(int by) {
+        if (closeIn >= 0) return;
+        index += by;
+        scroll = 0;
     }
 
     private void awaken() {
-        ClientInfo.Technique t = shownTechnique();
+        ClientInfo.Technique t = pickedTechnique();
         if (t == null || closeIn >= 0) return;
         ClientPlayNetworking.send(new ChooseTechniquePayload(t.id()));
-        if (awaken != null) awaken.active = false;
+        if (mainButton != null) mainButton.active = false;
         closeIn = CLOSE_DELAY_TICKS;
     }
 
     @Override
     public void tick() {
-        if (awaken != null && closeIn < 0) awaken.active = shownTechnique() != null;
+        if (mode == Mode.PICKER && mainButton != null && closeIn < 0) mainButton.active = pickedTechnique() != null;
         if (closeIn > 0 && --closeIn == 0) close();
     }
 
@@ -101,76 +119,95 @@ public class TechniqueScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.renderBackground(ctx, mouseX, mouseY, delta);
-        if (tabs.size() > 1) {
-            for (int i = 0; i < tabs.size(); i++) if (i != selectedTab) drawTab(ctx, i, false);
-        }
-        ctx.drawGuiTexture(PANEL, layout.panelX(), layout.panelY(), layout.panelW(), layout.panelH());
-        if (tabs.size() > 1) drawTab(ctx, selectedTab, true);
-    }
-
-    private void drawTab(DrawContext ctx, int i, boolean selected) {
-        int x = layout.panelX() + i * TAB_STEP;
-        int y = selected ? layout.tabsY() : layout.tabsY() + 2;
-        ctx.drawGuiTexture(selected ? TAB_SELECTED : TAB, x, y, TAB_W, TAB_H);
-        ctx.drawGuiTexture(tabs.get(i).icon(), x + 6, y + (selected ? 9 : 8), 16, 16);
+        ctx.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        tooltip = null;
-        super.render(ctx, mouseX, mouseY, delta);
-        if (mode == Mode.PICKER) {
-            ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, layout.tabsY() + 10, 0xFFFFFF);
-            if (showArrows()) {
-                ctx.drawGuiTexture(overLeft(mouseX, mouseY) ? ARROW_LEFT_HI : ARROW_LEFT, leftArrowX(), arrowY(), ARROW_W, ARROW_H);
-                ctx.drawGuiTexture(overRight(mouseX, mouseY) ? ARROW_RIGHT_HI : ARROW_RIGHT, rightArrowX(), arrowY(), ARROW_W, ARROW_H);
+        super.render(ctx, mouseX, mouseY, delta); // dark backdrop + buttons
+        ScreenPage page = page();
+        int left = layout.left(), top = layout.top();
+
+        ctx.drawGuiTexture(WINDOW, left, top, W, H);
+        drawContent(ctx, page, left, top);
+        ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
+        ctx.drawGuiTexture(page.icon(), left + 15, top + 15, 16, 16);
+        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 118), left + 36, top + 19, HEADING);
+        ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
+
+        ctx.drawGuiTexture(SCROLL_SLOT, left + SLOT_X, top + SLOT_Y, 8, SLOT_H);
+        boolean overThumb = overThumb(mouseX, mouseY);
+        ctx.drawGuiTexture(dragging || overThumb ? SCROLL_THUMB_PRESSED : SCROLL_THUMB,
+                left + THUMB_X, layout.thumbY(scroll, maxScroll), THUMB_W, THUMB_H);
+    }
+
+    /** The scrolling list, clipped to the window's content band. */
+    private void drawContent(DrawContext ctx, ScreenPage page, int left, int top) {
+        int x = left + CONTENT_X;
+        int y0 = top + CONTENT_TOP;
+        int y = y0 - Math.round(scroll);
+        ctx.enableScissor(left + 6, top + VIEW_TOP, left + SLOT_X - 2, top + VIEW_BOTTOM);
+        for (OrderedText line : textRenderer.wrapLines(Text.literal(page.intro()), WRAP)) {
+            ctx.drawTextWithShadow(textRenderer, line, x + 2, y, BODY);
+            y += LINE;
+        }
+        y += ENTRY_GAP;
+        for (ScreenPage.Entry e : page.entries()) {
+            for (OrderedText line : textRenderer.wrapLines(e.heading().copy().formatted(Formatting.UNDERLINE), WRAP)) {
+                ctx.drawTextWithShadow(textRenderer, line, x, y, HEADING);
+                y += LINE;
             }
+            if (e.meta() != null) {
+                for (OrderedText line : textRenderer.wrapLines(Text.literal(e.meta()), WRAP)) {
+                    ctx.drawTextWithShadow(textRenderer, line, x + 2, y, e.metaColor());
+                    y += LINE;
+                }
+            }
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(e.body()), WRAP)) {
+                ctx.drawTextWithShadow(textRenderer, line, x + 2, y, BODY);
+                y += LINE;
+            }
+            y += ENTRY_GAP;
         }
-        tabs.get(selectedTab).render(ctx, layout.panelX(), layout.panelY(), layout.panelW(), layout.panelH(), mouseX, mouseY, delta);
-        if (tabs.size() > 1) {
-            int i = tabAt(mouseX, mouseY);
-            if (i >= 0) ctx.drawTooltip(textRenderer, tabs.get(i).title(), mouseX, mouseY);
-        }
-        if (tooltip != null) ctx.drawOrderedTooltip(textRenderer, tooltip, mouseX, mouseY);
+        ctx.disableScissor();
+        int contentHeight = (y + Math.round(scroll)) - y0;
+        maxScroll = Math.max(0, contentHeight - (VIEW_BOTTOM - CONTENT_TOP) + 4);
+        scroll = Math.min(scroll, maxScroll);
+    }
+
+    private boolean overThumb(double mx, double my) {
+        int tx = layout.left() + THUMB_X, ty = layout.thumbY(scroll, maxScroll);
+        return mx >= tx && mx < tx + THUMB_W && my >= ty && my < ty + THUMB_H;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        scroll = Math.max(0, Math.min(maxScroll, scroll - (float) vertical * LINE));
+        return true;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            int i = tabs.size() > 1 ? tabAt(mouseX, mouseY) : -1;
-            if (i >= 0 && i != selectedTab) {
-                selectedTab = i;
-                click();
-                return true;
-            }
-            if (mode == Mode.PICKER && showArrows() && closeIn < 0) {
-                if (overLeft(mouseX, mouseY)) { techniqueIndex--; click(); return true; }
-                if (overRight(mouseX, mouseY)) { techniqueIndex++; click(); return true; }
-            }
+        if (button == 0 && maxScroll > 0 && overThumb(mouseX, mouseY)) {
+            dragging = true;
+            dragOffset = mouseY - layout.thumbY(scroll, maxScroll);
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    private static void click() {
-        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1f));
-    }
-
-    private int tabAt(double mx, double my) {
-        for (int i = 0; i < tabs.size(); i++) {
-            int x = layout.panelX() + i * TAB_STEP;
-            if (mx >= x && mx < x + TAB_W && my >= layout.tabsY() && my < layout.panelY()) return i;
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        if (dragging) {
+            scroll = layout.scrollFor(mouseY - dragOffset, maxScroll);
+            return true;
         }
-        return -1;
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
     }
 
-    private boolean showArrows() { return ClientDefinitions.techniques().size() > 1; }
-    private int leftArrowX() { return layout.panelX() - ARROW_W - 4; }
-    private int rightArrowX() { return layout.panelX() + layout.panelW() + 4; }
-    private int arrowY() { return layout.panelY() + layout.panelH() / 2 - ARROW_H / 2; }
-    private boolean overLeft(double mx, double my) { return in(mx, my, leftArrowX(), arrowY()); }
-    private boolean overRight(double mx, double my) { return in(mx, my, rightArrowX(), arrowY()); }
-    private static boolean in(double mx, double my, int x, int y) {
-        return mx >= x && mx < x + ARROW_W && my >= y && my < y + ARROW_H;
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        dragging = false;
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 }
