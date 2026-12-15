@@ -5,7 +5,7 @@ import net.minecraft.util.Identifier;
 
 import java.util.List;
 
-/** A technique with its three abilities and its dome fully resolved. */
+/** A technique with its abilities (1 to 3) and its dome fully resolved. */
 public record ResolvedTechnique(Identifier id, TechniqueDefinition definition, List<ResolvedAbility<?>> abilities,
                                 Identifier domeId, DomeDefinition dome) {
     public ResolvedAbility<?> ability(int index) {

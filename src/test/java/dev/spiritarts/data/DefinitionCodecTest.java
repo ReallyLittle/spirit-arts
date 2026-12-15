@@ -28,10 +28,18 @@ class DefinitionCodecTest {
     }
 
     @Test
-    void techniqueRejectsTwoAbilities() {
+    void techniqueAcceptsTwoAbilities() {
         DataResult<TechniqueDefinition> result = decode(TechniqueDefinition.CODEC,
                 "{\"abilities\":[\"a:b\",\"a:c\"],\"ultimate\":\"a:d\",\"icon\":\"a:e\"}");
-        assertTrue(result.error().isPresent());
+        assertTrue(result.result().isPresent());
+    }
+
+    @Test
+    void techniqueRejectsNoAbilitiesOrFour() {
+        assertTrue(decode(TechniqueDefinition.CODEC,
+                "{\"abilities\":[],\"ultimate\":\"a:d\",\"icon\":\"a:e\"}").error().isPresent());
+        assertTrue(decode(TechniqueDefinition.CODEC,
+                "{\"abilities\":[\"a:b\",\"a:c\",\"a:f\",\"a:g\"],\"ultimate\":\"a:d\",\"icon\":\"a:e\"}").error().isPresent());
     }
 
     @Test

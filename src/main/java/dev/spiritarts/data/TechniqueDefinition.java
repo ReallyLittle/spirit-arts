@@ -7,13 +7,14 @@ import net.minecraft.util.Identifier;
 
 import java.util.List;
 
-/** A technique as written in {@code data/<ns>/spiritarts/technique/<id>.json}: exactly 3 abilities and a dome. */
+/** A technique as written in {@code data/<ns>/spiritarts/technique/<id>.json}: 1 to 3 abilities and a dome. */
 public record TechniqueDefinition(List<Identifier> abilities, Identifier ultimate, Identifier icon) {
+    /** The most abilities a technique can have (the HUD has this many slots). */
     public static final int ABILITY_COUNT = 3;
 
     private static final Codec<List<Identifier>> ABILITY_LIST = Identifier.CODEC.listOf().validate(list ->
-            list.size() == ABILITY_COUNT ? DataResult.success(list)
-                    : DataResult.error(() -> "A technique needs exactly " + ABILITY_COUNT + " abilities, got " + list.size()));
+            !list.isEmpty() && list.size() <= ABILITY_COUNT ? DataResult.success(list)
+                    : DataResult.error(() -> "A technique needs 1 to " + ABILITY_COUNT + " abilities, got " + list.size()));
 
     public static final Codec<TechniqueDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             ABILITY_LIST.fieldOf("abilities").forGetter(TechniqueDefinition::abilities),

@@ -61,7 +61,7 @@ public final class SpiritEnergy {
         int activeMask = 0;
         ResolvedTechnique technique = SpiritDefinitions.current().technique(d.techniqueId());
         if (technique != null) {
-            for (int i = 0; i < TechniqueDefinition.ABILITY_COUNT; i++) {
+            for (int i = 0; i < technique.abilities().size(); i++) {
                 ResolvedAbility<?> a = technique.ability(i);
                 cooldowns[i] = d.cooldown(a.id());
                 if (d.isToggleActive(a.id())) activeMask |= 1 << i;

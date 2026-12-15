@@ -45,7 +45,7 @@ public final class TechniqueManager {
         SpiritData data = SpiritEnergy.get(player);
         switch (input) {
             case CYCLE -> {
-                data.setSelectedAbility(Math.floorMod(data.selectedAbility() + 1, TechniqueDefinition.ABILITY_COUNT));
+                data.setSelectedAbility(Math.floorMod(data.selectedAbility() + 1, technique.abilities().size()));
                 player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.4f, 1.6f);
             }
             case ACTIVATE -> {
