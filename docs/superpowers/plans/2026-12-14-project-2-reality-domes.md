@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Domes that work like the show's Domain Expansions: a 1 s hand sign, an 18-block black hemisphere that traps
+**Goal:** Domes that work like the show's Domain Expansions: a 1 s hand sign, an 18-block black sphere (fully surrounding, above and below ground — owner decision 2026-12-14) that traps
 everything inside, sure-hit abilities, Sensory Void's paralysis that lingers, clashes, breaking in from outside, Burnout,
 and Simple Domain as the counter.
 
@@ -28,7 +28,10 @@ small pure classes so they are unit-tested.
   drain 0.4 SE/tick, hold 120 ticks ÷ refinement, Burnout 3000 ticks (server config `burnout_ticks`).
 - No text on the in-game HUD; every dome and Simple Domain number is explained in the technique screen.
 - Art comes from `tools/art/ArtGenerator.java`; sounds are own sound events pointing at vanilla audio.
-- No new library dependencies.
+- One library dependency, by owner request ("use open-source mods instead of building the whole system"): **Veil** 4.5.2
+  (FoundryMC, LGPL-3.0, `foundry.veil:veil-fabric-1.21.1`, maven.blamejared.com), bundled with `include` so players install
+  nothing extra. It draws the dome (Task 7). Needs Loom 1.16.3 → Gradle 9.4.0. No open-source domain mod exists to reuse
+  (ProjectJJK, ExpansionJJK are All Rights Reserved).
 - Pure rule classes have no Minecraft world access, so tests run without a server.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
@@ -71,9 +74,9 @@ small pure classes so they are unit-tested.
     `domeUnlocked()/setDomeUnlocked(boolean)`, `burnoutTicks()/setBurnoutTicks(int)`, `tickBurnout()`.
   - `ClientInfo.Dome` gains `radius, maxDurationTicks, windupTicks, wallHp, refinement, backlashPctPerHp` for screen text.
   - `DomeShape.shell(int radius, int minY, int maxY, int centerY) -> List<BlockPos>` offsets (relative to the centre
-    block): hemisphere surface (y ≥ 0, `r-0.5 ≤ |p| < r+0.5`) plus the floor disk at y = −1 (`|p.xz| < r+0.5`),
-    no duplicates, dropping offsets whose world Y is outside `[minY, maxY]`.
-  - `DomeShape.contains(Vec3d center, double radius, Vec3d pos) -> boolean` (y ≥ center.y − 1 and distance < radius).
+    block): full sphere surface (`r-0.5 ≤ |p| < r+0.5`), no duplicates, dropping offsets whose world Y is outside
+    `[minY, maxY]`.
+  - `DomeShape.contains(Vec3d center, double radius, Vec3d pos) -> boolean` (distance < radius).
   - `DomeCost.of(float se, float maxSe, float costFraction, float pctPerHp) -> Cost(float seAfter, int healthLoss)`.
   - `Linger.ticks(int exposedTicks) -> int` = min(200, exposed / 3).
   - `ClashMath.wearPerTick(float otherRefinement, float otherSeFraction) -> float` = refinement × (0.5 + 0.5 × f) × 0.4;
@@ -339,8 +342,10 @@ unlocked false, burnout 0) and `roundTrip` (true, 1234 survive).
     boolean inside, float clashOwn, float clashOther)` — sent to each player every 5 ticks for domes within 128 blocks,
     and immediately on open/close. `inside` = that player is trapped in or owns it.
   - `ClientDomes` holds the latest views; `DomeRenderer` (WorldRenderEvents.AFTER_TRANSLUCENT) draws each dome as a
-    32×16-segment hemisphere: outside → outward faces with `shell.png` (opaque); inside → inward faces with the type's
-    interior texture (`textures/dome/<type path>.png`), slowly rotating UVs for drifting stars.
+    32×32-segment full sphere through a Veil render type (`assets/spiritarts/pinwheel/rendertypes/dome.json`) with a
+    Veil shader (`pinwheel/shaders/program/dome.json`): outside → outward faces, near-black with a faint sheen;
+    inside → inward faces with the type's interior (Sensory Void: black with drifting stars, animated by
+    `VeilRenderTime`), covering the whole view since the sphere surrounds the player.
   - HUD: while the local player owns a clashing dome, a 2-colour pixel bar (own blue, other red) above the hotbar,
     sprites `hud/clash_bar_bg`, `hud/clash_bar_own`, `hud/clash_bar_other`.
   - `static float WallDamage.amount(boolean projectile, float attackDamage)` — projectile 4, melee = attack damage

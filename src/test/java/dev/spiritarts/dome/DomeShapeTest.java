@@ -9,12 +9,13 @@ import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DomeShapeTest {
-    @Test void topAndFloorPresent() {
+    @Test void fullSphereShell() {
         var s = DomeShape.shell(18, -64, 320, 64);
         assertTrue(s.contains(new BlockPos(0, 18, 0)));
-        assertTrue(s.contains(new BlockPos(0, -1, 0)));
+        assertTrue(s.contains(new BlockPos(0, -18, 0)));
         assertTrue(s.contains(new BlockPos(18, 0, 0)));
         assertFalse(s.contains(new BlockPos(0, 5, 0)));
+        assertFalse(s.contains(new BlockPos(0, -1, 0)));
         assertEquals(s.size(), new HashSet<>(s).size());
     }
 
@@ -28,10 +29,11 @@ class DomeShapeTest {
         assertTrue(s.stream().noneMatch(p -> p.getY() < 0));
     }
 
-    @Test void containsIsAHemisphere() {
+    @Test void containsIsASphere() {
         var c = new Vec3d(0, 64, 0);
         assertTrue(DomeShape.contains(c, 18, new Vec3d(5, 64, 5)));
-        assertFalse(DomeShape.contains(c, 18, new Vec3d(0, 61, 0)));
+        assertTrue(DomeShape.contains(c, 18, new Vec3d(0, 50, 0)));
+        assertFalse(DomeShape.contains(c, 18, new Vec3d(0, 45, 0)));
         assertFalse(DomeShape.contains(c, 18, new Vec3d(19, 64, 0)));
     }
 }
