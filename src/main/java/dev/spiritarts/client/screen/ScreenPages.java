@@ -7,6 +7,7 @@ import dev.spiritarts.client.ClientDefinitions;
 import dev.spiritarts.client.SpiritKeybinds;
 import dev.spiritarts.data.BasicsDefinition;
 import dev.spiritarts.network.ClientInfo;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -57,7 +58,13 @@ final class ScreenPages {
                         "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0))),
                 entry("in_the_zone", Map.of(
                         "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0),
-                        "regen", NumberText.of(b.energy().zoneRegenMultiplier()))));
+                        "regen", NumberText.of(b.energy().zoneRegenMultiplier()))),
+                entry("simple_domain", Map.of(
+                        "key", key,
+                        "sneak", MinecraftClient.getInstance().options.sneakKey.getBoundKeyLocalizedText().getString(),
+                        "radius", NumberText.of(b.simpleDomain().radius()),
+                        "drain", NumberText.of(b.simpleDomain().drainPerTick() * 20),
+                        "hold", NumberText.of(b.simpleDomain().holdTicks() / 20.0))));
         return new ScreenPage(Text.translatable("screen.spiritarts.basics_title"),
                 Text.translatable("screen.spiritarts.basics_name"), SpiritArts.id("icon/basics/reinforcement"),
                 tr("screen.spiritarts.basics_desc"), entries);

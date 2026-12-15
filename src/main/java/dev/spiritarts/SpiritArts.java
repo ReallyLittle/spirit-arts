@@ -18,6 +18,7 @@ import dev.spiritarts.dome.DomeProtection;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.combat.SimpleDomain;
 import dev.spiritarts.dome.DomeViews;
 import dev.spiritarts.dome.WallDamage;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -70,6 +71,7 @@ public final class SpiritArts implements ModInitializer {
         ModEntities.init();
         ModBlocks.init();
         SensoryVoid.init();
+        SimpleDomain.init();
         SpatialAbilities.init();
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
@@ -122,6 +124,8 @@ public final class SpiritArts implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);
+            SimpleDomain.clear(handler.player);
+            DomeCasting.clear(handler.player);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             SpiritEnergy.sync(newPlayer);

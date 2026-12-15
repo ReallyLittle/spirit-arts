@@ -74,5 +74,9 @@
   "subtitles.spiritarts.simple_domain_break": "Simple Domain breaks",
   "command.spiritarts.dome_unlocked": "Unlocked the dome for %s player(s)",
   "command.spiritarts.dome_locked": "Locked the dome for %s player(s)",
-  "effect.spiritarts.overloaded": "Overloaded"
+  "effect.spiritarts.overloaded": "Overloaded",
+  "basics.spiritarts.simple_domain": "Simple Domain",
+  "basics.spiritarts.simple_domain.stats": "{radius} blocks · {drain} SE/s",
+  "basics.spiritarts.simple_domain.summary": "Hold {sneak} + {key} to block a dome's sure-hit.",
+  "basics.spiritarts.simple_domain.desc": "Crouch ({sneak}) and hold {key} to raise a small circle, {radius} blocks wide, around your feet. Inside it, a dome's sure-hit can't reach you — Sensory Void won't freeze you. You must stand still on the ground: moving or jumping breaks it. It drains {drain} SE per second, and a dome wears it down: it holds about {hold} seconds against a normal dome, less against a stronger one. You can still raise it during Burnout."
 }

@@ -42,11 +42,13 @@ import java.util.function.Predicate;
 public final class DomeManager {
     private static final Map<UUID, ActiveDome> DOMES = new LinkedHashMap<>();
     /** Extra protection from the sure-hit (Simple Domain). */
-    static Predicate<LivingEntity> shielded = e -> false;
+    private static Predicate<LivingEntity> shielded = e -> false;
     /** Notified when a dome opens or closes (view sync). */
     static BiConsumer<MinecraftServer, ActiveDome> onChange = (s, d) -> {};
 
     private DomeManager() {}
+
+    public static void setShield(Predicate<LivingEntity> shield) { shielded = shield; }
 
     public static List<ActiveDome> all() { return List.copyOf(DOMES.values()); }
 

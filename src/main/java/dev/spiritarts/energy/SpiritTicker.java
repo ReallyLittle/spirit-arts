@@ -1,5 +1,7 @@
 package dev.spiritarts.energy;
 
+import dev.spiritarts.combat.SimpleDomain;
+
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritConfig;
 import dev.spiritarts.combat.Reinforcement;
@@ -23,14 +25,15 @@ public final class SpiritTicker {
 
     private static void tickPlayer(ServerPlayerEntity player) {
         SpiritData data = SpiritEnergy.get(player);
-        boolean canReinforce = data.reinforceRequested() && player.isAlive() && !player.isSpectator()
+        boolean simpleDomain = SimpleDomain.tick(player, data);
+        boolean canReinforce = !simpleDomain && data.reinforceRequested() && player.isAlive() && !player.isSpectator()
                 && (player.isCreative() || data.currentSe() > 0f);
 
         if (canReinforce) {
             if (!player.isCreative()) {
                 data.setCurrentSe(data.currentSe() - SpiritDefinitions.current().basics().reinforcement().drainPerTick());
             }
-        } else if (player.isAlive()) {
+        } else if (player.isAlive() && !simpleDomain) {
             float regen = SpiritDefinitions.current().basics().energy().baseRegenPerTick();
             if (SpiritEnergy.isInTheZone(player)) regen *= SpiritDefinitions.current().basics().energy().zoneRegenMultiplier();
             data.setCurrentSe(data.currentSe() + regen);
