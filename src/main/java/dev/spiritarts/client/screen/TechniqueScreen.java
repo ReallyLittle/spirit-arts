@@ -57,6 +57,9 @@ public class TechniqueScreen extends Screen {
 
     public Mode mode() { return mode; }
 
+    /** True during the short pause after Awaken is pressed. */
+    public boolean isClosing() { return closeIn >= 0; }
+
     @Nullable
     ClientInfo.Technique shownTechnique() {
         if (mode == Mode.VIEWER) return ClientDefinitions.technique(ClientSpiritState.techniqueId);

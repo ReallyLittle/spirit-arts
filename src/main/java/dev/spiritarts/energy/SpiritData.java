@@ -1,5 +1,7 @@
 package dev.spiritarts.energy;
 
+import org.jetbrains.annotations.Nullable;
+import dev.spiritarts.ability.ResolvedAbility;
 import dev.spiritarts.data.SpiritDefinitions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -41,6 +43,8 @@ public final class SpiritData {
     private boolean reinforceRequested;
     private boolean reinforcementActive;
     private final Set<Identifier> activeToggles = new HashSet<>();
+    /** The exact ability instance each running toggle was started with, so /reload can still shut it down. */
+    private final Map<Identifier, ResolvedAbility<?>> liveToggles = new HashMap<>();
 
     public SpiritData(float currentSe, float maxSe, Identifier techniqueId, int selectedAbility,
                       Map<Identifier, Integer> cooldowns) {
@@ -54,6 +58,10 @@ public final class SpiritData {
     public static SpiritData createDefault() {
         return new SpiritData(SpiritDefinitions.current().basics().energy().maxSe(), SpiritDefinitions.current().basics().energy().maxSe(), NO_TECHNIQUE, 0, Map.of());
     }
+
+    public void rememberToggle(ResolvedAbility<?> ability) { liveToggles.put(ability.id(), ability); }
+    public void forgetToggle(Identifier id) { liveToggles.remove(id); }
+    @Nullable public ResolvedAbility<?> liveToggle(Identifier id) { return liveToggles.get(id); }
 
     public float currentSe() { return currentSe; }
     public float maxSe() { return maxSe; }

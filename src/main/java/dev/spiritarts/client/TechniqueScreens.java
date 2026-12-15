@@ -21,7 +21,14 @@ public final class TechniqueScreens {
 
     static void tick(MinecraftClient client) {
         if (client.player == null) return;
-        if (pickerRequired && hasTechnique()) pickerRequired = false;
+        // Released by the server (technique set another way, or no techniques exist): close the picker.
+        boolean nothingToPick = ClientDefinitions.techniques().isEmpty();
+        if (pickerRequired && (hasTechnique() || nothingToPick)) pickerRequired = false;
+        if (!pickerRequired && client.currentScreen instanceof TechniqueScreen screen
+                && screen.mode() == TechniqueScreen.Mode.PICKER && !screen.isClosing()
+                && (hasTechnique() || nothingToPick)) {
+            screen.close();
+        }
         // The picker can't be dismissed: if anything closes it (death screen, server menu), it comes back.
         if (pickerRequired && client.currentScreen == null) {
             client.setScreen(new TechniqueScreen(TechniqueScreen.Mode.PICKER));

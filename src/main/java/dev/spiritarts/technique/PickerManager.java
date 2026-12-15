@@ -27,7 +27,14 @@ public final class PickerManager {
 
     /** Opens the picker if the player has no valid technique. */
     public static void openIfNeeded(ServerPlayerEntity player) {
-        if (PickerRules.needsPicker(TechniqueManager.techniqueOf(player))) open(player);
+        if (PickerRules.needsPicker(SpiritDefinitions.current(), TechniqueManager.techniqueOf(player))) open(player);
+    }
+
+    /** After a reload or command: stop holding a player whose technique now works (or who has nothing to pick). */
+    public static void releaseIfResolved(ServerPlayerEntity player) {
+        if (PickerRules.shouldRelease(SpiritDefinitions.current(), isPicking(player), TechniqueManager.techniqueOf(player))) {
+            clear(player);
+        }
     }
 
     public static void open(ServerPlayerEntity player) {

@@ -11,9 +11,17 @@ import java.util.Optional;
 public final class PickerRules {
     private PickerRules() {}
 
-    /** Every player without a (still existing) technique must pick one. */
-    public static boolean needsPicker(@Nullable ResolvedTechnique current) {
-        return current == null;
+    /**
+     * Every player without a (still existing) technique must pick one, unless there is nothing to pick: a broken
+     * datapack must never freeze the whole server.
+     */
+    public static boolean needsPicker(SpiritDefinitions defs, @Nullable ResolvedTechnique current) {
+        return current == null && !defs.techniques().isEmpty();
+    }
+
+    /** A picking player is let go once their technique resolves (command, fixed pack) or nothing is pickable. */
+    public static boolean shouldRelease(SpiritDefinitions defs, boolean isPicking, @Nullable ResolvedTechnique current) {
+        return isPicking && (current != null || defs.techniques().isEmpty());
     }
 
     /** @return an error key, or empty if the choice is allowed */

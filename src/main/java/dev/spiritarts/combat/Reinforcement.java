@@ -38,6 +38,10 @@ public final class Reinforcement {
         EntityAttributeInstance instance = player.getAttributeInstance(attribute);
         if (instance == null) return;
         boolean present = instance.hasModifier(id);
+        if (active && present && instance.getModifier(id).value() != value) {
+            instance.removeModifier(id); // basics.json changed while active
+            present = false;
+        }
         if (active && !present) {
             instance.addTemporaryModifier(new EntityAttributeModifier(id, value, op));
         } else if (!active && present) {

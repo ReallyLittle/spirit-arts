@@ -33,7 +33,7 @@ public final class TechniqueManager {
         if (!player.isAlive() || player.isSpectator() || PickerManager.isPicking(player)) return;
         ResolvedTechnique technique = techniqueOf(player);
         if (technique == null) {
-            actionBar(player, Text.translatable("message.spiritarts.no_technique"), Formatting.GRAY);
+            deny(player);
             return;
         }
         SpiritData data = SpiritEnergy.get(player);
@@ -44,27 +44,25 @@ public final class TechniqueManager {
             }
             case ACTIVATE -> activate(player, data, technique.ability(data.selectedAbility()));
             // Reality Domes arrive in Project 2.
-            case ULTIMATE -> actionBar(player, Text.translatable("message.spiritarts.dome_unavailable"), Formatting.GRAY);
+            case ULTIMATE -> deny(player);
         }
         SpiritEnergy.sync(player);
     }
 
     private static void activate(ServerPlayerEntity player, SpiritData data, ResolvedAbility<?> ability) {
-        Text name = AbilityText.ability(ability.id());
         if (ability.isToggle() && data.isToggleActive(ability.id())) {
             disableToggle(player, data, ability, true);
             return;
         }
         int cd = data.cooldown(ability.id());
-        if (cd > 0) {
-            actionBar(player, Text.translatable("message.spiritarts.cooldown", name,
-                    String.format("%.1f", cd / 20f)), Formatting.GRAY);
+        if (cd > 0) { // the HUD slot shows the cooldown
+            deny(player);
             return;
         }
         float cost = ability.definition().seCost();
         boolean free = player.isCreative();
-        if (!free && data.currentSe() < cost) {
-            actionBar(player, Text.translatable("message.spiritarts.not_enough_se", Math.round(cost)), Formatting.RED);
+        if (!free && data.currentSe() < cost) { // the HUD pips show the shortfall
+            deny(player);
             return;
         }
         if (!fire(ability, player, data)) return;
@@ -72,6 +70,7 @@ public final class TechniqueManager {
         if (!free) data.setCurrentSe(data.currentSe() - cost);
         if (ability.isToggle()) {
             SpiritToggles.set(data, ability.id(), true);
+            data.rememberToggle(ability);
         } else {
             data.setCooldown(ability.id(), ability.definition().cooldownTicks());
         }
@@ -81,13 +80,11 @@ public final class TechniqueManager {
     public static void tickPlayer(ServerPlayerEntity player, SpiritData data) {
         data.tickCooldowns();
         if (data.activeToggles().isEmpty()) return;
+        reconcileToggles(player, data, SpiritDefinitions.current());
 
         for (Identifier id : new ArrayList<>(data.activeToggles())) {
             ResolvedAbility<?> toggle = SpiritDefinitions.current().ability(id);
-            if (toggle == null || !toggle.isToggle()) { // removed by /reload
-                SpiritToggles.set(data, id, false);
-                continue;
-            }
+            if (toggle == null) continue;
             if (!player.isAlive()) {
                 disableToggle(player, data, toggle, true);
                 continue;
@@ -95,9 +92,7 @@ public final class TechniqueManager {
             float drain = toggle.definition().drainPerTick();
             if (!player.isCreative()) {
                 if (data.currentSe() < drain) {
-                    disableToggle(player, data, toggle, true);
-                    actionBar(player, Text.translatable("message.spiritarts.toggle_depleted",
-                            AbilityText.ability(toggle.id())), Formatting.RED);
+                    disableToggle(player, data, toggle, true); // plays its own "off" sound
                     continue;
                 }
                 data.setCurrentSe(data.currentSe() - drain);
@@ -106,10 +101,30 @@ public final class TechniqueManager {
         }
     }
 
+    /**
+     * Brings running toggles in line with freshly loaded definitions. One that /reload removed (or turned into a
+     * non-toggle) is shut down with the instance it was started with, so its effects are released; the rest pick up
+     * their new numbers.
+     */
+    public static void reconcileToggles(@Nullable ServerPlayerEntity player, SpiritData data, SpiritDefinitions defs) {
+        for (Identifier id : new ArrayList<>(data.activeToggles())) {
+            ResolvedAbility<?> current = defs.ability(id);
+            if (current != null && current.isToggle()) {
+                data.rememberToggle(current);
+                continue;
+            }
+            ResolvedAbility<?> old = data.liveToggle(id);
+            SpiritToggles.set(data, id, false);
+            data.forgetToggle(id);
+            if (old != null && old.isToggle()) disableBehavior(old, player, data);
+        }
+    }
+
     public static void disableToggle(ServerPlayerEntity player, SpiritData data, ResolvedAbility<?> toggle,
                                      boolean startCooldown) {
         if (!data.isToggleActive(toggle.id())) return;
         SpiritToggles.set(data, toggle.id(), false);
+        data.forgetToggle(toggle.id());
         disableBehavior(toggle, player, data);
         if (startCooldown) data.setCooldown(toggle.id(), toggle.definition().cooldownTicks());
     }
@@ -119,6 +134,7 @@ public final class TechniqueManager {
         SpiritData data = SpiritEnergy.get(player);
         for (Identifier id : new ArrayList<>(data.activeToggles())) {
             ResolvedAbility<?> toggle = SpiritDefinitions.current().ability(id);
+            if (toggle == null || !toggle.isToggle()) toggle = data.liveToggle(id);
             if (toggle != null && toggle.isToggle()) disableToggle(player, data, toggle, startCooldown);
             else SpiritToggles.set(data, id, false);
         }
@@ -129,6 +145,7 @@ public final class TechniqueManager {
         SpiritData data = SpiritEnergy.get(player);
         data.setTechniqueId(techniqueId);
         data.clearCooldowns();
+        PickerManager.releaseIfResolved(player); // e.g. an admin set the technique while the picker was open
         SpiritEnergy.sync(player);
     }
 
@@ -143,6 +160,11 @@ public final class TechniqueManager {
 
     private static <P> void disableBehavior(ResolvedAbility<P> a, ServerPlayerEntity player, SpiritData data) {
         ((ToggleBehavior<P>) a.type().behavior()).onDisable(player, data, a);
+    }
+
+    /** A soft "can't do that" click instead of action-bar text, which would cover the HUD's ability slots. */
+    private static void deny(ServerPlayerEntity player) {
+        player.playSoundToPlayer(SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.PLAYERS, 0.4f, 1.6f);
     }
 
     public static void actionBar(ServerPlayerEntity player, Text text, Formatting color) {

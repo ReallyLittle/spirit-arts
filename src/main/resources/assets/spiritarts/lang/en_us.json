@@ -13,12 +13,6 @@
   "ability.spiritarts.spatial.infinity_barrier": "Infinity Barrier",
 
 
-  "message.spiritarts.soul_strike": "CRITICAL SOUL STRIKE!",
-  "message.spiritarts.no_technique": "You have no Innate Technique.",
-  "message.spiritarts.cooldown": "%s is recovering (%ss)",
-  "message.spiritarts.not_enough_se": "Not enough Spirit Energy (needs %s)",
-  "message.spiritarts.toggle_depleted": "%s collapsed: Spirit Energy depleted",
-  "message.spiritarts.dome_unavailable": "Reality Domes are not built yet (Step 3).",
 
   "command.spiritarts.set": "Spirit Energy set to %s / %s",
   "command.spiritarts.technique_set": "Innate Technique set to %s",

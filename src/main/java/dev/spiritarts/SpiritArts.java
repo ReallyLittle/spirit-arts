@@ -66,16 +66,18 @@ public final class SpiritArts implements ModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json")));
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             SpiritNetworking.broadcastDefinitions(server);
-            // A /reload may remove a player's technique; they pick again.
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                if (!PickerManager.isPicking(player)) PickerManager.openIfNeeded(player);
+                SpiritEnergy.applyBasics(player);
+                // A reload can remove a technique (pick again) or fix a broken one (stop holding them).
+                if (PickerManager.isPicking(player)) PickerManager.releaseIfResolved(player);
+                else PickerManager.openIfNeeded(player);
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(SpiritTicker::tickServer);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             SpiritNetworking.sendDefinitions(handler.player);
-            SpiritEnergy.sync(handler.player);
+            SpiritEnergy.applyBasics(handler.player);
             PickerManager.openIfNeeded(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

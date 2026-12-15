@@ -30,8 +30,8 @@ class PickerRulesTest {
 
     @Test
     void needsPickerWhenNoTechnique() {
-        assertTrue(PickerRules.needsPicker(null));
-        assertFalse(PickerRules.needsPicker(defs.technique(TECH)));
+        assertTrue(PickerRules.needsPicker(defs, null));
+        assertFalse(PickerRules.needsPicker(defs, defs.technique(TECH)));
     }
 
     @Test
@@ -48,5 +48,23 @@ class PickerRulesTest {
     @Test
     void acceptsKnownTechniqueWhilePicking() {
         assertEquals(Optional.empty(), PickerRules.validateChoice(defs, true, TECH));
+    }
+
+    /** One broken file must not freeze everyone: with nothing to pick, nobody is held. */
+    @Test
+    void noPickerWhenNoTechniquesExist() {
+        assertFalse(PickerRules.needsPicker(SpiritDefinitions.EMPTY, null));
+    }
+
+    @Test
+    void releasesWhenTechniqueBecomesValid() {
+        assertTrue(PickerRules.shouldRelease(defs, true, defs.technique(TECH)));
+        assertFalse(PickerRules.shouldRelease(defs, true, null));
+        assertFalse(PickerRules.shouldRelease(defs, false, defs.technique(TECH)));
+    }
+
+    @Test
+    void releasesWhenNoTechniquesLeft() {
+        assertTrue(PickerRules.shouldRelease(SpiritDefinitions.EMPTY, true, null));
     }
 }

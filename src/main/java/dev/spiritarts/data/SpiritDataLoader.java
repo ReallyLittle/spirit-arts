@@ -33,6 +33,10 @@ public final class SpiritDataLoader implements SimpleSynchronousResourceReloadLi
         JsonElement basics = readOne(manager.getResource(BASICS));
         SpiritDefinitions defs = SpiritDefinitions.build(abilities, techniques, domes, basics, SpiritArts.LOGGER::error);
         SpiritDefinitions.set(defs);
+        if (defs.techniques().isEmpty()) {
+            SpiritArts.LOGGER.error("No Innate Techniques loaded: players can't pick one. Check the errors above, "
+                    + "fix the datapack, then /reload.");
+        }
         SpiritArts.LOGGER.info("Loaded {} techniques, {} abilities, {} domes",
                 defs.techniques().size(), defs.abilities().size(), defs.domes().size());
     }

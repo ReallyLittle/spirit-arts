@@ -42,6 +42,12 @@ public final class SpiritEnergy {
         return player.hasStatusEffect(ModEffects.IN_THE_ZONE);
     }
 
+    /** Re-reads max SE from basics.json (on join and after /reload), then syncs. */
+    public static void applyBasics(ServerPlayerEntity player) {
+        get(player).setMaxSe(SpiritDefinitions.current().basics().energy().maxSe());
+        sync(player);
+    }
+
     public static void sync(ServerPlayerEntity player) {
         if (player.networkHandler == null) return;
         SpiritData d = get(player);

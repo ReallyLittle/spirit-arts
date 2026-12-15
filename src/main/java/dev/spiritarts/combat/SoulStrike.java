@@ -52,8 +52,6 @@ public final class SoulStrike {
         SpiritEnergy.restore(attacker, SpiritEnergy.get(attacker).maxSe() * SpiritDefinitions.current().basics().soulStrike().seRestoreFraction());
         attacker.addStatusEffect(new StatusEffectInstance(ModEffects.IN_THE_ZONE,
                 SpiritDefinitions.current().basics().soulStrike().zoneDurationTicks(), 0, false, true, true));
-        attacker.sendMessage(Text.translatable("message.spiritarts.soul_strike")
-                .formatted(Formatting.DARK_RED, Formatting.BOLD), true);
 
         ServerWorld world = attacker.getServerWorld();
         Vec3d center = target.getPos().add(0, target.getHeight() * 0.55, 0);

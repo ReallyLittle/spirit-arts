@@ -29,6 +29,9 @@ public final class AwakeningCeremony {
     private static final int BURST_SHARDS = 60;
 
     public static void start(ServerPlayerEntity player, ResolvedTechnique technique) {
+        // Rewards come first: leaving or dying mid-ceremony must not lose them for good.
+        player.addExperience(SpiritServerConfig.current().awakeningXp());
+        ModCriteria.AWAKENED.trigger(player);
         WorldEffectManager.add(player.getServerWorld(), new Effect(player, technique));
     }
 
@@ -65,8 +68,6 @@ public final class AwakeningCeremony {
             double chest = feet.y + player.getHeight() * 0.6;
             world.spawnParticles(ModParticles.PIXEL_SHARD, feet.x, chest, feet.z, BURST_SHARDS, 0.2, 0.2, 0.2, 0.35);
             world.playSound(null, feet.x, feet.y, feet.z, ModSounds.AWAKENING_CHIME, SoundCategory.PLAYERS, 1.2f, 1f);
-            player.addExperience(SpiritServerConfig.current().awakeningXp());
-            ModCriteria.AWAKENED.trigger(player);
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 40, 20));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
                     AbilityText.technique(technique.id()).copy().formatted(Formatting.LIGHT_PURPLE)));
