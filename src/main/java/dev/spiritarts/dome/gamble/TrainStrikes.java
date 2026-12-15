@@ -32,6 +32,7 @@ public final class TrainStrikes {
         final Vec3d center, side;
         final float damage;
         final List<List<Entity>> cars = new ArrayList<>();
+        final java.util.Set<UUID> run_over = new java.util.HashSet<>();
         int tick;
 
         Strike(ServerWorld world, UUID caster, UUID target, Vec3d center, Vec3d side, float damage) {
@@ -85,6 +86,7 @@ public final class TrainStrikes {
                     Vec3d pos = nose(s, dir, s.tick);
                     for (Entity e : s.cars.get(i)) e.refreshPositionAndAngles(pos.x, pos.y, pos.z, e.getYaw(), 0);
                 }
+                runOver(s);
                 if (s.tick % 2 == 0) {
                     for (int dir = -1; dir <= 1; dir += 2) {
                         Vec3d p = nose(s, dir, s.tick);
@@ -103,8 +105,44 @@ public final class TrainStrikes {
         }
     }
 
+    /** Anyone a car passes through is hit and thrown along with it. */
+    private static void runOver(Strike s) {
+        ServerPlayerEntity caster = s.world.getEntity(s.caster) instanceof ServerPlayerEntity p ? p : null;
+        if (caster == null) return;
+        double reach = TrainRush.START_DISTANCE + TrainRush.CAR_LENGTH + 2;
+        Vec3d across = new Vec3d(-s.side.z, 0, s.side.x);
+        double front = 0.45 + TrainRush.frontDistance(s.tick);
+        for (LivingEntity v : s.world.getEntitiesByClass(LivingEntity.class,
+                new net.minecraft.util.math.Box(s.center, s.center).expand(reach, 4, reach), LivingEntity::isAlive)) {
+            if (v == caster || v.getUuid().equals(s.target) || s.run_over.contains(v.getUuid()) || v.isSpectator()) continue;
+            Vec3d rel = v.getPos().subtract(s.center);
+            for (int dir = -1; dir <= 1; dir += 2) {
+                Vec3d out = s.side.multiply(dir);
+                if (TrainRush.inCar(front, rel.dotProduct(out), rel.dotProduct(across), rel.y)) {
+                    s.run_over.add(v.getUuid());
+                    v.damage(s.world.getDamageSources().playerAttack(caster), s.damage);
+                    Vec3d push = out.multiply(-1.2).add(0, 0.5, 0);
+                    v.addVelocity(push.x, push.y, push.z);
+                    v.velocityModified = true;
+                    s.world.spawnParticles(ParticleTypes.CRIT, v.getX(), v.getY() + 1, v.getZ(), 12, 0.3, 0.5, 0.3, 0.3);
+                    s.world.playSound(null, v.getX(), v.getY(), v.getZ(), ModSounds.SHUTTER_SLAM, SoundCategory.PLAYERS, 1f, 1.3f);
+                    break;
+                }
+            }
+        }
+    }
+
     private static void impact(Strike s) {
         Vec3d c = s.center;
+        // Caught between the doors: everyone at the meeting point is crushed.
+        if (s.world.getEntity(s.caster) instanceof ServerPlayerEntity cp) {
+            for (LivingEntity v : s.world.getEntitiesByClass(LivingEntity.class,
+                    new net.minecraft.util.math.Box(c, c).expand(1.5, 2, 1.5), LivingEntity::isAlive)) {
+                if (v != cp && !v.getUuid().equals(s.target) && s.run_over.add(v.getUuid())) {
+                    v.damage(s.world.getDamageSources().playerAttack(cp), s.damage);
+                }
+            }
+        }
         s.world.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y + 1.2, c.z, 3, 0.4, 0.4, 0.4, 0);
         s.world.spawnParticles(ParticleTypes.CRIT, c.x, c.y + 1.2, c.z, 30, 0.6, 0.8, 0.6, 0.4);
         s.world.playSound(null, c.x, c.y, c.z, ModSounds.SHUTTER_SLAM, SoundCategory.PLAYERS, 2f, 0.9f);
