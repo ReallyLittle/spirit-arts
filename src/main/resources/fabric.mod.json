@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "spiritarts",
+  "version": "${version}",
+  "name": "Spirit Arts",
+  "description": "Anime-inspired supernatural combat: Spirit Energy, Innate Techniques and Reality Domes.",
+  "authors": [],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.spiritarts.SpiritArts"],
+    "client": ["dev.spiritarts.client.SpiritArtsClient"]
+  },
+  "mixins": ["spiritarts.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

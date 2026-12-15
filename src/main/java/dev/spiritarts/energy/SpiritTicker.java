@@ -1,0 +1,43 @@
+package dev.spiritarts.energy;
+
+import dev.spiritarts.SpiritConfig;
+import dev.spiritarts.combat.Reinforcement;
+import dev.spiritarts.technique.TechniqueManager;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/** Server tick: SE regen, reinforcement drain, periodic client sync. */
+public final class SpiritTicker {
+    private SpiritTicker() {}
+
+    public static void tickServer(MinecraftServer server) {
+        boolean syncTick = server.getTicks() % SpiritConfig.SYNC_INTERVAL_TICKS == 0;
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            tickPlayer(player);
+            if (syncTick) SpiritEnergy.sync(player);
+        }
+    }
+
+    private static void tickPlayer(ServerPlayerEntity player) {
+        SpiritData data = SpiritEnergy.get(player);
+        boolean canReinforce = data.reinforceRequested() && player.isAlive() && !player.isSpectator()
+                && (player.isCreative() || data.currentSe() > 0f);
+
+        if (canReinforce) {
+            if (!player.isCreative()) {
+                data.setCurrentSe(data.currentSe() - SpiritConfig.REINFORCE_DRAIN_PER_TICK);
+            }
+        } else if (player.isAlive()) {
+            float regen = SpiritConfig.BASE_REGEN_PER_TICK;
+            if (SpiritEnergy.isInTheZone(player)) regen *= SpiritConfig.ZONE_REGEN_MULTIPLIER;
+            data.setCurrentSe(data.currentSe() + regen);
+        }
+
+        if (data.reinforcementActive() != canReinforce) {
+            data.setReinforcementActive(canReinforce);
+            SpiritEnergy.sync(player);
+        }
+        Reinforcement.update(player, canReinforce);
+        TechniqueManager.tickPlayer(player, data);
+    }
+}

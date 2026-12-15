@@ -1,0 +1,81 @@
+package dev.spiritarts.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.spiritarts.energy.SpiritData;
+import dev.spiritarts.energy.SpiritEnergy;
+import dev.spiritarts.technique.InnateTechnique;
+import dev.spiritarts.technique.TechniqueManager;
+import dev.spiritarts.technique.TechniqueRegistry;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.argument.IdentifierArgumentType;
+import net.minecraft.util.Identifier;
+import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import java.util.function.BiConsumer;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+/**
+ * Debug command: /spirit fill | set <value> | max <value>
+ *                /spirit technique <id> | technique clear | cooldowns reset
+ */
+public final class SpiritCommand {
+    private SpiritCommand() {}
+
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access,
+                                CommandManager.RegistrationEnvironment env) {
+        dispatcher.register(literal("spirit")
+                .requires(src -> src.hasPermissionLevel(2))
+                .then(literal("fill").executes(ctx -> apply(ctx.getSource(), (d, v) -> d.setCurrentSe(d.maxSe()), 0f)))
+                .then(literal("set").then(argument("value", FloatArgumentType.floatArg(0f)).executes(ctx ->
+                        apply(ctx.getSource(), SpiritData::setCurrentSe, FloatArgumentType.getFloat(ctx, "value")))))
+                .then(literal("max").then(argument("value", FloatArgumentType.floatArg(1f)).executes(ctx ->
+                        apply(ctx.getSource(), SpiritData::setMaxSe, FloatArgumentType.getFloat(ctx, "value")))))
+                .then(literal("technique")
+                        .then(literal("clear").executes(ctx -> {
+                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                            TechniqueManager.setTechnique(player, SpiritData.NO_TECHNIQUE);
+                            ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_cleared"), false);
+                            return 1;
+                        }))
+                        .then(argument("id", IdentifierArgumentType.identifier())
+                                .suggests((ctx, builder) -> CommandSource.suggestIdentifiers(
+                                        TechniqueRegistry.all().stream().map(InnateTechnique::id), builder))
+                                .executes(ctx -> {
+                                    Identifier id = IdentifierArgumentType.getIdentifier(ctx, "id");
+                                    InnateTechnique technique = TechniqueRegistry.get(id);
+                                    if (technique == null) {
+                                        ctx.getSource().sendError(Text.translatable("command.spiritarts.unknown_technique", id.toString()));
+                                        return 0;
+                                    }
+                                    TechniqueManager.setTechnique(ctx.getSource().getPlayerOrThrow(), id);
+                                    ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_set", technique.name()), false);
+                                    return 1;
+                                })))
+                .then(literal("cooldowns").then(literal("reset").executes(ctx -> {
+                    ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                    SpiritEnergy.get(player).clearCooldowns();
+                    SpiritEnergy.sync(player);
+                    ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.cooldowns_reset"), false);
+                    return 1;
+                }))));
+    }
+
+    private static int apply(ServerCommandSource source, BiConsumer<SpiritData, Float> op, float value)
+            throws CommandSyntaxException {
+        ServerPlayerEntity player = source.getPlayerOrThrow();
+        SpiritData data = SpiritEnergy.get(player);
+        op.accept(data, value);
+        SpiritEnergy.sync(player);
+        source.sendFeedback(() -> Text.translatable("command.spiritarts.set",
+                Math.round(data.currentSe()), Math.round(data.maxSe())), false);
+        return 1;
+    }
+}

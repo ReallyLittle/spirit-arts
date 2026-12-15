@@ -1,0 +1,16 @@
+package dev.spiritarts.registry;
+
+import dev.spiritarts.SpiritArts;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
+
+public final class ModEffects {
+    private ModEffects() {}
+
+    public static final RegistryEntry<StatusEffect> IN_THE_ZONE =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("in_the_zone"), new InTheZoneEffect());
+
+    public static void init() {}
+}
