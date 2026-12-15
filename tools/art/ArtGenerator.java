@@ -1,0 +1,564 @@
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Draws every Spirit Arts texture pixel by pixel (no anti-aliasing), in vanilla's style: 1px dark outlines,
+ * three-tone shading, light from the top left.
+ *
+ * <p>Run from the spirit-arts folder: {@code java tools/art/ArtGenerator.java [preview.png]}. The optional argument
+ * writes an 8x preview sheet of everything drawn.
+ */
+public class ArtGenerator {
+    static final Path TEXTURES = Path.of("src/main/resources/assets/spiritarts/textures");
+    static final Path SPRITES = TEXTURES.resolve("gui/sprites");
+
+    record Written(Path path, int w, int h) {}
+    static final List<Written> WRITTEN = new ArrayList<>();
+    static final List<Canvas> PREVIEW = new ArrayList<>();
+
+    // ---------------------------------------------------------------- palette
+    static int c(int rgb) { return 0xFF000000 | rgb; }
+    static int c(int rgb, int alpha) { return (alpha << 24) | (rgb & 0xFFFFFF); }
+
+    static final int OUTLINE = c(0x14101C);
+    // Spirit energy blue
+    static final int[] BLUE = { c(0x1B4F7A), c(0x2F86C8), c(0x4FB8FF), c(0xBFEBFF) };
+    // "In the Zone" red
+    static final int[] RED = { c(0x5E0A12), c(0xA8172A), c(0xE0303C), c(0xFF9A7A) };
+    // Spatial violet
+    static final int[] VIOLET = { c(0x24164F), c(0x40308F), c(0x6A5ACD), c(0xB9ADFF) };
+    // Void black-purple
+    static final int[] VOID = { c(0x0B0614), c(0x1D0F33), c(0x3A2066), c(0x8A4FFF) };
+    static final int[] CYAN = { c(0x0F3E52), c(0x1F7FA6), c(0x5CCDF0), c(0xD6F7FF) };
+    static final int[] GREY = { c(0x262626), c(0x4A4A4A), c(0x767676), c(0xA8A8A8) };
+
+    // ---------------------------------------------------------------- canvas
+    static final class Canvas {
+        final int w, h;
+        final int[] px;
+        final String name;
+
+        Canvas(String name, int w, int h) { this.name = name; this.w = w; this.h = h; this.px = new int[w * h]; }
+
+        void set(int x, int y, int col) { if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = col; }
+        int get(int x, int y) { return (x < 0 || y < 0 || x >= w || y >= h) ? 0 : px[y * w + x]; }
+        boolean opaque(int x, int y) { return (get(x, y) >>> 24) != 0; }
+
+        void rect(int x, int y, int rw, int rh, int col) {
+            for (int j = y; j < y + rh; j++) for (int i = x; i < x + rw; i++) set(i, j, col);
+        }
+
+        /** A 1px outline (4-neighbour) around everything drawn so far. */
+        Canvas outline(int col) {
+            int[] copy = px.clone();
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+                if ((copy[y * w + x] >>> 24) != 0) continue;
+                boolean edge = false;
+                int[][] n = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] d : n) {
+                    int nx = x + d[0], ny = y + d[1];
+                    if (nx >= 0 && ny >= 0 && nx < w && ny < h && (copy[ny * w + nx] >>> 24) != 0) edge = true;
+                }
+                if (edge) px[y * w + x] = col;
+            }
+            return this;
+        }
+
+        /** Draws a character map; '.' and ' ' are clear. */
+        Canvas map(int ox, int oy, String[] rows, Object... pairs) {
+            for (int y = 0; y < rows.length; y++) for (int x = 0; x < rows[y].length(); x++) {
+                char ch = rows[y].charAt(x);
+                for (int i = 0; i < pairs.length; i += 2) {
+                    if ((Character) pairs[i] == ch) set(ox + x, oy + y, (Integer) pairs[i + 1]);
+                }
+            }
+            return this;
+        }
+    }
+
+    interface Shape { boolean in(double x, double y); }
+
+    /** Fills a shape: top-left edges light, bottom-right edges dark, inside mid (tones = dark, mid, light). */
+    static void bevel(Canvas cv, Shape s, int dark, int mid, int light) {
+        for (int y = 0; y < cv.h; y++) for (int x = 0; x < cv.w; x++) {
+            if (!s.in(x + .5, y + .5)) continue;
+            boolean tl = !s.in(x - .5, y + .5) || !s.in(x + .5, y - .5);
+            boolean br = !s.in(x + 1.5, y + .5) || !s.in(x + .5, y + 1.5);
+            cv.set(x, y, br ? dark : tl ? light : mid);
+        }
+    }
+
+    /** A shaded ball lit from the top left; tones dark..light (4). */
+    static void sphere(Canvas cv, double cx, double cy, double r, int[] tones) {
+        for (int y = 0; y < cv.h; y++) for (int x = 0; x < cv.w; x++) {
+            double nx = (x + .5 - cx) / r, ny = (y + .5 - cy) / r, d2 = nx * nx + ny * ny;
+            if (d2 > 1) continue;
+            double nz = Math.sqrt(1 - d2);
+            double l = (-nx - ny) * 0.55 + nz * 0.6;
+            int t = l < 0.05 ? 0 : l < 0.45 ? 1 : l < 0.85 ? 2 : 3;
+            cv.set(x, y, tones[t]);
+        }
+    }
+
+    static void ring(Canvas cv, double cx, double cy, double r, double thick, int col) {
+        for (int y = 0; y < cv.h; y++) for (int x = 0; x < cv.w; x++) {
+            double d = Math.hypot(x + .5 - cx, y + .5 - cy);
+            if (Math.abs(d - r) <= thick / 2) cv.set(x, y, col);
+        }
+    }
+
+    static Shape hex(double cx, double cy, double r) {
+        double half = r * Math.sqrt(3) / 2;
+        return (x, y) -> {
+            double dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+            return dx <= half && dy + dx / Math.sqrt(3) <= r;
+        };
+    }
+
+    /** A flame/teardrop: round bottom centred at (cx, cy) with radius r, point at y = tip. */
+    static Shape teardrop(double cx, double cy, double r, double tip) {
+        return (x, y) -> {
+            if (Math.hypot(x - cx, y - cy) <= r) return true;
+            return y < cy && y >= tip && Math.abs(x - cx) <= r * (y - tip) / (cy - tip);
+        };
+    }
+
+    // ---------------------------------------------------------------- output
+    static void save(Canvas cv, Path file) throws IOException {
+        BufferedImage img = new BufferedImage(cv.w, cv.h, BufferedImage.TYPE_INT_ARGB);
+        img.setRGB(0, 0, cv.w, cv.h, cv.px, 0, cv.w);
+        Files.createDirectories(file.getParent());
+        ImageIO.write(img, "png", file.toFile());
+        WRITTEN.add(new Written(file, cv.w, cv.h));
+        PREVIEW.add(cv);
+        System.out.println("wrote " + file + " (" + cv.w + "x" + cv.h + ")");
+    }
+
+    static void text(Path file, String content) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content);
+        System.out.println("wrote " + file);
+    }
+
+    static void sprite(String id, Canvas cv) throws IOException { save(cv, SPRITES.resolve(id + ".png")); }
+
+    // ---------------------------------------------------------------- HUD
+    static final String[] PIP = {
+            "....o....",
+            "...oLo...",
+            "..oLmmo..",
+            ".oLmmmdo.",
+            "oLmmmmmdo",
+            ".ommmmdo.",
+            "..ommdo..",
+            "...odo...",
+            "....o....",
+    };
+
+    static Canvas pip(String name, int[] tones, boolean half) {
+        Canvas cv = new Canvas(name, 9, 9);
+        int emptyFill = c(0x2A2A3A), emptyDark = c(0x1A1A24), emptyLight = c(0x3C3C50);
+        for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++) {
+            char ch = PIP[y].charAt(x);
+            boolean lit = tones != null && (!half || x <= 4);
+            int col = switch (ch) {
+                case 'o' -> OUTLINE;
+                case 'L' -> lit ? tones[3] : emptyLight;
+                case 'm' -> lit ? tones[2] : emptyFill;
+                case 'd' -> lit ? tones[1] : emptyDark;
+                default -> 0;
+            };
+            cv.set(x, y, col);
+        }
+        return cv;
+    }
+
+    static Canvas slot(String name, boolean selected) {
+        Canvas cv = new Canvas(name, 22, 22);
+        cv.rect(0, 0, 22, 22, c(0x000000, 0xB0));
+        cv.rect(1, 1, 20, 20, c(0x101018, 0x80));
+        if (selected) {
+            for (int i = 0; i < 22; i++) {
+                for (int[] p : new int[][]{{i, 0}, {i, 21}, {0, i}, {21, i}}) cv.set(p[0], p[1], c(0xFFFFFF));
+                for (int[] p : new int[][]{{i, 1}, {i, 20}, {1, i}, {20, i}}) {
+                    if (p[0] > 0 && p[0] < 21 && p[1] > 0 && p[1] < 21) cv.set(p[0], p[1], c(0xA0A0A0));
+                }
+            }
+        } else {
+            for (int i = 1; i < 21; i++) {
+                cv.set(i, 1, c(0x8B8B8B, 0xC0));
+                cv.set(1, i, c(0x8B8B8B, 0xC0));
+                cv.set(i, 20, c(0x2A2A2A, 0xC0));
+                cv.set(20, i, c(0x2A2A2A, 0xC0));
+            }
+        }
+        return cv;
+    }
+
+    static Canvas toggleFrame(int frame) {
+        Canvas cv = new Canvas("toggle" + frame, 22, 22);
+        int[] alpha = {0x70, 0xB0, 0xF0, 0xB0};
+        int ring = c(0x5CCDF0, alpha[frame]);
+        int glow = c(0xD6F7FF, alpha[frame]);
+        for (int i = 2; i < 20; i++) {
+            cv.set(i, 2, ring); cv.set(i, 19, ring); cv.set(2, i, ring); cv.set(19, i, ring);
+        }
+        // a bright spark travelling around the ring
+        int[][] corners = {{2, 2}, {19, 2}, {19, 19}, {2, 19}};
+        int[] s = corners[frame];
+        cv.set(s[0], s[1], glow);
+        cv.set(s[0] + (s[0] == 2 ? 1 : -1), s[1], glow);
+        cv.set(s[0], s[1] + (s[1] == 2 ? 1 : -1), glow);
+        return cv;
+    }
+
+    static Canvas dome(String name, int[] tones, double size) {
+        Canvas cv = new Canvas(name, (int) size, (int) size);
+        double cx = size / 2, base = size - 4;
+        double r = size / 2 - 1.5;
+        for (int y = 0; y < cv.h; y++) for (int x = 0; x < cv.w; x++) {
+            double nx = (x + .5 - cx) / r, ny = (y + .5 - base) / r;
+            if (y + .5 > base || nx * nx + ny * ny > 1) continue;
+            double nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            double l = (-nx - ny) * 0.5 + nz * 0.55;
+            int t = l < 0.15 ? 0 : l < 0.5 ? 1 : l < 0.85 ? 2 : 3;
+            cv.set(x, y, tones[t]);
+        }
+        // ground line
+        for (int x = 1; x < cv.w - 1; x++) cv.set(x, (int) base, GREY[2]);
+        for (int x = 2; x < cv.w - 2; x++) cv.set(x, (int) base + 1, GREY[1]);
+        return cv;
+    }
+
+    // ---------------------------------------------------------------- screen
+    /** Vanilla container background: black rim with rounded corners, white/dark bevel, #C6C6C6 face. */
+    static Canvas panel(String name, int w, int h, int fill, boolean openBottom) {
+        Canvas cv = new Canvas(name, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int bottomDist = openBottom ? 99 : h - 1 - y;
+            int cx = Math.min(x, w - 1 - x), cy = Math.min(y, bottomDist);
+            if (cx + cy < 2) continue;
+            if (cx == 0 || cy == 0 || (cx == 1 && cy == 1)) { cv.set(x, y, c(0x000000)); continue; }
+            boolean topLeft = x <= 2 || y <= 2;
+            boolean bottomRight = x >= w - 3 || (!openBottom && y >= h - 3);
+            int col = topLeft && !bottomRight ? c(0xFFFFFF) : bottomRight && !topLeft ? c(0x555555) : fill;
+            cv.set(x, y, col);
+        }
+        return cv;
+    }
+
+    static Canvas arrow(String name, boolean right, boolean highlighted) {
+        Canvas cv = new Canvas(name, 14, 22);
+        int fill = highlighted ? c(0xFFFFA0) : c(0xE0E0E0);
+        int shade = highlighted ? c(0xC8C060) : c(0x9A9A9A);
+        for (int y = 4; y < 18; y++) {
+            int len = 7 - (int) Math.abs(y + .5 - 11);
+            for (int i = 0; i <= len; i++) {
+                int x = right ? 4 + i : 9 - i;
+                cv.set(x, y, y >= 11 ? shade : fill);
+            }
+        }
+        return cv.outline(c(0x202020));
+    }
+
+    // ---------------------------------------------------------------- icons (16x16)
+    static Canvas iconSpatial() {
+        Canvas cv = new Canvas("spatial_manipulation", 16, 16);
+        double cx = 8, cy = 8, a = 7.2, b = 2.4;
+        // ring behind the planet
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double e = Math.pow((x + .5 - cx) / a, 2) + Math.pow((y + .5 - cy) / b, 2);
+            if (Math.abs(e - 1) < 0.28 && y + .5 < cy) cv.set(x, y, CYAN[2]);
+        }
+        sphere(cv, cx, cy, 5.2, VIOLET);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double e = Math.pow((x + .5 - cx) / a, 2) + Math.pow((y + .5 - cy) / b, 2);
+            if (Math.abs(e - 1) < 0.28 && y + .5 >= cy) cv.set(x, y, x < cx ? CYAN[3] : CYAN[2]);
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconRepulse() {
+        Canvas cv = new Canvas("repulse", 16, 16);
+        for (int k = 0; k < 8; k++) {
+            double ang = Math.PI / 4 * k;
+            double from = k % 2 == 0 ? 4.0 : 4.2, to = k % 2 == 0 ? 7.0 : 6.0;
+            for (double t = from; t <= to; t += 0.25) {
+                int x = (int) Math.floor(8 + Math.cos(ang) * t), y = (int) Math.floor(8 + Math.sin(ang) * t);
+                cv.set(x, y, t > to - 1 ? BLUE[1] : BLUE[2]);
+            }
+        }
+        sphere(cv, 8, 8, 2.8, CYAN);
+        cv.set(7, 7, c(0xFFFFFF));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconAttract() {
+        Canvas cv = new Canvas("attract", 16, 16);
+        for (int arm = 0; arm < 3; arm++) {
+            for (double t = 0; t <= 1; t += 0.02) {
+                double ang = arm * 2 * Math.PI / 3 + t * 2.0;
+                double r = 5.9 - t * 2.4;
+                int x = (int) Math.floor(8 + Math.cos(ang) * r), y = (int) Math.floor(8 + Math.sin(ang) * r);
+                cv.set(x, y, t < 0.4 ? VOID[2] : VOID[3]);
+            }
+        }
+        sphere(cv, 8, 8, 3.7, VOID);
+        cv.set(6, 6, c(0xC9A8FF));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconInfinity() {
+        Canvas cv = new Canvas("infinity_barrier", 16, 16);
+        Shape outer = hex(8, 8, 7.2);
+        bevel(cv, outer, CYAN[0], CYAN[1], CYAN[3]);
+        Shape inner = hex(8, 8, 4.0);
+        bevel(cv, inner, CYAN[1], CYAN[2], CYAN[3]);
+        cv.set(7, 6, c(0xFFFFFF));
+        cv.set(8, 6, CYAN[3]);
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconSensoryVoid() {
+        Canvas cv = dome("sensory_void", VOID, 16);
+        // the eye inside the dome
+        cv.map(4, 6, new String[]{
+                "..www...",
+                ".wwkkw..",
+                "wwkRkww.",
+                ".wwkkw..",
+                "..www...",
+        }, 'w', c(0xE8E0FF), 'k', c(0x000000), 'R', c(0xE0303C));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconReinforcement() {
+        Canvas cv = new Canvas("reinforcement", 16, 16);
+        for (int n = 0; n < 2; n++) {
+            double y0 = 3 + n * 5;
+            final double top = y0;
+            Shape chevron = (x, y) -> {
+                double v = top + Math.abs(x - 8) * 0.75;
+                return y >= v && y <= v + 3.2 && Math.abs(x - 8) <= 6.5;
+            };
+            bevel(cv, chevron, BLUE[1], BLUE[2], BLUE[3]);
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconSoulStrike() {
+        Canvas cv = new Canvas("soul_strike", 16, 16);
+        cv.map(0, 0, new String[]{
+                ".......r.......",
+                ".......r.......",
+                "......rkr......",
+                "......rkr......",
+                ".....rkkkr.....",
+                "....rkkkkkr....",
+                "..rrkkkRkkkrr..",
+                "rrkkkkRWRkkkkrr",
+                "..rrkkkRkkkrr..",
+                "....rkkkkkr....",
+                ".....rkkkr.....",
+                "......rkr......",
+                "......rkr......",
+                ".......r.......",
+                ".......r.......",
+        }, 'r', RED[2], 'k', c(0x120408), 'R', RED[3], 'W', c(0xFFFFFF));
+        return cv.outline(c(0x2A0006));
+    }
+
+    static Canvas zoneFlame(String name, int size) {
+        Canvas cv = new Canvas(name, size, size);
+        double s = size / 16.0;
+        Shape outer = teardrop(size / 2.0, 10.2 * s, 4.8 * s, 1.2 * s);
+        Shape inner = teardrop(size / 2.0, 10.8 * s, 2.6 * s, 5.0 * s);
+        bevel(cv, outer, RED[0], RED[2], RED[3]);
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            if (inner.in(x + .5, y + .5)) cv.set(x, y, x + .5 < size / 2.0 ? c(0x1A0408) : c(0x0A0204));
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    // ---------------------------------------------------------------- particles (8x8)
+    static Canvas particleMap(String name, String[] rows, Object... pairs) {
+        return new Canvas(name, 8, 8).map(0, 0, rows, pairs);
+    }
+
+    static final int GLYPH_HI = c(0xF4E8FF), GLYPH_LO = c(0x9A6BFF);
+
+    static final String[][] GLYPHS = {
+            {"........", "..#.....", "..#.#+..", "..##+...", "..#.#+..", "..##+...", "..#.....", "........"},
+            {"........", "..+##+..", ".+....+.", ".#.##.#.", ".#.##.#.", ".+....+.", "..+##+..", "........"},
+            {"........", "...##...", "...++...", "..#..#..", "..+..+..", ".######.", "........", "........"},
+            {"........", "...#....", ".+.#.+..", "..+#+...", ".##+##..", "..+#+...", ".+.#.+..", "...#...."},
+    };
+
+    // ---------------------------------------------------------------- entity
+    /** One face of a cuboid: violet edges, given fill inside. */
+    static void face(Canvas cv, int x, int y, int w, int h, int fill, int edge) {
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
+            boolean border = i == 0 || j == 0 || i == w - 1 || j == h - 1;
+            cv.set(x + i, y + j, border ? edge : fill);
+        }
+    }
+
+    /** Lays out the six faces of a cube with texture offset (u, v) and edge length s, as Minecraft's ModelPart does. */
+    static void cube(Canvas cv, int u, int v, int s, int fill, int edge) {
+        face(cv, u + s, v, s, s, fill, edge);          // top
+        face(cv, u + 2 * s, v, s, s, fill, edge);      // bottom
+        for (int k = 0; k < 4; k++) face(cv, u + k * s, v + s, s, s, fill, edge); // east, north, west, south
+    }
+
+    static Canvas gravityOrb() {
+        Canvas cv = new Canvas("gravity_orb", 64, 32);
+        // core: 6x6x6 cube at uv (0, 0)
+        cube(cv, 0, 0, 6, VOID[1], VOID[3]);
+        java.util.Random rnd = new java.util.Random(7);
+        for (int i = 0; i < 14; i++) {
+            int x = rnd.nextInt(24), y = rnd.nextInt(12);
+            if ((cv.get(x, y) >>> 24) != 0 && cv.get(x, y) == VOID[1]) cv.set(x, y, VOID[0]);
+        }
+        // shell: 10x10x10 cube at uv (24, 0), translucent
+        cube(cv, 24, 0, 10, c(0x6A3FD0, 0x50), c(0xB48CFF, 0xB0));
+        return cv;
+    }
+
+    // ---------------------------------------------------------------- main
+    public static void main(String[] args) throws IOException {
+        // HUD
+        sprite("hud/se_pip_full", pip("se_pip_full", BLUE, false));
+        sprite("hud/se_pip_half", pip("se_pip_half", BLUE, true));
+        sprite("hud/se_pip_empty", pip("se_pip_empty", null, false));
+        sprite("hud/se_pip_zone_full", pip("se_pip_zone_full", RED, false));
+        sprite("hud/se_pip_zone_half", pip("se_pip_zone_half", RED, true));
+        sprite("hud/ability_slot", slot("ability_slot", false));
+        sprite("hud/ability_slot_selected", slot("ability_slot_selected", true));
+        for (int f = 0; f < 4; f++) sprite("hud/ability_toggle_frame_" + f, toggleFrame(f));
+        sprite("hud/dome_ready", dome("dome_ready", VIOLET, 16).outline(OUTLINE));
+        Canvas backlash = dome("dome_backlash", RED, 16);
+        backlash.map(6, 5, new String[]{".k..", "k...", ".kk.", "..k.", ".k.."}, 'k', c(0x1A0004));
+        sprite("hud/dome_backlash", backlash.outline(OUTLINE));
+        Canvas burnout = dome("dome_burnout", GREY, 16);
+        sprite("hud/dome_burnout", burnout.outline(OUTLINE));
+
+        // Screen
+        sprite("screen/panel", panel("panel", 64, 64, c(0xC6C6C6), false));
+        text(SPRITES.resolve("screen/panel.png.mcmeta"),
+                "{\"gui\":{\"scaling\":{\"type\":\"nine_slice\",\"width\":64,\"height\":64,\"border\":4}}}\n");
+        sprite("screen/tab", panel("tab", 28, 32, c(0xA8A8A8), false));
+        sprite("screen/tab_selected", panel("tab_selected", 28, 32, c(0xC6C6C6), true));
+        sprite("screen/arrow_left", arrow("arrow_left", false, false));
+        sprite("screen/arrow_right", arrow("arrow_right", true, false));
+        sprite("screen/arrow_left_highlighted", arrow("arrow_left_highlighted", false, true));
+        sprite("screen/arrow_right_highlighted", arrow("arrow_right_highlighted", true, true));
+        Canvas divider = new Canvas("divider", 1, 2);
+        divider.set(0, 0, c(0x555555));
+        divider.set(0, 1, c(0xFFFFFF));
+        sprite("screen/divider", divider);
+        text(SPRITES.resolve("screen/divider.png.mcmeta"), "{\"gui\":{\"scaling\":{\"type\":\"stretch\"}}}\n");
+
+        // Icons
+        sprite("icon/technique/spatial_manipulation", iconSpatial());
+        sprite("icon/ability/repulse", iconRepulse());
+        sprite("icon/ability/attract", iconAttract());
+        sprite("icon/ability/infinity_barrier", iconInfinity());
+        sprite("icon/dome/sensory_void", iconSensoryVoid());
+        sprite("icon/basics/reinforcement", iconReinforcement());
+        sprite("icon/basics/soul_strike", iconSoulStrike());
+        sprite("icon/basics/in_the_zone", zoneFlame("in_the_zone_icon", 16));
+        save(zoneFlame("in_the_zone", 18), TEXTURES.resolve("mob_effect/in_the_zone.png"));
+
+        // Particles
+        Path particles = TEXTURES.resolve("particle");
+        for (int g = 0; g < 4; g++) {
+            save(particleMap("glyph" + g, GLYPHS[g], '#', GLYPH_HI, '+', GLYPH_LO),
+                    particles.resolve("awakening_glyph_" + g + ".png"));
+        }
+        save(particleMap("pixel_shard", new String[]{"........", "...#....", "..#++...", ".#+++-..", "..-+-...", "...-....", "........", "........"},
+                '#', c(0xFFFFFF), '+', CYAN[3], '-', BLUE[2]), particles.resolve("pixel_shard.png"));
+        String[] spark = {"...r....", "...k....", "...k....", "rkkKkkr.", "...k....", "...k....", "...r....", "........"};
+        save(particleMap("pixel_spark_black", spark, 'r', RED[2], 'k', c(0x1A0408), 'K', c(0x000000)),
+                particles.resolve("pixel_spark_black.png"));
+        save(particleMap("pixel_spark_red", spark, 'r', RED[1], 'k', RED[2], 'K', c(0xFFE08A)),
+                particles.resolve("pixel_spark_red.png"));
+        save(particleMap("reinforce_mote", new String[]{"........", "........", "...bb...", "..bLLb..", "..bLLb..", "...bb...", "........", "........"},
+                'b', c(0x4FB8FF, 0x90), 'L', c(0xCFF0FF)), particles.resolve("reinforce_mote.png"));
+        Canvas lattice = new Canvas("barrier_lattice", 8, 8);
+        Shape h = hex(4, 4, 3.8), hi = hex(4, 4, 2.6);
+        for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
+            if (h.in(x + .5, y + .5) && !hi.in(x + .5, y + .5)) lattice.set(x, y, c(0x9FE8FF, 0xC0));
+        }
+        save(lattice, particles.resolve("barrier_lattice.png"));
+        Canvas stalled = new Canvas("stalled", 8, 8);
+        ring(stalled, 4, 4, 3.0, 1.0, c(0x9FE8FF, 0xE0));
+        stalled.set(3, 3, c(0xFFFFFF)); stalled.set(4, 4, c(0xFFFFFF));
+        save(stalled, particles.resolve("stalled.png"));
+        double[] radii = {1.5, 2.3, 3.0, 3.7};
+        int[] alphas = {0xFF, 0xD0, 0xA0, 0x70};
+        for (int f = 0; f < 4; f++) {
+            Canvas rip = new Canvas("ripple" + f, 8, 8);
+            ring(rip, 4, 4, radii[f], 1.0, c(0xE8F8FF, alphas[f]));
+            save(rip, particles.resolve("ripple_" + f + ".png"));
+        }
+        Canvas arc = new Canvas("ring_shard", 8, 8);
+        for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
+            double d = Math.hypot(x + .5, y + .5 - 8);
+            if (d >= 5 && d <= 7 && x + .5 > 1) arc.set(x, y, d < 6 ? VIOLET[3] : VIOLET[2]);
+        }
+        save(arc, particles.resolve("ring_shard.png"));
+
+        // Entity
+        save(gravityOrb(), TEXTURES.resolve("entity/gravity_orb.png"));
+
+        verify();
+        if (args.length > 0) preview(Path.of(args[0]));
+    }
+
+    /** Re-reads every written PNG and checks its size; exits non-zero on any mismatch. */
+    static void verify() throws IOException {
+        int bad = 0;
+        for (Written w : WRITTEN) {
+            BufferedImage img = ImageIO.read(w.path.toFile());
+            if (img == null || img.getWidth() != w.w || img.getHeight() != w.h) {
+                System.err.println("SIZE MISMATCH: " + w.path);
+                bad++;
+            }
+        }
+        System.out.println("verified " + WRITTEN.size() + " textures, " + bad + " bad");
+        if (bad > 0) System.exit(1);
+    }
+
+    /** Writes an 8x contact sheet on a checkerboard so the art can be checked by eye. */
+    static void preview(Path out) throws IOException {
+        int scale = 8, pad = 8, cols = 8, cell = 64 * scale / 2 + pad;
+        int rows = (PREVIEW.size() + cols - 1) / cols;
+        BufferedImage sheet = new BufferedImage(cols * cell, rows * cell, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < sheet.getHeight(); y++) for (int x = 0; x < sheet.getWidth(); x++) {
+            sheet.setRGB(x, y, ((x / 16 + y / 16) % 2 == 0) ? 0xFF6E6E6E : 0xFF5A5A5A);
+        }
+        for (int i = 0; i < PREVIEW.size(); i++) {
+            Canvas cv = PREVIEW.get(i);
+            int s = Math.max(1, Math.min(scale, (cell - pad) / Math.max(cv.w, cv.h)));
+            int ox = (i % cols) * cell, oy = (i / cols) * cell;
+            for (int y = 0; y < cv.h * s; y++) for (int x = 0; x < cv.w * s; x++) {
+                int p = cv.px[(y / s) * cv.w + x / s];
+                int a = p >>> 24;
+                if (a == 0) continue;
+                int under = sheet.getRGB(ox + x, oy + y);
+                int r = (((p >> 16) & 255) * a + ((under >> 16) & 255) * (255 - a)) / 255;
+                int g = (((p >> 8) & 255) * a + ((under >> 8) & 255) * (255 - a)) / 255;
+                int b = ((p & 255) * a + (under & 255) * (255 - a)) / 255;
+                sheet.setRGB(ox + x, oy + y, 0xFF000000 | (r << 16) | (g << 8) | b);
+            }
+        }
+        Files.createDirectories(out.toAbsolutePath().getParent());
+        ImageIO.write(sheet, "png", out.toFile());
+        System.out.println("preview " + out);
+    }
+}
