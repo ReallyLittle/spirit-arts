@@ -1,0 +1,232 @@
+package dev.spiritarts.dome;
+
+import dev.spiritarts.config.SpiritServerConfig;
+import dev.spiritarts.energy.SpiritData;
+import dev.spiritarts.energy.SpiritEnergy;
+import dev.spiritarts.registry.ModBlocks;
+import dev.spiritarts.technique.TechniqueManager;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+
+/**
+ * Every dome that is up, server-wide. Opens them (trap, place the shell), keeps the wall (nobody crosses it, however
+ * they move), runs the sure-hit and closes them (restore blocks, linger, Burnout).
+ */
+public final class DomeManager {
+    private static final Map<UUID, ActiveDome> DOMES = new LinkedHashMap<>();
+    /** Extra protection from the sure-hit (Simple Domain). */
+    static Predicate<LivingEntity> shielded = e -> false;
+    /** Notified when a dome opens or closes (view sync). */
+    static BiConsumer<MinecraftServer, ActiveDome> onChange = (s, d) -> {};
+
+    private DomeManager() {}
+
+    public static List<ActiveDome> all() { return List.copyOf(DOMES.values()); }
+
+    public static Optional<ActiveDome> activeOf(PlayerEntity player) {
+        for (ActiveDome d : DOMES.values()) if (d.owner().equals(player.getUuid())) return Optional.of(d);
+        return Optional.empty();
+    }
+
+    public static boolean isTrapped(LivingEntity entity) {
+        for (ActiveDome d : DOMES.values()) if (d.trapped().contains(entity.getUuid())) return true;
+        return false;
+    }
+
+    public static List<ActiveDome> domesAt(ServerWorld world, Vec3d pos) {
+        List<ActiveDome> out = new ArrayList<>();
+        for (ActiveDome d : DOMES.values()) {
+            if (d.world() == world.getRegistryKey() && DomeShape.contains(d.center(), d.radius(), pos)) out.add(d);
+        }
+        return out;
+    }
+
+    /** Is this entity inside the dome's wall: trapped, or the caster. */
+    public static boolean isInside(ActiveDome d, Entity e) {
+        return d.owner().equals(e.getUuid()) || d.trapped().contains(e.getUuid());
+    }
+
+    public static boolean sureHitReaches(ActiveDome d, LivingEntity victim) {
+        if (d.clashWith() != null) return false;
+        if (d.owner().equals(victim.getUuid()) || !d.trapped().contains(victim.getUuid())) return false;
+        if (!victim.isAlive() || d.dome().spares(d, victim)) return false;
+        return !shielded.test(victim);
+    }
+
+    // ---------------- open ----------------
+
+    public static ActiveDome open(ServerPlayerEntity caster, ResolvedDome<?> dome) {
+        ServerWorld world = caster.getServerWorld();
+        MinecraftServer server = world.getServer();
+        Vec3d center = caster.getPos().add(0, 1, 0);
+        ActiveDome d = new ActiveDome(UUID.randomUUID(), caster.getUuid(), world.getRegistryKey(), center, dome);
+        int r = d.radius();
+
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(center, center).expand(r),
+                e -> e != caster && e.isAlive() && DomeShape.contains(center, r, e.getPos()) && canTrap(server, e))) {
+            d.trapped().add(e.getUuid());
+            d.lastGood.put(e.getUuid(), e.getPos());
+        }
+        d.lastGood.put(caster.getUuid(), caster.getPos());
+
+        DOMES.put(d.id(), d);
+        placeShell(server, world, d);
+        dome.onOpen(d);
+        onChange.accept(server, d);
+        return d;
+    }
+
+    static boolean canTrap(MinecraftServer server, LivingEntity e) {
+        if (e instanceof ArmorStandEntity) return false;
+        boolean player = e instanceof PlayerEntity;
+        boolean exempt = e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator());
+        return TrapRules.canTrap(player, exempt, server.isPvpEnabled(), e instanceof EnderDragonEntity);
+    }
+
+    /** Saves the snapshot first, then swaps barrier blocks in and protects the terrain the shell runs through. */
+    static void placeShell(MinecraftServer server, ServerWorld world, ActiveDome d) {
+        BlockPos c = d.centerPos();
+        List<BlockPos> shell = DomeShape.shell(d.radius(), world.getBottomY(), world.getTopY() - 1, c.getY());
+        Map<BlockPos, NbtCompound> replaced = new LinkedHashMap<>();
+        List<BlockPos> place = new ArrayList<>();
+        for (BlockPos off : shell) {
+            BlockPos pos = c.add(off);
+            DomeProtection.add(world.getRegistryKey(), pos, d.id());
+            BlockState state = world.getBlockState(pos);
+            if (state.isOf(ModBlocks.DOME_BARRIER)) continue; // already another dome's wall
+            Replacement.Action a = Replacement.decide(state.isAir(), state.isReplaceable(),
+                    state.getFluidState().isStill(), state.hasBlockEntity());
+            if (a == Replacement.Action.PLACE) {
+                replaced.put(pos, NbtHelper.fromBlockState(state));
+                place.add(pos);
+            }
+        }
+        BarrierSnapshot snap = new BarrierSnapshot(d.id(), world.getRegistryKey(), replaced);
+        d.setSnapshot(snap);
+        SnapshotStore.get(server).put(server, snap);
+        BlockState barrier = ModBlocks.DOME_BARRIER.getDefaultState();
+        for (BlockPos pos : place) world.setBlockState(pos, barrier, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+    }
+
+    // ---------------- tick ----------------
+
+    public static void tick(MinecraftServer server) {
+        for (ActiveDome d : List.copyOf(DOMES.values())) {
+            if (!DOMES.containsKey(d.id())) continue;
+            ServerWorld world = server.getWorld(d.world());
+            ServerPlayerEntity owner = server.getPlayerManager().getPlayer(d.owner());
+            if (world == null || owner == null) { close(server, d, CloseReason.CASTER_LEFT); continue; }
+            if (!owner.isAlive()) { close(server, d, CloseReason.CASTER_DOWN); continue; }
+            if (owner.getServerWorld() != world) { close(server, d, CloseReason.CASTER_LEFT); continue; }
+
+            d.tickAge();
+            if (d.ticks() >= d.definition().maxDurationTicks()) { close(server, d, CloseReason.TIMEOUT); continue; }
+
+            enforceWall(world, d, owner);
+            for (UUID id : List.copyOf(d.trapped())) {
+                if (world.getEntity(id) instanceof LivingEntity v && sureHitReaches(d, v)) {
+                    d.addExposure(id);
+                    d.dome().applySureHit(d, v);
+                }
+            }
+            d.dome().tick(d);
+        }
+    }
+
+    /** Nobody crosses the wall: trapped entities (and the caster) stay in, everyone else stays out. */
+    static void enforceWall(ServerWorld world, ActiveDome d, ServerPlayerEntity owner) {
+        if (d.nested()) return; // the older dome's wall holds both
+        double r = d.radius();
+        Vec3d c = d.center();
+        hold(owner, d, true);
+        for (UUID id : List.copyOf(d.trapped())) {
+            Entity e = world.getEntity(id);
+            if (e == null || !e.isAlive()) { d.trapped().remove(id); d.lastGood.remove(id); continue; }
+            hold(e, d, true);
+        }
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(r + 2),
+                e -> e.isAlive() && !isInsideAny(d, e))) {
+            hold(e, d, false);
+        }
+    }
+
+    /** Inside this dome or the one it clashes with (the older wall holds both). */
+    private static boolean isInsideAny(ActiveDome d, Entity e) {
+        if (isInside(d, e)) return true;
+        for (ActiveDome n : DOMES.values()) if (n.nested() && n.clashWith() == d && isInside(n, e)) return true;
+        return false;
+    }
+
+    private static void hold(Entity e, ActiveDome d, boolean keepIn) {
+        boolean in = DomeShape.contains(d.center(), d.radius(), e.getPos());
+        if (in == keepIn) {
+            d.lastGood.put(e.getUuid(), e.getPos());
+            return;
+        }
+        Vec3d back = d.lastGood.get(e.getUuid());
+        if (back == null || DomeShape.contains(d.center(), d.radius(), back) != keepIn) {
+            Vec3d dir = e.getPos().subtract(d.center());
+            if (dir.lengthSquared() < 1e-4) dir = new Vec3d(1, 0, 0);
+            double dist = keepIn ? d.radius() - 1.5 : d.radius() + 1.5;
+            back = d.center().add(dir.normalize().multiply(dist));
+        }
+        e.requestTeleport(back.x, back.y, back.z);
+        e.setVelocity(Vec3d.ZERO);
+        e.velocityModified = true;
+        if (!(e instanceof PlayerEntity) && !keepIn) d.lastGood.remove(e.getUuid());
+    }
+
+    // ---------------- close ----------------
+
+    public static void close(MinecraftServer server, ActiveDome d, CloseReason reason) {
+        if (DOMES.remove(d.id()) == null) return;
+        ServerWorld world = server.getWorld(d.world());
+        d.dome().onClose(d, reason);
+        DomeProtection.removeDome(d.id());
+        if (world != null) DomeProtection.restore(world, d.snapshot());
+        SnapshotStore.get(server).remove(d.id());
+        afterClose(server, d);
+
+        ServerPlayerEntity owner = server.getPlayerManager().getPlayer(d.owner());
+        if (owner != null && d.dome().burnoutAfter(reason)) {
+            SpiritData data = SpiritEnergy.get(owner);
+            data.setBurnoutTicks(SpiritServerConfig.current().burnoutTicks());
+            TechniqueManager.disableAllToggles(owner, false);
+            SpiritEnergy.sync(owner);
+        }
+        onChange.accept(server, d);
+    }
+
+    /** Clash clean-up; filled in by the clash rules. */
+    static void afterClose(MinecraftServer server, ActiveDome d) {}
+
+    public static void closeAll(MinecraftServer server, CloseReason reason) {
+        for (ActiveDome d : List.copyOf(DOMES.values())) close(server, d, reason);
+    }
+
+    @Nullable
+    static ActiveDome byId(UUID id) { return DOMES.get(id); }
+}

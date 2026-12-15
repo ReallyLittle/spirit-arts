@@ -15,6 +15,8 @@ import dev.spiritarts.registry.ModEffects;
 import dev.spiritarts.registry.ModEntities;
 import dev.spiritarts.registry.ModBlocks;
 import dev.spiritarts.dome.DomeProtection;
+import dev.spiritarts.dome.DomeManager;
+import dev.spiritarts.dome.CloseReason;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.registry.ModSounds;
@@ -80,7 +82,11 @@ public final class SpiritArts implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(SpiritTicker::tickServer);
         // A dome's replaced blocks come back even if the game stopped or crashed with the dome up.
         ServerLifecycleEvents.SERVER_STARTED.register(DomeProtection::restoreAll);
-        ServerLifecycleEvents.SERVER_STOPPING.register(DomeProtection::restoreAll);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            DomeManager.closeAll(server, CloseReason.SERVER_STOP);
+            DomeProtection.restoreAll(server);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !DomeProtection.isProtected(world, pos));
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

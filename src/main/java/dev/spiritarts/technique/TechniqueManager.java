@@ -42,7 +42,10 @@ public final class TechniqueManager {
                 data.setSelectedAbility(Math.floorMod(data.selectedAbility() + 1, TechniqueDefinition.ABILITY_COUNT));
                 player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.4f, 1.6f);
             }
-            case ACTIVATE -> activate(player, data, technique.ability(data.selectedAbility()));
+            case ACTIVATE -> {
+                if (data.burnoutTicks() > 0) deny(player); // Burnout: the technique is overheated
+                else activate(player, data, technique.ability(data.selectedAbility()));
+            }
             // Reality Domes arrive in Project 2.
             case ULTIMATE -> deny(player);
         }
@@ -79,6 +82,7 @@ public final class TechniqueManager {
     /** Called every server tick for every player, before the SE sync. */
     public static void tickPlayer(ServerPlayerEntity player, SpiritData data) {
         data.tickCooldowns();
+        data.tickBurnout();
         if (data.activeToggles().isEmpty()) return;
         reconcileToggles(player, data, SpiritDefinitions.current());
 
