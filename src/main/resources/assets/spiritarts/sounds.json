@@ -220,15 +220,21 @@
     "subtitle": "subtitles.spiritarts.shutter_slam",
     "sounds": [
       {
-        "name": "minecraft:block.iron_door.close",
+        "name": "minecraft:entity.generic.explode",
         "type": "event",
-        "pitch": 0.6
+        "volume": 0.6,
+        "pitch": 1.3
       },
       {
         "name": "minecraft:block.anvil.land",
         "type": "event",
-        "volume": 0.4,
-        "pitch": 0.8
+        "volume": 0.6,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.iron_door.close",
+        "type": "event",
+        "pitch": 0.6
       }
     ]
   },
@@ -247,6 +253,22 @@
       {
         "name": "minecraft:records/pigstep",
         "stream": true
+      }
+    ]
+  },
+  "train_rush": {
+    "subtitle": "subtitles.spiritarts.train_rush",
+    "sounds": [
+      {
+        "name": "minecraft:entity.minecart.riding",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 1.4
       }
     ]
   }

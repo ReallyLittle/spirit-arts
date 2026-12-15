@@ -20,6 +20,7 @@ public final class ModSounds {
     public static final SoundEvent JACKPOT = register("jackpot");
     public static final SoundEvent FEVER_MUSIC = register("fever_music");
     public static final SoundEvent SHUTTER_SLAM = register("shutter_slam");
+    public static final SoundEvent TRAIN_RUSH = register("train_rush");
     public static final SoundEvent PACHINKO_HIT = register("pachinko_hit");
     public static final SoundEvent BARRIER_ON = register("barrier_on");
     public static final SoundEvent BARRIER_OFF = register("barrier_off");

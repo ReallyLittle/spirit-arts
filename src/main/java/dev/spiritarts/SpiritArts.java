@@ -19,6 +19,8 @@ import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
 import dev.spiritarts.dome.gamble.Fever;
+import dev.spiritarts.dome.gamble.TrainStrikes;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import dev.spiritarts.dome.gamble.IdleDeathGamble;
 import dev.spiritarts.ability.jackpot.JackpotAbilities;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -99,12 +101,15 @@ public final class SpiritArts implements ModInitializer {
         // A dome's replaced blocks come back even if the game stopped or crashed with the dome up.
         ServerLifecycleEvents.SERVER_STARTED.register(DomeProtection::restoreAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            TrainStrikes.clearAll();
             DomeManager.closeAll(server, CloseReason.SERVER_STOP);
             DomeProtection.restoreAll(server);
         });
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
+        ServerTickEvents.END_SERVER_TICK.register(TrainStrikes::tick);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> TrainStrikes.cleanUp(entity));
         ServerLivingEntityEvents.MOB_CONVERSION.register((before, after, keep) -> DomeManager.onConverted(before, after));
         DomeViews.init();
         // Punching a dome's wall from outside wears it down (with the attack cooldown, like hitting a mob).

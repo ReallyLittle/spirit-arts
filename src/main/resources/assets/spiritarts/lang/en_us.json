@@ -82,8 +82,8 @@
   "technique.spiritarts.fever_jackpot": "Fever Jackpot",
   "technique.spiritarts.fever_jackpot.desc": "Your energy runs on luck. Slam spectral train doors, bounce steel balls between enemies, and in your Domain, gamble for a jackpot that makes you almost unkillable.",
   "ability.spiritarts.jackpot.shutter_strike": "Shutter Strike",
-  "ability.spiritarts.jackpot.shutter_strike.summary": "Slam train doors on an enemy.",
-  "ability.spiritarts.jackpot.shutter_strike.desc": "Two spectral train doors slam shut on the enemy you're facing, up to {range} blocks away: {damage} damage, and they can't move for {root} seconds. Used inside your Domain, it spins the machine again.",
+  "ability.spiritarts.jackpot.shutter_strike.summary": "Two trains slam shut on an enemy.",
+  "ability.spiritarts.jackpot.shutter_strike.desc": "Two trains rush in from either side and slam their doors shut on the enemy you're facing, up to {range} blocks away: {damage} damage, and they're held in place until the trains hit and then for {root} seconds more. Used inside your Domain, it spins the machine again.",
   "ability.spiritarts.jackpot.pachinko_ricochet": "Pachinko Ricochet",
   "ability.spiritarts.jackpot.pachinko_ricochet.summary": "Bounce a steel ball between enemies.",
   "ability.spiritarts.jackpot.pachinko_ricochet.desc": "Fires a glowing steel ball at the enemy you're facing, up to {range} blocks away. It bounces to the next enemy within {bounce} blocks, up to {targets} enemies, dealing {damage} damage to each. Every hit is a Fever stack: +3% jackpot chance in your Domain (up to 5). Used inside your Domain, it spins the machine again.",
@@ -105,5 +105,6 @@
   "subtitles.spiritarts.jackpot": "Jackpot",
   "subtitles.spiritarts.fever_music": "Jackpot music plays",
   "subtitles.spiritarts.shutter_slam": "Doors slam",
-  "subtitles.spiritarts.pachinko_hit": "Steel ball strikes"
+  "subtitles.spiritarts.pachinko_hit": "Steel ball strikes",
+  "subtitles.spiritarts.train_rush": "Trains rush in"
 }
