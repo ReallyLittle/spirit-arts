@@ -46,4 +46,42 @@ class DefinitionCodecTest {
         assertEquals(BasicsDefinition.DEFAULT, basics);
         assertEquals(3.0f, BasicsDefinition.DEFAULT.soulStrike().windowTicks());
     }
+
+    @Test
+    void domeDefaults() {
+        DomeDefinition d = decode(DomeDefinition.CODEC, "{\"icon\":\"spiritarts:icon/dome/sensory_void\"}").getOrThrow();
+        assertEquals(net.minecraft.util.Identifier.of("spiritarts", "sensory_void"), d.type());
+        assertEquals(0.8f, d.seCostFraction());
+        assertEquals(4f, d.backlashPctPerHp());
+        assertEquals(18, d.radius());
+        assertEquals(600, d.maxDurationTicks());
+        assertEquals(20, d.windupTicks());
+        assertEquals(200f, d.wallHp());
+        assertEquals(1f, d.refinement());
+        assertEquals(0, d.params().size());
+    }
+
+    @Test
+    void domeFull() {
+        DomeDefinition d = decode(DomeDefinition.CODEC, "{\"type\":\"a:b\",\"icon\":\"a:c\",\"se_cost_fraction\":0.5,"
+                + "\"backlash_pct_per_hp\":2,\"radius\":10,\"max_duration_ticks\":100,\"windup_ticks\":5,"
+                + "\"wall_hp\":50,\"refinement\":1.5,\"params\":{\"x\":1}}").getOrThrow();
+        assertEquals("a:b", d.type().toString());
+        assertEquals(0.5f, d.seCostFraction());
+        assertEquals(2f, d.backlashPctPerHp());
+        assertEquals(10, d.radius());
+        assertEquals(100, d.maxDurationTicks());
+        assertEquals(5, d.windupTicks());
+        assertEquals(50f, d.wallHp());
+        assertEquals(1.5f, d.refinement());
+        assertEquals(1, d.params().size());
+    }
+
+    @Test
+    void basicsSimpleDomainDefaults() {
+        BasicsDefinition b = decode(BasicsDefinition.CODEC, "{}").getOrThrow();
+        assertEquals(2.5f, b.simpleDomain().radius());
+        assertEquals(0.4f, b.simpleDomain().drainPerTick());
+        assertEquals(120, b.simpleDomain().holdTicks());
+    }
 }

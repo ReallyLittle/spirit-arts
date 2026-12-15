@@ -33,11 +33,18 @@ public final class ClientInfo {
         ).apply(i, Technique::new));
     }
 
-    public record Dome(Identifier id, Identifier icon, float seCostFraction) {
+    public record Dome(Identifier id, Identifier icon, float seCostFraction, int radius, int maxDurationTicks,
+                       int windupTicks, float wallHp, float refinement, float backlashPctPerHp) {
         public static final Codec<Dome> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.fieldOf("id").forGetter(Dome::id),
                 Identifier.CODEC.fieldOf("icon").forGetter(Dome::icon),
-                Codec.FLOAT.fieldOf("se_cost_fraction").forGetter(Dome::seCostFraction)
+                Codec.FLOAT.fieldOf("se_cost_fraction").forGetter(Dome::seCostFraction),
+                Codec.INT.fieldOf("radius").forGetter(Dome::radius),
+                Codec.INT.fieldOf("max_duration_ticks").forGetter(Dome::maxDurationTicks),
+                Codec.INT.fieldOf("windup_ticks").forGetter(Dome::windupTicks),
+                Codec.FLOAT.fieldOf("wall_hp").forGetter(Dome::wallHp),
+                Codec.FLOAT.fieldOf("refinement").forGetter(Dome::refinement),
+                Codec.FLOAT.fieldOf("backlash_pct_per_hp").forGetter(Dome::backlashPctPerHp)
         ).apply(i, Dome::new));
     }
 }

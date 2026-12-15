@@ -22,7 +22,7 @@ class DefinitionsSyncPayloadTest {
                         id("sensory_void"))),
                 List.of(new ClientInfo.Ability(id("spatial/repulse"), id("icon/ability/repulse"), 120f, 160, 0f, false,
                         Map.of("radius", "7"))),
-                List.of(new ClientInfo.Dome(id("sensory_void"), id("icon/dome/sensory_void"), 0.8f)),
+                List.of(new ClientInfo.Dome(id("sensory_void"), id("icon/dome/sensory_void"), 0.8f, 18, 600, 20, 200f, 1f, 4f)),
                 BasicsDefinition.DEFAULT);
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         DefinitionsSyncPayload.CODEC.encode(buf, payload);

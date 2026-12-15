@@ -1,1 +1,7 @@
-{}
+{
+  "simple_domain": {
+    "radius": 2.5,
+    "drain_per_tick": 0.4,
+    "hold_ticks": 120
+  }
+}

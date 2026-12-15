@@ -1,4 +1,16 @@
 {
+  "type": "spiritarts:sensory_void",
   "icon": "spiritarts:icon/dome/sensory_void",
-  "se_cost_fraction": 0.8
+  "se_cost_fraction": 0.8,
+  "backlash_pct_per_hp": 4,
+  "radius": 18,
+  "max_duration_ticks": 600,
+  "windup_ticks": 20,
+  "wall_hp": 200,
+  "refinement": 1.0,
+  "params": {
+    "spare_radius": 1.0,
+    "linger_max_ticks": 200,
+    "linger_divisor": 3
+  }
 }

@@ -31,8 +31,11 @@ public record DefinitionsSyncPayload(List<ClientInfo.Technique> techniques, List
         List<ClientInfo.Technique> techniques = defs.techniques().stream().map(t -> new ClientInfo.Technique(
                 t.id(), t.definition().icon(), t.definition().abilities(), t.domeId())).toList();
         List<ClientInfo.Ability> abilities = defs.abilities().stream().map(DefinitionsSyncPayload::info).toList();
-        List<ClientInfo.Dome> domes = defs.domes().entrySet().stream().map(e -> new ClientInfo.Dome(
-                e.getKey(), e.getValue().icon(), e.getValue().seCostFraction())).toList();
+        List<ClientInfo.Dome> domes = defs.domes().entrySet().stream().map(e -> {
+            var d = e.getValue();
+            return new ClientInfo.Dome(e.getKey(), d.icon(), d.seCostFraction(), d.radius(), d.maxDurationTicks(),
+                    d.windupTicks(), d.wallHp(), d.refinement(), d.backlashPctPerHp());
+        }).toList();
         return new DefinitionsSyncPayload(techniques, abilities, domes, defs.basics());
     }
 

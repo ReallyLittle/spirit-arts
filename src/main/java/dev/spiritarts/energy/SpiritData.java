@@ -29,7 +29,9 @@ public final class SpiritData {
             Identifier.CODEC.optionalFieldOf("innate_technique_id", NO_TECHNIQUE).forGetter(SpiritData::techniqueId),
             Codec.INT.optionalFieldOf("selected_ability", 0).forGetter(SpiritData::selectedAbility),
             Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("cooldowns", Map.of())
-                    .forGetter(d -> d.cooldowns)
+                    .forGetter(d -> d.cooldowns),
+            Codec.BOOL.optionalFieldOf("dome_unlocked", false).forGetter(SpiritData::domeUnlocked),
+            Codec.INT.optionalFieldOf("burnout_ticks", 0).forGetter(SpiritData::burnoutTicks)
     ).apply(i, SpiritData::new));
 
     private float currentSe;
@@ -38,6 +40,9 @@ public final class SpiritData {
     private int selectedAbility;
     /** Remaining cooldown ticks, keyed by ability id. Persisted so relogging doesn't reset them. */
     private final Map<Identifier, Integer> cooldowns;
+    private boolean domeUnlocked;
+    /** Ticks left before the technique works again after a dome. Persisted, so relogging doesn't clear it. */
+    private int burnoutTicks;
 
     // ---- runtime-only state ----
     private boolean reinforceRequested;
@@ -48,6 +53,13 @@ public final class SpiritData {
 
     public SpiritData(float currentSe, float maxSe, Identifier techniqueId, int selectedAbility,
                       Map<Identifier, Integer> cooldowns) {
+        this(currentSe, maxSe, techniqueId, selectedAbility, cooldowns, false, 0);
+    }
+
+    public SpiritData(float currentSe, float maxSe, Identifier techniqueId, int selectedAbility,
+                      Map<Identifier, Integer> cooldowns, boolean domeUnlocked, int burnoutTicks) {
+        this.domeUnlocked = domeUnlocked;
+        this.burnoutTicks = Math.max(0, burnoutTicks);
         this.maxSe = Math.max(1f, maxSe);
         this.currentSe = MathHelper.clamp(currentSe, 0f, this.maxSe);
         this.techniqueId = techniqueId;
@@ -96,6 +108,12 @@ public final class SpiritData {
     }
 
     // ---- toggles ----
+    public boolean domeUnlocked() { return domeUnlocked; }
+    public void setDomeUnlocked(boolean v) { this.domeUnlocked = v; }
+    public int burnoutTicks() { return burnoutTicks; }
+    public void setBurnoutTicks(int ticks) { this.burnoutTicks = Math.max(0, ticks); }
+    public void tickBurnout() { if (burnoutTicks > 0) burnoutTicks--; }
+
     public boolean isToggleActive(Identifier abilityId) { return activeToggles.contains(abilityId); }
     public Set<Identifier> activeToggles() { return Collections.unmodifiableSet(activeToggles); }
     void setToggle(Identifier abilityId, boolean active) {

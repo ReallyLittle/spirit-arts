@@ -17,14 +17,17 @@ import java.nio.file.Path;
 /**
  * Server-owner settings in {@code config/spiritarts.json}. Balance numbers live in datapacks, not here.
  */
-public record SpiritServerConfig(int awakeningXp, boolean abilitiesBreakBlocks) {
-    public static final SpiritServerConfig DEFAULT = new SpiritServerConfig(100, true);
+public record SpiritServerConfig(int awakeningXp, boolean abilitiesBreakBlocks, int burnoutTicks) {
+    /** Burnout after a dome: 2 min 30 s. */
+    public static final SpiritServerConfig DEFAULT = new SpiritServerConfig(100, true, 3000);
 
     public static final Codec<SpiritServerConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("awakening_xp", DEFAULT.awakeningXp)
                     .forGetter(SpiritServerConfig::awakeningXp),
             Codec.BOOL.optionalFieldOf("abilities_break_blocks", DEFAULT.abilitiesBreakBlocks)
-                    .forGetter(SpiritServerConfig::abilitiesBreakBlocks)
+                    .forGetter(SpiritServerConfig::abilitiesBreakBlocks),
+            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("burnout_ticks", DEFAULT.burnoutTicks)
+                    .forGetter(SpiritServerConfig::burnoutTicks)
     ).apply(i, SpiritServerConfig::new));
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -45,6 +48,7 @@ public record SpiritServerConfig(int awakeningXp, boolean abilitiesBreakBlocks) 
                 JsonObject json = new JsonObject();
                 json.addProperty("awakening_xp", DEFAULT.awakeningXp);
                 json.addProperty("abilities_break_blocks", DEFAULT.abilitiesBreakBlocks);
+                json.addProperty("burnout_ticks", DEFAULT.burnoutTicks);
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, GSON.toJson(json));
                 return DEFAULT;

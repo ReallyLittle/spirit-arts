@@ -7,7 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * Numbers for the mechanics every player has (Spirit Energy, Reinforcement, Critical Soul Strike, In the Zone),
  * from {@code data/<ns>/spiritarts/basics.json}. Every field is optional; defaults are the prototype's values.
  */
-public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulStrike soulStrike) {
+public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulStrike soulStrike,
+                               SimpleDomain simpleDomain) {
 
     public record Energy(float maxSe, float baseRegenPerTick, float zoneRegenMultiplier) {
         public static final Energy DEFAULT = new Energy(1000f, 0.5f, 3.0f);
@@ -44,12 +45,23 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulS
         ).apply(i, SoulStrike::new));
     }
 
+    /** The counter to a dome's sure-hit: a small circle that holds while you stand still. */
+    public record SimpleDomain(float radius, float drainPerTick, int holdTicks) {
+        public static final SimpleDomain DEFAULT = new SimpleDomain(2.5f, 0.4f, 120);
+        public static final Codec<SimpleDomain> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("radius", DEFAULT.radius).forGetter(SimpleDomain::radius),
+                Codec.FLOAT.optionalFieldOf("drain_per_tick", DEFAULT.drainPerTick).forGetter(SimpleDomain::drainPerTick),
+                Codec.INT.optionalFieldOf("hold_ticks", DEFAULT.holdTicks).forGetter(SimpleDomain::holdTicks)
+        ).apply(i, SimpleDomain::new));
+    }
+
     public static final BasicsDefinition DEFAULT =
-            new BasicsDefinition(Energy.DEFAULT, Reinforcement.DEFAULT, SoulStrike.DEFAULT);
+            new BasicsDefinition(Energy.DEFAULT, Reinforcement.DEFAULT, SoulStrike.DEFAULT, SimpleDomain.DEFAULT);
 
     public static final Codec<BasicsDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Energy.CODEC.optionalFieldOf("energy", Energy.DEFAULT).forGetter(BasicsDefinition::energy),
             Reinforcement.CODEC.optionalFieldOf("reinforcement", Reinforcement.DEFAULT).forGetter(BasicsDefinition::reinforcement),
-            SoulStrike.CODEC.optionalFieldOf("soul_strike", SoulStrike.DEFAULT).forGetter(BasicsDefinition::soulStrike)
+            SoulStrike.CODEC.optionalFieldOf("soul_strike", SoulStrike.DEFAULT).forGetter(BasicsDefinition::soulStrike),
+            SimpleDomain.CODEC.optionalFieldOf("simple_domain", SimpleDomain.DEFAULT).forGetter(BasicsDefinition::simpleDomain)
     ).apply(i, BasicsDefinition::new));
 }

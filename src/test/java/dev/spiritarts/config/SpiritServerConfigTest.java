@@ -24,7 +24,7 @@ class SpiritServerConfigTest {
     void partialFileFillsDefaults() throws Exception {
         Path file = dir.resolve("spiritarts.json");
         Files.writeString(file, "{\"awakening_xp\":5}");
-        assertEquals(new SpiritServerConfig(5, true), SpiritServerConfig.load(file));
+        assertEquals(new SpiritServerConfig(5, true, 3000), SpiritServerConfig.load(file));
     }
 
     @Test
@@ -33,5 +33,12 @@ class SpiritServerConfigTest {
         Files.writeString(file, "{oops");
         assertEquals(SpiritServerConfig.DEFAULT, SpiritServerConfig.load(file));
         assertEquals("{oops", Files.readString(file));
+    }
+
+    @Test
+    void burnoutDefault() throws Exception {
+        Path file = dir.resolve("burnout.json");
+        assertEquals(3000, SpiritServerConfig.load(file).burnoutTicks());
+        assertTrue(Files.readString(file).contains("\"burnout_ticks\": 3000"));
     }
 }
