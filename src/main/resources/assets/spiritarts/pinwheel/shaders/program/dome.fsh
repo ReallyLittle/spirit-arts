@@ -11,7 +11,28 @@ float hash(vec2 p) {
 }
 
 void main() {
+    bool arcade = vertexColor.b > 0.5; // Idle Death Gamble
+    if (arcade && vertexColor.r > 0.5) {
+        // Inside a pachinko machine: dark violet cabinet, neon grid, rows of chasing bulbs.
+        vec2 g = texCoord * vec2(96.0, 48.0);
+        vec2 f = abs(fract(g) - 0.5);
+        float grid = step(0.46, max(f.x, f.y));
+        vec3 neon = mix(vec3(1.0, 0.2, 0.7), vec3(0.2, 0.9, 1.0), step(0.5, fract(texCoord.y * 6.0)));
+        vec3 col = vec3(0.05, 0.01, 0.09) + grid * neon * 0.55;
+        float band = fract(texCoord.y * 12.0);
+        if (band < 0.08) {
+            float bulb = step(0.5, fract(texCoord.x * 64.0 - vertexColor.g * 8.0));
+            col = mix(col, vec3(1.0, 0.85, 0.3), bulb);
+        }
+        fragColor = vec4(col, 1.0) * ColorModulator;
+        return;
+    }
     if (vertexColor.r < 0.5) {
+        if (arcade) {
+            float sheenA = 0.03 + 0.08 * pow(1.0 - texCoord.y, 4.0);
+            fragColor = vec4(vec3(0.02, 0.01, 0.02) + sheenA * vec3(1.0, 0.75, 0.2), 1.0) * ColorModulator;
+            return;
+        }
         // Outside: a near-black ball with a faint violet sheen toward the top.
         float sheen = 0.03 + 0.06 * pow(1.0 - texCoord.y, 4.0);
         fragColor = vec4(vec3(0.015, 0.012, 0.03) + sheen * vec3(0.45, 0.3, 0.85), 1.0) * ColorModulator;

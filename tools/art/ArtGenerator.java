@@ -474,6 +474,88 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    static final int[] GOLD = { c(0x3A2406), c(0x8A5A10), c(0xE0A020), c(0xFFE27A) };
+
+    /** Fever Jackpot: three sevens in a slot window. */
+    static Canvas iconFeverJackpot() {
+        Canvas cv = new Canvas("fever_jackpot", 16, 16);
+        cv.rect(1, 3, 14, 10, c(0x1A0F2A));
+        cv.rect(1, 3, 14, 1, GOLD[2]); cv.rect(1, 12, 14, 1, GOLD[1]);
+        for (int k = 0; k < 3; k++) cv.map(2 + k * 4, 5, new String[]{
+                "YYY.",
+                "..Y.",
+                ".Y..",
+                ".Y..",
+                ".Y..",
+        }, 'Y', k == 1 ? GOLD[3] : GOLD[2]);
+        return cv.outline(OUTLINE);
+    }
+
+    /** Shutter Strike: two train doors slamming together. */
+    static Canvas iconShutterStrike() {
+        Canvas cv = new Canvas("shutter_strike", 16, 16);
+        cv.map(1, 1, new String[]{
+                "aaaaaa..bbbbbb",
+                "awwwwa..bwwwwb",
+                "awkkwa..bwkkwb",
+                "awkkwa..bwkkwb",
+                "awwwwa..bwwwwb",
+                "aaaaaa..bbbbbb",
+                "aaaaaaYYbbbbbb",
+                "aaaaaa..bbbbbb",
+                "aaaaaa..bbbbbb",
+                "aaaaaa..bbbbbb",
+                "aaaaaa..bbbbbb",
+                "aaaaaa..bbbbbb",
+                "dddddd..dddddd",
+        }, 'a', c(0xB8BCC8), 'b', c(0x9AA0B0), 'w', c(0xD8E8FF), 'k', c(0x506080), 'Y', GOLD[3], 'd', c(0x5A5E6A));
+        return cv.outline(OUTLINE);
+    }
+
+    /** Pachinko Ricochet: a steel ball and its bouncing path. */
+    static Canvas iconPachinkoRicochet() {
+        Canvas cv = new Canvas("pachinko_ricochet", 16, 16);
+        cv.map(1, 1, new String[]{
+                "y.......y.....",
+                ".y.....y.y....",
+                "..y...y...y...",
+                "...y.y.....y..",
+                "....y.......y.",
+        }, 'y', GOLD[2]);
+        sphere(cv, 11, 10, 3.6, new int[]{ c(0x40444E), c(0x8A90A0), c(0xC8CED8), c(0xFFFFFF) });
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconIdleDeathGamble() {
+        Canvas cv = dome("idle_death_gamble", GOLD, 16);
+        cv.map(6, 6, new String[]{
+                "RRRR",
+                "...R",
+                "..R.",
+                "..R.",
+        }, 'R', c(0xE0303C));
+        return cv.outline(OUTLINE);
+    }
+
+    /** Jackpot effect: a gold "7" with sparkles. */
+    static Canvas jackpotEffect() {
+        Canvas cv = new Canvas("jackpot", 18, 18);
+        cv.map(2, 2, new String[]{
+                "s..........s..",
+                "..YYYYYYYY....",
+                "..YyyyyyYY....",
+                "........YY..s.",
+                ".......YY.....",
+                "......YY......",
+                ".....YY.......",
+                ".....YY.......",
+                "....YY........",
+                "....YY.....s..",
+                "s.............",
+        }, 'Y', GOLD[3], 'y', GOLD[2], 's', c(0xFFFFFF));
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconSensoryVoid() {
         Canvas cv = dome("sensory_void", VOID, 16);
         // the eye inside the dome
@@ -633,11 +715,16 @@ public class ArtGenerator {
         sprite("icon/ability/attract", iconAttract());
         sprite("icon/ability/infinity_barrier", iconInfinity());
         sprite("icon/dome/sensory_void", iconSensoryVoid());
+        sprite("icon/technique/fever_jackpot", iconFeverJackpot());
+        sprite("icon/ability/shutter_strike", iconShutterStrike());
+        sprite("icon/ability/pachinko_ricochet", iconPachinkoRicochet());
+        sprite("icon/dome/idle_death_gamble", iconIdleDeathGamble());
         sprite("icon/basics/reinforcement", iconReinforcement());
         sprite("icon/basics/soul_strike", iconSoulStrike());
         sprite("icon/basics/in_the_zone", zoneFlame("in_the_zone_icon", 16));
         save(zoneFlame("in_the_zone", 18), TEXTURES.resolve("mob_effect/in_the_zone.png"));
         save(overloaded(), TEXTURES.resolve("mob_effect/overloaded.png"));
+        save(jackpotEffect(), TEXTURES.resolve("mob_effect/jackpot.png"));
 
         // Particles
         Path particles = TEXTURES.resolve("particle");
