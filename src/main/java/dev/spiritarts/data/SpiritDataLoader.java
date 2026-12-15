@@ -19,8 +19,6 @@ public final class SpiritDataLoader implements SimpleSynchronousResourceReloadLi
     private static final String ROOT = "spiritarts/";
     private static final Identifier BASICS = SpiritArts.id("spiritarts/basics.json");
 
-    /** Called after every successful load (Task 5 hooks client sync here). */
-    public static Runnable afterReload = () -> {};
 
     @Override
     public Identifier getFabricId() {
@@ -37,7 +35,6 @@ public final class SpiritDataLoader implements SimpleSynchronousResourceReloadLi
         SpiritDefinitions.set(defs);
         SpiritArts.LOGGER.info("Loaded {} techniques, {} abilities, {} domes",
                 defs.techniques().size(), defs.abilities().size(), defs.domes().size());
-        afterReload.run();
     }
 
     private static Map<Identifier, JsonElement> read(ResourceManager manager, String folder) {

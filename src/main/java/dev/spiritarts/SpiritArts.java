@@ -18,6 +18,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.util.Identifier;
@@ -44,6 +45,7 @@ public final class SpiritArts implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(SpiritTicker::tickServer);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            SpiritNetworking.sendDefinitions(handler.player);
             TechniqueManager.rollStartingTechnique(handler.player);
             SpiritEnergy.sync(handler.player);
         });
@@ -53,6 +55,8 @@ public final class SpiritArts implements ModInitializer {
             if (entity instanceof ServerPlayerEntity player) TechniqueManager.disableAllToggles(player, true);
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierBehavior::allowDamage);
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) ->
+                SpiritNetworking.broadcastDefinitions(server));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> SpiritEnergy.sync(newPlayer));
         CommandRegistrationCallback.EVENT.register(SpiritCommand::register);
 

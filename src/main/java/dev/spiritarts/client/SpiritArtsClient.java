@@ -1,5 +1,6 @@
 package dev.spiritarts.client;
 
+import dev.spiritarts.network.DefinitionsSyncPayload;
 import dev.spiritarts.network.SyncSpiritPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -14,10 +15,13 @@ public final class SpiritArtsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSpiritPayload.ID,
                 (payload, context) -> ClientSpiritState.apply(payload));
+        ClientPlayNetworking.registerGlobalReceiver(DefinitionsSyncPayload.ID,
+                (payload, context) -> ClientDefinitions.apply(payload));
 
         ClientTickEvents.END_CLIENT_TICK.register(SpiritKeybinds::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientSpiritState.reset();
+            ClientDefinitions.reset();
             SpiritKeybinds.reset();
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
