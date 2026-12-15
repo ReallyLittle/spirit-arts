@@ -1,6 +1,6 @@
 package dev.spiritarts.ability.spatial;
 
-import dev.spiritarts.effect.WorldEffectManager;
+import dev.spiritarts.entity.GravityOrbEntity;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.ability.AbilityBehavior;
 import dev.spiritarts.ability.ResolvedAbility;
@@ -26,7 +26,7 @@ public class AttractBehavior implements AbilityBehavior<AttractParams> {
         } else {
             point = eye.add(look.multiply(cfg.defaultDistance()));
         }
-        WorldEffectManager.add(caster.getServerWorld(), new GravityOrbEffect(caster, point, cfg));
+        GravityOrbEntity.spawn(caster, point, cfg);
         caster.getServerWorld().playSound(null, point.x, point.y, point.z, SoundEvents.BLOCK_BEACON_ACTIVATE,
                 SoundCategory.PLAYERS, 1.2f, 0.5f);
         return true;

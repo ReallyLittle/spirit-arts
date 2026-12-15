@@ -12,6 +12,7 @@ import dev.spiritarts.energy.SpiritTicker;
 import dev.spiritarts.network.SpiritNetworking;
 import dev.spiritarts.progression.ModCriteria;
 import dev.spiritarts.registry.ModEffects;
+import dev.spiritarts.registry.ModEntities;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.registry.ModSounds;
 import dev.spiritarts.technique.PickerManager;
@@ -55,6 +56,7 @@ public final class SpiritArts implements ModInitializer {
         ModSounds.init();
         ModParticles.init();
         ModCriteria.init();
+        ModEntities.init();
         SpatialAbilities.init();
         SpiritNetworking.initCommon();
         WorldEffectManager.init();

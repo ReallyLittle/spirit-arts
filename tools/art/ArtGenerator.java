@@ -416,17 +416,16 @@ public class ArtGenerator {
         for (int k = 0; k < 4; k++) face(cv, u + k * s, v + s, s, s, fill, edge); // east, north, west, south
     }
 
+    /** Matches GravityOrbModel: 8x8x8 core at uv (0, 0), 3x3x3 satellites (shared) at uv (32, 0); 64x32. */
     static Canvas gravityOrb() {
         Canvas cv = new Canvas("gravity_orb", 64, 32);
-        // core: 6x6x6 cube at uv (0, 0)
-        cube(cv, 0, 0, 6, VOID[1], VOID[3]);
+        cube(cv, 0, 0, 8, VOID[1], VOID[3]);
         java.util.Random rnd = new java.util.Random(7);
-        for (int i = 0; i < 14; i++) {
-            int x = rnd.nextInt(24), y = rnd.nextInt(12);
-            if ((cv.get(x, y) >>> 24) != 0 && cv.get(x, y) == VOID[1]) cv.set(x, y, VOID[0]);
+        for (int i = 0; i < 26; i++) {
+            int x = rnd.nextInt(32), y = rnd.nextInt(16);
+            if (cv.get(x, y) == VOID[1]) cv.set(x, y, rnd.nextBoolean() ? VOID[0] : VOID[2]);
         }
-        // shell: 10x10x10 cube at uv (24, 0), translucent
-        cube(cv, 24, 0, 10, c(0x6A3FD0, 0x50), c(0xB48CFF, 0xB0));
+        cube(cv, 32, 0, 3, VIOLET[2], VIOLET[3]);
         return cv;
     }
 

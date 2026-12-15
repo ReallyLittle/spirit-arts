@@ -1,6 +1,11 @@
 package dev.spiritarts.client;
 
 import dev.spiritarts.client.particle.ModParticleFactories;
+import dev.spiritarts.client.render.GravityOrbModel;
+import dev.spiritarts.client.render.GravityOrbRenderer;
+import dev.spiritarts.registry.ModEntities;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import dev.spiritarts.network.DefinitionsSyncPayload;
 import dev.spiritarts.network.OpenTechniqueScreenPayload;
 import dev.spiritarts.network.SyncSpiritPayload;
@@ -15,6 +20,8 @@ public final class SpiritArtsClient implements ClientModInitializer {
     public void onInitializeClient() {
         SpiritKeybinds.register();
         ModParticleFactories.register();
+        EntityModelLayerRegistry.registerModelLayer(GravityOrbModel.LAYER, GravityOrbModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.GRAVITY_ORB, GravityOrbRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSpiritPayload.ID,
                 (payload, context) -> ClientSpiritState.apply(payload));

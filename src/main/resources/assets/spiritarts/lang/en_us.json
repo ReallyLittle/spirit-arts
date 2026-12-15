@@ -77,5 +77,6 @@
   "screen.spiritarts.none_available": "No Innate Techniques are available. A server admin needs to check the server's datapacks.",
   "screen.spiritarts.stats.cost": "{cost} SE · {cooldown}s",
   "screen.spiritarts.stats.toggle": "toggle · {drain} SE/s",
-  "screen.spiritarts.stats.dome": "{percent}% of max SE"
+  "screen.spiritarts.stats.dome": "{percent}% of max SE",
+  "entity.spiritarts.gravity_orb": "Gravity Orb"
 }
