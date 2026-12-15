@@ -19,6 +19,12 @@ public final class ModEffects {
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("jackpot"), new JackpotEffect());
     public static final net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect> EXHAUSTED =
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("exhausted"), new ExhaustedEffect());
+    public static final RegistryEntry<StatusEffect> DISARMED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("disarmed"), new DollEffects.Disarmed());
+    public static final RegistryEntry<StatusEffect> STUNNED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("stunned"), new DollEffects.Stunned());
+    public static final RegistryEntry<StatusEffect> CURSED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("cursed"), new DollEffects.Cursed());
 
     public static void init() {}
 }

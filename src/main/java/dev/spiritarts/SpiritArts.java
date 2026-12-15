@@ -71,6 +71,8 @@ public final class SpiritArts implements ModInitializer {
     public void onInitialize() {
         SpiritAttachments.init();
         ModEffects.init();
+        dev.spiritarts.registry.ModComponents.init();
+        dev.spiritarts.registry.ModItems.init();
         ModSounds.init();
         ModParticles.init();
         ModCriteria.init();
@@ -111,8 +113,14 @@ public final class SpiritArts implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
         ServerTickEvents.END_SERVER_TICK.register(TrainStrikes::tick);
+        ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerManager().getPlayerList()
+                .forEach(dev.spiritarts.ability.doll.OffhandLock::tick));
         ServerTickEvents.END_SERVER_TICK.register(GambleFx::tick);
-        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> { TrainStrikes.cleanUp(entity); GambleFx.cleanUp(entity); });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            TrainStrikes.cleanUp(entity);
+            GambleFx.cleanUp(entity);
+            dev.spiritarts.ability.doll.OffhandLock.cleanUp(entity);
+        });
         ServerLivingEntityEvents.MOB_CONVERSION.register((before, after, keep) -> DomeManager.onConverted(before, after));
         DomeViews.init();
         // Punching a dome's wall from outside wears it down (with the attack cooldown, like hitting a mob).
@@ -175,6 +183,7 @@ public final class SpiritArts implements ModInitializer {
 
     private static ActionResult lock(PlayerEntity player) {
         if (player.hasStatusEffect(ModEffects.OVERLOADED)) return ActionResult.FAIL; // Sensory Void: can't act
+        if (player.hasStatusEffect(ModEffects.DISARMED)) return ActionResult.FAIL; // Straw Doll: nail in the arm
         return player instanceof ServerPlayerEntity sp && PickerManager.isPicking(sp) ? ActionResult.FAIL : ActionResult.PASS;
     }
 }
