@@ -9,6 +9,4 @@ public final class SpiritConfig {
 
     /** How often (ticks) the server pushes SE state to the owning client. */
     public static final int SYNC_INTERVAL_TICKS = 4;
-    /** Random starting technique on first join. Removed with the technique picker. */
-    public static final boolean AUTO_ASSIGN_TECHNIQUE = true;
 }

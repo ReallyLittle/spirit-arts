@@ -8,6 +8,7 @@ import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.ability.AbilityText;
 import dev.spiritarts.data.ResolvedTechnique;
 import dev.spiritarts.data.SpiritDefinitions;
+import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
@@ -43,6 +44,7 @@ public final class SpiritCommand {
                         .then(literal("clear").executes(ctx -> {
                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                             TechniqueManager.setTechnique(player, SpiritData.NO_TECHNIQUE);
+                            PickerManager.open(player);
                             ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_cleared"), false);
                             return 1;
                         }))

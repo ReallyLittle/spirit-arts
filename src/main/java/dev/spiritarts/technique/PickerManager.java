@@ -1,0 +1,66 @@
+package dev.spiritarts.technique;
+
+import dev.spiritarts.SpiritArts;
+import dev.spiritarts.data.ResolvedTechnique;
+import dev.spiritarts.data.SpiritDefinitions;
+import dev.spiritarts.network.OpenTechniqueScreenPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.Optional;
+
+/**
+ * Players who still have to choose a technique. While picking they are frozen in place, can't be hurt and can't
+ * act, so the picker grants no advantage.
+ */
+public final class PickerManager {
+    private PickerManager() {}
+
+    private static final PickerState STATE = new PickerState();
+
+    public static boolean isPicking(ServerPlayerEntity player) {
+        return STATE.isPicking(player.getUuid());
+    }
+
+    /** Opens the picker if the player has no valid technique. */
+    public static void openIfNeeded(ServerPlayerEntity player) {
+        if (PickerRules.needsPicker(TechniqueManager.techniqueOf(player))) open(player);
+    }
+
+    public static void open(ServerPlayerEntity player) {
+        STATE.open(player.getUuid(), player.getPos());
+        ServerPlayNetworking.send(player, new OpenTechniqueScreenPayload(true));
+    }
+
+    public static void handleChoice(ServerPlayerEntity player, Identifier choice) {
+        SpiritDefinitions defs = SpiritDefinitions.current();
+        Optional<String> error = PickerRules.validateChoice(defs, isPicking(player), choice);
+        if (error.isPresent()) {
+            SpiritArts.LOGGER.warn("Rejected technique choice {} from {}: {}", choice,
+                    player.getName().getString(), error.get());
+            if (isPicking(player)) open(player); // re-send so the client shows the picker again
+            return;
+        }
+        ResolvedTechnique technique = defs.technique(choice);
+        TechniqueManager.setTechnique(player, choice);
+        clear(player);
+        AwakeningCeremony.start(player, technique);
+    }
+
+    public static void clear(ServerPlayerEntity player) {
+        STATE.clear(player.getUuid());
+    }
+
+    /** Keeps picking players exactly where the picker opened. */
+    public static void tick(ServerPlayerEntity player) {
+        Vec3d anchor = STATE.anchor(player.getUuid());
+        if (anchor == null) return;
+        if (player.getPos().squaredDistanceTo(anchor) > 1.0e-4) {
+            player.requestTeleport(anchor.x, anchor.y, anchor.z);
+        }
+        player.setVelocity(Vec3d.ZERO);
+        player.fallDistance = 0f;
+    }
+}

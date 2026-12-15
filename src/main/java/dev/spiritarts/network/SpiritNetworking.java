@@ -4,6 +4,7 @@ import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.energy.SpiritEnergy;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -16,12 +17,16 @@ public final class SpiritNetworking {
         PayloadTypeRegistry.playS2C().register(DefinitionsSyncPayload.ID, DefinitionsSyncPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ReinforcePayload.ID, ReinforcePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AbilityInputPayload.ID, AbilityInputPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenTechniqueScreenPayload.ID, OpenTechniqueScreenPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ChooseTechniquePayload.ID, ChooseTechniquePayload.CODEC);
 
         // Fabric runs play-payload handlers on the server thread.
         ServerPlayNetworking.registerGlobalReceiver(ReinforcePayload.ID, (payload, context) ->
                 SpiritEnergy.get(context.player()).setReinforceRequested(payload.active()));
         ServerPlayNetworking.registerGlobalReceiver(AbilityInputPayload.ID, (payload, context) ->
                 TechniqueManager.handleInput(context.player(), payload.input()));
+        ServerPlayNetworking.registerGlobalReceiver(ChooseTechniquePayload.ID, (payload, context) ->
+                PickerManager.handleChoice(context.player(), payload.technique()));
     }
 
     public static void sendDefinitions(ServerPlayerEntity player) {

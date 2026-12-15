@@ -3,6 +3,7 @@ package dev.spiritarts.energy;
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritConfig;
 import dev.spiritarts.combat.Reinforcement;
+import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -14,6 +15,7 @@ public final class SpiritTicker {
     public static void tickServer(MinecraftServer server) {
         boolean syncTick = server.getTicks() % SpiritConfig.SYNC_INTERVAL_TICKS == 0;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            PickerManager.tick(player);
             tickPlayer(player);
             if (syncTick) SpiritEnergy.sync(player);
         }

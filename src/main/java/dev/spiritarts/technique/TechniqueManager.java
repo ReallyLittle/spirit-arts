@@ -1,6 +1,5 @@
 package dev.spiritarts.technique;
 
-import dev.spiritarts.SpiritConfig;
 import dev.spiritarts.ability.AbilityText;
 import dev.spiritarts.ability.ResolvedAbility;
 import dev.spiritarts.ability.ToggleBehavior;
@@ -19,7 +18,6 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /** Server-side glue between player input, SE, cooldowns and abilities. */
 public final class TechniqueManager {
@@ -32,7 +30,7 @@ public final class TechniqueManager {
     }
 
     public static void handleInput(ServerPlayerEntity player, AbilityInput input) {
-        if (!player.isAlive() || player.isSpectator()) return;
+        if (!player.isAlive() || player.isSpectator() || PickerManager.isPicking(player)) return;
         ResolvedTechnique technique = techniqueOf(player);
         if (technique == null) {
             actionBar(player, Text.translatable("message.spiritarts.no_technique"), Formatting.GRAY);
@@ -132,20 +130,6 @@ public final class TechniqueManager {
         data.setTechniqueId(techniqueId);
         data.clearCooldowns();
         SpiritEnergy.sync(player);
-    }
-
-    /** First join: hand out a random registered technique (if enabled in config). Removed in Task 7. */
-    public static void rollStartingTechnique(ServerPlayerEntity player) {
-        SpiritData data = SpiritEnergy.get(player);
-        if (data.techniqueRolled()) return;
-        data.markTechniqueRolled();
-        if (!SpiritConfig.AUTO_ASSIGN_TECHNIQUE || data.hasTechnique()) return;
-        List<ResolvedTechnique> all = new ArrayList<>(SpiritDefinitions.current().techniques());
-        if (all.isEmpty()) return;
-        ResolvedTechnique pick = all.get(player.getRandom().nextInt(all.size()));
-        setTechnique(player, pick.id());
-        player.sendMessage(Text.translatable("message.spiritarts.technique_awakened", AbilityText.technique(pick.id()))
-                .formatted(Formatting.LIGHT_PURPLE));
     }
 
     // ---- generic capture helpers ----

@@ -1,29 +1,38 @@
 package dev.spiritarts;
 
+import dev.spiritarts.ability.spatial.InfinityBarrierBehavior;
+import dev.spiritarts.ability.spatial.SpatialAbilities;
 import dev.spiritarts.command.SpiritCommand;
 import dev.spiritarts.config.SpiritServerConfig;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.spiritarts.data.SpiritDataLoader;
+import dev.spiritarts.effect.WorldEffectManager;
 import dev.spiritarts.energy.SpiritAttachments;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.energy.SpiritTicker;
 import dev.spiritarts.network.SpiritNetworking;
 import dev.spiritarts.registry.ModEffects;
-import dev.spiritarts.effect.WorldEffectManager;
+import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
-import dev.spiritarts.ability.spatial.SpatialAbilities;
-import dev.spiritarts.data.SpiritDataLoader;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.resource.ResourceType;
-import dev.spiritarts.ability.spatial.InfinityBarrierBehavior;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.resource.ResourceType;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.TypedActionResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,29 +50,59 @@ public final class SpiritArts implements ModInitializer {
         SpiritAttachments.init();
         ModEffects.init();
         SpatialAbilities.init();
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> SpiritServerConfig.load(
-                FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json")));
-        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
 
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> SpiritServerConfig.load(
+                FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json")));
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+            SpiritNetworking.broadcastDefinitions(server);
+            // A /reload may remove a player's technique; they pick again.
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (!PickerManager.isPicking(player)) PickerManager.openIfNeeded(player);
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(SpiritTicker::tickServer);
+
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             SpiritNetworking.sendDefinitions(handler.player);
-            TechniqueManager.rollStartingTechnique(handler.player);
             SpiritEnergy.sync(handler.player);
+            PickerManager.openIfNeeded(handler.player);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                TechniqueManager.disableAllToggles(handler.player, false));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            TechniqueManager.disableAllToggles(handler.player, false);
+            PickerManager.clear(handler.player);
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            SpiritEnergy.sync(newPlayer);
+            PickerManager.openIfNeeded(newPlayer);
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity player) TechniqueManager.disableAllToggles(player, true);
         });
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierBehavior::allowDamage);
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) ->
-                SpiritNetworking.broadcastDefinitions(server));
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> SpiritEnergy.sync(newPlayer));
-        CommandRegistrationCallback.EVENT.register(SpiritCommand::register);
 
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierBehavior::allowDamage);
+        registerPickerLocks();
+
+        CommandRegistrationCallback.EVENT.register(SpiritCommand::register);
         LOGGER.info("Spirit Arts initialized");
+    }
+
+    /** A player choosing their technique can't be hurt and can't act. */
+    private static void registerPickerLocks() {
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity instanceof ServerPlayerEntity player && PickerManager.isPicking(player)));
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> lock(player));
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> lock(player));
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> lock(player));
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> lock(player));
+        UseItemCallback.EVENT.register((player, world, hand) -> lock(player) == ActionResult.FAIL
+                ? TypedActionResult.fail(player.getStackInHand(hand))
+                : TypedActionResult.pass(player.getStackInHand(hand)));
+    }
+
+    private static ActionResult lock(PlayerEntity player) {
+        return player instanceof ServerPlayerEntity sp && PickerManager.isPicking(sp) ? ActionResult.FAIL : ActionResult.PASS;
     }
 }
