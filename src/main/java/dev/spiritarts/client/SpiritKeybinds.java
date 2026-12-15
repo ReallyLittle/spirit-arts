@@ -18,6 +18,7 @@ public final class SpiritKeybinds {
     public static KeyBinding CYCLE_ABILITY;
     public static KeyBinding ACTIVATE_ABILITY;
     public static KeyBinding ULTIMATE;
+    public static KeyBinding TECHNIQUE_SCREEN;
 
     private static boolean lastSentReinforce;
 
@@ -26,6 +27,7 @@ public final class SpiritKeybinds {
         CYCLE_ABILITY = register("cycle_ability", GLFW.GLFW_KEY_R);
         ACTIVATE_ABILITY = register("activate_ability", GLFW.GLFW_KEY_V);
         ULTIMATE = register("ultimate", GLFW.GLFW_KEY_G);
+        TECHNIQUE_SCREEN = register("technique_screen", GLFW.GLFW_KEY_J);
     }
 
     private static KeyBinding register(String name, int key) {

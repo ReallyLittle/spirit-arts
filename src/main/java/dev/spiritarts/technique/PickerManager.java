@@ -3,6 +3,7 @@ package dev.spiritarts.technique;
 import dev.spiritarts.SpiritArts;
 import dev.spiritarts.data.ResolvedTechnique;
 import dev.spiritarts.data.SpiritDefinitions;
+import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.network.OpenTechniqueScreenPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,6 +32,7 @@ public final class PickerManager {
 
     public static void open(ServerPlayerEntity player) {
         STATE.open(player.getUuid(), player.getPos());
+        SpiritEnergy.sync(player); // the client must see "no technique" before it opens the picker
         ServerPlayNetworking.send(player, new OpenTechniqueScreenPayload(true));
     }
 
