@@ -1,6 +1,7 @@
 package dev.spiritarts.technique;
 
 import dev.spiritarts.ability.AbilityText;
+import dev.spiritarts.alert.Alerts;
 import dev.spiritarts.config.SpiritServerConfig;
 import dev.spiritarts.data.ResolvedTechnique;
 import dev.spiritarts.effect.WorldEffect;
@@ -8,14 +9,9 @@ import dev.spiritarts.effect.WorldEffectManager;
 import dev.spiritarts.progression.ModCriteria;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.registry.ModSounds;
-import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 
 /**
@@ -68,10 +64,7 @@ public final class AwakeningCeremony {
             double chest = feet.y + player.getHeight() * 0.6;
             world.spawnParticles(ModParticles.PIXEL_SHARD, feet.x, chest, feet.z, BURST_SHARDS, 0.2, 0.2, 0.2, 0.35);
             world.playSound(null, feet.x, feet.y, feet.z, ModSounds.AWAKENING_CHIME, SoundCategory.PLAYERS, 1.2f, 1f);
-            player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 40, 20));
-            player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    AbilityText.technique(technique.id()).copy().formatted(Formatting.LIGHT_PURPLE)));
-            player.networkHandler.sendPacket(new TitleS2CPacket(Text.empty()));
+            Alerts.broadcast(player, Alerts.AWAKENS, AbilityText.key("technique", technique.id()));
         }
     }
 }

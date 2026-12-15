@@ -56,6 +56,7 @@
   "basics.spiritarts.in_the_zone.desc": "After a Critical Soul Strike you're In the Zone for {duration} seconds: your Spirit Energy recovers {regen}x faster and your SE bar burns red.",
   "screen.spiritarts.picker_title": "Choose your Innate Technique",
   "screen.spiritarts.awaken": "Awaken",
+  "alert.spiritarts.awakens": "Awakens",
   "screen.spiritarts.locked": "Locked",
   "screen.spiritarts.basics_title": "The Basics",
   "screen.spiritarts.basics_desc": "Every sorcerer can do these, whatever their technique. Use the arrows to go back to your technique.",

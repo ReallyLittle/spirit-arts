@@ -6,6 +6,7 @@ import dev.spiritarts.client.render.GravityOrbRenderer;
 import dev.spiritarts.registry.ModEntities;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import dev.spiritarts.network.AlertPayload;
 import dev.spiritarts.network.DefinitionsSyncPayload;
 import dev.spiritarts.network.OpenTechniqueScreenPayload;
 import dev.spiritarts.network.SyncSpiritPayload;
@@ -29,6 +30,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
                 (payload, context) -> ClientDefinitions.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenTechniqueScreenPayload.ID,
                 (payload, context) -> TechniqueScreens.onOpen(context.client(), payload.picker()));
+        ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
 
         ClientTickEvents.END_CLIENT_TICK.register(SpiritKeybinds::tick);
         ClientTickEvents.END_CLIENT_TICK.register(TechniqueScreens::tick);
@@ -37,7 +39,9 @@ public final class SpiritArtsClient implements ClientModInitializer {
             ClientDefinitions.reset();
             SpiritKeybinds.reset();
             TechniqueScreens.reset();
+            AlertOverlay.reset();
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
+        HudRenderCallback.EVENT.register(AlertOverlay::render);
     }
 }

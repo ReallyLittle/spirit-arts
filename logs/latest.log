@@ -1,1 +1,1 @@
-[21:19:10] [Test worker/ERROR]: Could not read C:\Users\pudon\AppData\Local\Temp\junit5949245392713046007\spiritarts.json, using defaults: java.io.EOFException: End of input at line 1 column 6 path $.oops
+[21:32:28] [Test worker/ERROR]: Could not read C:\Users\pudon\AppData\Local\Temp\junit1260426673998946565\spiritarts.json, using defaults: java.io.EOFException: End of input at line 1 column 6 path $.oops
