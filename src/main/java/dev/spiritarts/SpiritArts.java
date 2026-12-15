@@ -92,7 +92,10 @@ public final class SpiritArts implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-            if (taken > 0f) DomeCasting.onDamaged(entity);
+            if (taken > 0f) {
+                DomeCasting.onDamaged(entity);
+                DomeManager.onCasterHit(entity);
+            }
         });
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !DomeProtection.isProtected(world, pos));
 

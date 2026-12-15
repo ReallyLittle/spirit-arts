@@ -77,7 +77,10 @@ public final class DomeCasting {
         WINDUP.remove(p.getUuid());
         ResolvedTechnique t = TechniqueManager.techniqueOf(p);
         ResolvedDome<?> dome = t == null ? null : DomeTypes.resolve(t.domeId(), t.dome());
-        if (dome == null || DomeManager.activeOf(p).isPresent()) { deny(p); return; }
+        if (dome == null || DomeManager.activeOf(p).isPresent() || !DomeManager.canOpen(p, dome.definition().radius())) {
+            deny(p);
+            return;
+        }
 
         SpiritData data = SpiritEnergy.get(p);
         if (!p.isCreative()) {

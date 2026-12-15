@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -80,6 +81,22 @@ public final class DomeManager {
 
     // ---------------- open ----------------
 
+    /** A dome this cast would clash with: one whose sphere overlaps, or which has the caster trapped. */
+    public static Optional<ActiveDome> findClashPartner(ServerPlayerEntity caster, int radius) {
+        Vec3d center = caster.getPos().add(0, 1, 0);
+        for (ActiveDome d : DOMES.values()) {
+            if (d.world() != caster.getServerWorld().getRegistryKey() || d.nested()) continue;
+            if (d.trapped().contains(caster.getUuid())
+                    || ClashSetup.overlaps(d.center().distanceTo(center), d.radius(), radius)) return Optional.of(d);
+        }
+        return Optional.empty();
+    }
+
+    /** False when the cast would land on a clash already under way (only two domes can clash). */
+    public static boolean canOpen(ServerPlayerEntity caster, int radius) {
+        return findClashPartner(caster, radius).map(d -> d.clashWith() == null).orElse(true);
+    }
+
     public static ActiveDome open(ServerPlayerEntity caster, ResolvedDome<?> dome) {
         ServerWorld world = caster.getServerWorld();
         MinecraftServer server = world.getServer();
@@ -87,6 +104,7 @@ public final class DomeManager {
         ActiveDome d = new ActiveDome(UUID.randomUUID(), caster.getUuid(), world.getRegistryKey(), center, dome);
         d.setServerWorld(world);
         int r = d.radius();
+        ActiveDome partner = findClashPartner(caster, r).filter(p -> p.clashWith() == null).orElse(null);
 
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(center, center).expand(r),
                 e -> e != caster && e.isAlive() && DomeShape.contains(center, r, e.getPos()) && canTrap(server, e))) {
@@ -96,7 +114,21 @@ public final class DomeManager {
         d.lastGood.put(caster.getUuid(), caster.getPos());
 
         DOMES.put(d.id(), d);
-        placeShell(server, world, d);
+        if (partner != null) {
+            // Domain clash: both sure-hits switch off and the barriers wear each other down. The newer dome lives
+            // inside the older one's wall and holds only what is inside both.
+            Set<UUID> inBoth = ClashSetup.nestedTrapped(d.trapped(), partner.trapped(), partner.owner());
+            d.trapped().clear();
+            d.trapped().addAll(inBoth);
+            partner.trapped().add(caster.getUuid());
+            d.setNested(true);
+            d.setClashWith(partner);
+            partner.setClashWith(d);
+            d.setClashStrength(ClashMath.START);
+            partner.setClashStrength(ClashMath.START);
+        } else {
+            placeShell(server, world, d);
+        }
         dome.onOpen(d);
         onChange.accept(server, d);
         return d;
@@ -148,6 +180,13 @@ public final class DomeManager {
             d.tickAge();
             if (d.ticks() >= d.definition().maxDurationTicks()) { close(server, d, CloseReason.TIMEOUT); continue; }
 
+            if (d.clashWith() != null) {
+                ServerPlayerEntity rival = server.getPlayerManager().getPlayer(d.clashWith().owner());
+                float seFraction = rival == null ? 0f : SpiritEnergy.get(rival).fraction();
+                d.setClashStrength(d.clashStrength()
+                        - ClashMath.wearPerTick(d.clashWith().definition().refinement(), seFraction));
+                if (d.clashStrength() <= 0f) { close(server, d, CloseReason.LOST_CLASH); continue; }
+            }
             enforceWall(world, d, owner);
             for (UUID id : List.copyOf(d.trapped())) {
                 if (world.getEntity(id) instanceof LivingEntity v && sureHitReaches(d, v)) {
@@ -228,8 +267,25 @@ public final class DomeManager {
         onChange.accept(server, d);
     }
 
-    /** Clash clean-up; filled in by the clash rules. */
-    static void afterClose(MinecraftServer server, ActiveDome d) {}
+    /** Ends a clash: the survivor's sure-hit comes back, and if it was the newer dome it now needs its own wall. */
+    static void afterClose(MinecraftServer server, ActiveDome d) {
+        ActiveDome other = d.clashWith();
+        if (other == null) return;
+        d.setClashWith(null);
+        other.setClashWith(null);
+        if (other.nested() && !d.nested()) {
+            other.setNested(false);
+            ServerWorld world = server.getWorld(other.world());
+            if (world != null) placeShell(server, world, other);
+        }
+    }
+
+    /** A clashing caster who takes a hit loses barrier strength. */
+    public static void onCasterHit(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayerEntity p)) return;
+        activeOf(p).filter(d -> d.clashWith() != null)
+                .ifPresent(d -> d.setClashStrength(d.clashStrength() - ClashMath.HIT_WEAR));
+    }
 
     public static void closeAll(MinecraftServer server, CloseReason reason) {
         for (ActiveDome d : List.copyOf(DOMES.values())) close(server, d, reason);
