@@ -20,6 +20,7 @@ public final class SpiritNetworking {
         PayloadTypeRegistry.playS2C().register(OpenTechniqueScreenPayload.ID, OpenTechniqueScreenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChooseTechniquePayload.ID, ChooseTechniquePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AlertPayload.ID, AlertPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DomeViewPayload.ID, DomeViewPayload.CODEC);
 
         // Fabric runs play-payload handlers on the server thread.
         ServerPlayNetworking.registerGlobalReceiver(ReinforcePayload.ID, (payload, context) ->

@@ -5,6 +5,7 @@ import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.registry.ModBlocks;
 import dev.spiritarts.registry.ModSounds;
+import dev.spiritarts.registry.ModParticles;
 import net.minecraft.sound.SoundCategory;
 import dev.spiritarts.technique.TechniqueManager;
 import net.minecraft.block.Block;
@@ -278,6 +279,23 @@ public final class DomeManager {
             ServerWorld world = server.getWorld(other.world());
             if (world != null) placeShell(server, world, other);
         }
+    }
+
+    /**
+     * A hit on a dome's wall. Only counts from outside — a barrier is weak outside, strong inside. Returns true if
+     * the position belonged to a live dome.
+     */
+    public static boolean damageWall(ServerWorld world, BlockPos pos, Entity attacker, float amount) {
+        UUID id = DomeProtection.domeAt(world, pos);
+        ActiveDome d = id == null ? null : DOMES.get(id);
+        if (d == null) return false;
+        if (isInsideAny(d, attacker)) return true;
+        d.setWallHp(d.wallHp() - amount);
+        world.spawnParticles(ModParticles.PIXEL_SPARK_BLACK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                8, 0.3, 0.3, 0.3, 0.05);
+        world.playSound(null, pos, ModSounds.WALL_CRACK, SoundCategory.BLOCKS, 1.0f, 0.8f + world.random.nextFloat() * 0.4f);
+        if (d.wallHp() <= 0f) close(world.getServer(), d, CloseReason.BROKEN_FROM_OUTSIDE);
+        return true;
     }
 
     /** A clashing caster who takes a hit loses barrier strength. */

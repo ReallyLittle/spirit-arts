@@ -10,6 +10,9 @@ import dev.spiritarts.network.AlertPayload;
 import dev.spiritarts.network.DefinitionsSyncPayload;
 import dev.spiritarts.network.OpenTechniqueScreenPayload;
 import dev.spiritarts.network.SyncSpiritPayload;
+import dev.spiritarts.network.DomeViewPayload;
+import dev.spiritarts.client.render.DomeRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -31,6 +34,8 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(OpenTechniqueScreenPayload.ID,
                 (payload, context) -> TechniqueScreens.onOpen(context.client(), payload.picker()));
         ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(DomeViewPayload.ID, (payload, context) -> ClientDomes.apply(payload));
+        WorldRenderEvents.AFTER_ENTITIES.register(DomeRenderer::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(SpiritKeybinds::tick);
         ClientTickEvents.END_CLIENT_TICK.register(TechniqueScreens::tick);
@@ -40,8 +45,10 @@ public final class SpiritArtsClient implements ClientModInitializer {
             SpiritKeybinds.reset();
             TechniqueScreens.reset();
             AlertOverlay.reset();
+            ClientDomes.reset();
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
+        HudRenderCallback.EVENT.register(ClientDomes::renderHud);
         HudRenderCallback.EVENT.register(AlertOverlay::render);
     }
 }

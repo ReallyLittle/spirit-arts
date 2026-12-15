@@ -18,6 +18,10 @@ import dev.spiritarts.dome.DomeProtection;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.dome.DomeViews;
+import dev.spiritarts.dome.WallDamage;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.server.world.ServerWorld;
 import dev.spiritarts.dome.sensory.SensoryVoid;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import dev.spiritarts.registry.ModParticles;
@@ -91,6 +95,17 @@ public final class SpiritArts implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
+        ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
+        DomeViews.init();
+        // Punching a dome's wall from outside wears it down (with the attack cooldown, like hitting a mob).
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+            if (!(world instanceof ServerWorld sw) || !DomeProtection.isProtected(world, pos)) return ActionResult.PASS;
+            float dmg = (float) player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                    * player.getAttackCooldownProgress(0.5f);
+            player.resetLastAttackedTicks();
+            DomeManager.damageWall(sw, pos, player, WallDamage.amount(false, dmg));
+            return ActionResult.SUCCESS;
+        });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken > 0f) {
                 DomeCasting.onDamaged(entity);
