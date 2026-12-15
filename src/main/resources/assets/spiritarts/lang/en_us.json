@@ -105,5 +105,8 @@
   "subtitles.spiritarts.jackpot": "Jackpot",
   "subtitles.spiritarts.fever_music": "Jackpot music plays",
   "subtitles.spiritarts.shutter_slam": "Doors slam",
-  "subtitles.spiritarts.pachinko_hit": "Steel ball strikes"
+  "subtitles.spiritarts.pachinko_hit": "Steel ball strikes",
+  "ability.spiritarts.jackpot.rough_energy": "Rough Energy",
+  "ability.spiritarts.jackpot.rough_energy.summary": "Jagged energy makes your punches hurt.",
+  "ability.spiritarts.jackpot.rough_energy.desc": "While active, your cursed energy turns rough and jagged, like teeth: your attacks deal +{attack} damage. Drains SE while it's on."
 }

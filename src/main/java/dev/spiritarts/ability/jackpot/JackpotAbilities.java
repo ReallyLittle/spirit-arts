@@ -61,6 +61,11 @@ public final class JackpotAbilities {
                 return true;
             }, PachinkoRicochetParams::placeholders));
 
+    /** Toggle: Hakari's jagged cursed energy makes plain punches hurt more. */
+    public static final AbilityType<RoughEnergyParams> ROUGH_ENERGY = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("rough_energy"), RoughEnergyParams.CODEC, new RoughEnergyBehavior(),
+            RoughEnergyParams::placeholders));
+
     public static void init() {}
 
     /** Inside your dome: a trapped enemy you're facing (lock-on). Otherwise the nearest valid enemy in a 45° cone. */

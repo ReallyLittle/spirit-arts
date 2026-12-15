@@ -526,6 +526,26 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    /** Rough Energy: a fist wreathed in jagged sparks. */
+    static Canvas iconRoughEnergy() {
+        Canvas cv = new Canvas("rough_energy", 16, 16);
+        cv.map(1, 1, new String[]{
+                "y..........y..",
+                ".y...y..y..y..",
+                "...ssssss.....",
+                "..sSSSSSSs..y.",
+                "y.sSSSSSSs....",
+                "..sSSSSSSs.y..",
+                "..sSkSkSks....",
+                "..ssSSSSs.....",
+                "...sSSSSs..y..",
+                "y..sSSSSs.....",
+                "...ssssss.y...",
+                ".y.....y......",
+        }, 's', c(0xB07A4A), 'S', c(0xE8B27A), 'k', c(0x7A4A2A), 'y', GOLD[3]);
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconIdleDeathGamble() {
         Canvas cv = dome("idle_death_gamble", GOLD, 16);
         cv.map(6, 6, new String[]{
@@ -718,6 +738,7 @@ public class ArtGenerator {
         sprite("icon/technique/fever_jackpot", iconFeverJackpot());
         sprite("icon/ability/shutter_strike", iconShutterStrike());
         sprite("icon/ability/pachinko_ricochet", iconPachinkoRicochet());
+        sprite("icon/ability/rough_energy", iconRoughEnergy());
         sprite("icon/dome/idle_death_gamble", iconIdleDeathGamble());
         sprite("icon/basics/reinforcement", iconReinforcement());
         sprite("icon/basics/soul_strike", iconSoulStrike());
