@@ -18,6 +18,11 @@ public final class ClientSpiritState {
     public static int[] cooldowns = new int[3];
     public static int activeMask;
 
+    /** What the HUD dome icon shows. Domes arrive in Project 2; until then it stays hidden. */
+    public enum DomeState { HIDDEN, READY, BACKLASH, BURNOUT }
+
+    public static DomeState domeState = DomeState.HIDDEN;
+
     static void apply(SyncSpiritPayload p) {
         received = true;
         currentSe = p.currentSe();
@@ -48,5 +53,6 @@ public final class ClientSpiritState {
         zoneTicks = 0;
         cooldowns = new int[3];
         activeMask = 0;
+        domeState = DomeState.HIDDEN;
     }
 }

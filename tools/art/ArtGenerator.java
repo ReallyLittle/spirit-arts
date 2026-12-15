@@ -165,7 +165,8 @@ public class ArtGenerator {
         int emptyFill = c(0x2A2A3A), emptyDark = c(0x1A1A24), emptyLight = c(0x3C3C50);
         for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++) {
             char ch = PIP[y].charAt(x);
-            boolean lit = tones != null && (!half || x <= 4);
+            // Pips fill right to left like hunger, so a half pip keeps its right half lit.
+            boolean lit = tones != null && (!half || x >= 4);
             int col = switch (ch) {
                 case 'o' -> OUTLINE;
                 case 'L' -> lit ? tones[3] : emptyLight;
