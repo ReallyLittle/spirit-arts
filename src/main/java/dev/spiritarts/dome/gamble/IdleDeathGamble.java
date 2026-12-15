@@ -76,6 +76,14 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     @Override
     public void onClose(ActiveDome dome, CloseReason reason, IdleDeathGambleParams p) {
         MACHINES.remove(dome.id());
+        if (reason.startsBurnout() && owner(dome) instanceof ServerPlayerEntity owner) {
+            // Bust: the machine took everything and paid nothing.
+            owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(dev.spiritarts.registry.ModEffects.EXHAUSTED,
+                    GlassCannon.EXHAUSTED_TICKS, 0, false, true, true));
+            owner.getServerWorld().playSound(null, owner.getX(), owner.getY(), owner.getZ(), ModSounds.GAMBLE_BUST,
+                    SoundCategory.PLAYERS, 2f, 1f);
+            dev.spiritarts.alert.Alerts.broadcast(owner, "alert.spiritarts.bust", null);
+        }
         Fever.clearStacks(dome.owner());
         GambleFx.forgetBoard(dome.id(), 20);
     }
@@ -88,6 +96,14 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         });
     }
 
+    @Override
+    public int burnoutTicks(CloseReason reason, int base) { return GlassCannon.bustBurnout(base); }
+
+    /** True while this player's Idle Death Gamble is running: they take more damage. */
+    public static boolean allIn(ServerPlayerEntity player) {
+        return DomeManager.activeOf(player).map(d -> MACHINES.containsKey(d.id())).orElse(false);
+    }
+
     public static int bonusGap(ActiveDome d) {
         return d.dome().params() instanceof IdleDeathGambleParams p ? p.bonusGapTicks() : 40;
     }
@@ -97,6 +113,13 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         GambleMachine.Spin s = GambleMachine.spin(RANDOM, m.spins, Fever.stacks(owner.getUuid()), m.oddBonus, m.streak);
         m.spins++;
         m.streak = s.consecutiveStreak();
+        if (!owner.isCreative()) { // every spin bleeds you
+            var data = dev.spiritarts.energy.SpiritEnergy.get(owner);
+            GlassCannon.Cost cost = GlassCannon.spinCost(data.currentSe(), data.maxSe());
+            data.setCurrentSe(cost.seAfter());
+            dev.spiritarts.energy.SpiritEnergy.sync(owner);
+            if (cost.healthLoss() > 0) owner.damage(owner.getServerWorld().getDamageSources().magic(), cost.healthLoss());
+        }
         m.sinceSpin = 0;
         boolean reach = s.riichi() != GambleMachine.Riichi.NONE;
         m.resolveAt = ReelAnimation.stopTick(reach) + 4;

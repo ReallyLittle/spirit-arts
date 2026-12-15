@@ -24,13 +24,16 @@ class GambleMachineTest {
 
     @Test void jackpotIsThreeOfAKind() {
         Random r = new Random(1);
-        for (int i = 0; i < 200; i++) {
-            Spin s = GambleMachine.spin(r, 5, 0, false, 0); // 6th spin: always a jackpot
-            assertTrue(s.jackpot());
+        int hits = 0;
+        for (int i = 0; i < 5000; i++) {
+            Spin s = GambleMachine.spin(r, 0, 0, false, 0);
+            if (!s.jackpot()) continue;
+            hits++;
             assertTrue(s.a() == s.b() && s.b() == s.c());
             assertTrue(s.a() >= 1 && s.a() <= 7);
             assertNotEquals(Riichi.NONE, s.riichi());
         }
+        assertTrue(hits > 100, "hits " + hits);
     }
 
     @Test void missIsNeverThreeOfAKindAndReachShowsRiichi() {

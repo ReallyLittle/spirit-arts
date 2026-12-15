@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {
+      "type": "veil:blit",
+      "shader": "spiritarts:jackpot",
+      "in": "minecraft:main"
+    }
+  ]
+}

@@ -271,5 +271,29 @@
         "pitch": 1.4
       }
     ]
+  },
+  "gamble_bust": {
+    "subtitle": "subtitles.spiritarts.gamble_bust",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "jackpot_heal": {
+    "subtitle": "subtitles.spiritarts.jackpot_heal",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
   }
 }

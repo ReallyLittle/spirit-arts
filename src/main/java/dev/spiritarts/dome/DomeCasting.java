@@ -84,7 +84,8 @@ public final class DomeCasting {
 
         SpiritData data = SpiritEnergy.get(p);
         if (!p.isCreative()) {
-            DomeCost.Cost cost = DomeCost.of(data.currentSe(), data.maxSe(), t.dome().seCostFraction(),
+            DomeCost.Cost cost = DomeCost.of(data.currentSe(), data.maxSe(),
+                    dev.spiritarts.dome.gamble.GlassCannon.domeCost(t.dome().seCostFraction(), dev.spiritarts.dome.gamble.Fever.active(p)),
                     t.dome().backlashPctPerHp());
             data.setCurrentSe(cost.seAfter());
             if (cost.healthLoss() > 0) {

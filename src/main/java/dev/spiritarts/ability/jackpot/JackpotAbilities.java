@@ -1,5 +1,7 @@
 package dev.spiritarts.ability.jackpot;
 
+import dev.spiritarts.dome.gamble.GlassCannon;
+
 import dev.spiritarts.SpiritArts;
 import dev.spiritarts.ability.AbilityType;
 import dev.spiritarts.ability.AbilityTypes;
@@ -28,7 +30,7 @@ public final class JackpotAbilities {
             SpiritArts.id("shutter_strike"), ShutterStrikeParams.CODEC, (caster, data, a) -> {
                 LivingEntity target = aim(caster, a.params().range());
                 if (target == null) return false;
-                Shutters.slam(caster, target, a.params().damage(), a.params().rootTicks());
+                Shutters.slam(caster, target, GlassCannon.abilityDamage(a.params().damage(), Fever.active(caster)), a.params().rootTicks());
                 bonus(caster);
                 return true;
             }, ShutterStrikeParams::placeholders));
@@ -43,10 +45,11 @@ public final class JackpotAbilities {
                 List<LivingEntity> hit = new ArrayList<>();
                 Vec3d from = caster.getEyePos();
                 LivingEntity next = first;
-                while (next != null && hit.size() < p.maxTargets()) {
+                int max = GlassCannon.pachinkoTargets(p.maxTargets(), Fever.active(caster));
+                while (next != null && hit.size() < max) {
                     Vec3d to = next.getBoundingBox().getCenter();
                     Shutters.ballTrail(world, from, to);
-                    next.damage(world.getDamageSources().playerAttack(caster), p.damage());
+                    next.damage(world.getDamageSources().playerAttack(caster), GlassCannon.abilityDamage(p.damage(), Fever.active(caster)));
                     world.playSound(null, to.x, to.y, to.z, ModSounds.PACHINKO_HIT, SoundCategory.PLAYERS, 1f,
                             1f + 0.25f * hit.size());
                     hit.add(next);

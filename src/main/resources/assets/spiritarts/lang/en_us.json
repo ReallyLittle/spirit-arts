@@ -88,7 +88,7 @@
   "ability.spiritarts.jackpot.pachinko_ricochet.summary": "Bounce a steel ball between enemies.",
   "ability.spiritarts.jackpot.pachinko_ricochet.desc": "Fires a glowing steel ball at the enemy you're facing, up to {range} blocks away. It bounces to the next enemy within {bounce} blocks, up to {targets} enemies, dealing {damage} damage to each. Every hit is a Fever stack: +3% jackpot chance in your Domain (up to 5). Used inside your Domain, it spins the machine again.",
   "dome.spiritarts.idle_death_gamble": "Idle Death Gamble",
-  "dome.spiritarts.idle_death_gamble.desc": "Your Domain Expansion: a pachinko machine. Press {key} and hold a {windup}-second hand sign — any hit breaks it, and nothing is spent. A sphere with a {radius}-block radius closes around you for up to {seconds}, and everyone inside is trapped. Its sure-hit forces the machine's rules into their minds: everyone inside sees the reels. Every 4 seconds the machine spins three numbers from 1 to 7. Each spin brings an effect: Reserve Balls hit every trapped enemy, Shutter Doors slam the nearest one, and a Consecutive effect undoes the damage you took since the last spin. The colour shows your odds: green, red, gold, and rainbow is a sure jackpot. Two matching numbers is a reach. Using Shutter Strike or Pachinko Ricochet inside spins it again. Three of a kind is a JACKPOT: the dome vanishes with no Burnout, and for 4:11 your SE stays full, you heal 2 hearts a second and shake off bad effects, you move and swing faster, and only a single hit of at least your max health can kill you. An odd jackpot raises your odds next time; an even one makes the next machine spin twice as fast. The 6th spin always hits. The wall can't be broken from inside, but {wall} damage from outside shatters it. Costs {percent}% of your max SE; any shortfall is paid in health, half a heart per {backlash}% missing. If the dome ends without a jackpot, your technique burns out for {burnout}.",
+  "dome.spiritarts.idle_death_gamble.desc": "Your Domain Expansion: a pachinko machine, and an all-or-nothing bet. Press {key} and hold a {windup}-second hand sign; any hit breaks it, and nothing is spent. It costs {percent}% of your max SE (any shortfall is paid in health, half a heart per {backlash}% missing). A sphere with a {radius}-block radius closes around you for up to {seconds}, and everyone inside is trapped and sees the reels. Every 4 seconds the machine spins three numbers from 1 to 7, and every spin costs you 5% of your max SE, or a heart if you have none. While it runs you're All In: you take 50% more damage. Each spin brings an effect: Reserve Balls hit every trapped enemy, Shutter Doors bring two trains slamming into the nearest one, and a Consecutive effect undoes the damage you took since the last spin. The colour shows your odds: green, red, gold, and rainbow is a sure jackpot; so are four Consecutive effects in a row. Two matching numbers is a reach. Using Shutter Strike or Pachinko Ricochet inside spins it again. Three of a kind is a JACKPOT: the dome vanishes with no Burnout, and for 4:11 your SE is unlimited, nothing has a cooldown, the trains hit twice as hard and Pachinko bounces to 6 enemies, you heal 3 hearts a second and shake off bad effects, you move and hit much harder and faster, only a single hit of at least your max health can kill you, and your Domain is ready again for free. An odd jackpot raises your odds next time; an even one makes the next machine spin twice as fast. Nothing is guaranteed: about 1 domain in 5 goes bust. The wall can't be broken from inside, but {wall} damage from outside shatters it. If the dome ends without a jackpot you go bust: your technique burns out for twice as long ({burnout} doubled), and you're Exhausted for 20 seconds (weaker, slower, no SE comes back).",
   "effect.spiritarts.jackpot": "Jackpot",
   "alert.spiritarts.jackpot": "Hits the Jackpot",
   "hud.spiritarts.jackpot": "JACKPOT %s:%s",
@@ -108,5 +108,17 @@
   "subtitles.spiritarts.pachinko_hit": "Steel ball strikes",
   "subtitles.spiritarts.train_rush": "Trains rush in",
   "hud.spiritarts.gamble.mode.higher_odds": "Next: higher odds",
-  "hud.spiritarts.gamble.mode.faster_spins": "Next: faster spins"
+  "hud.spiritarts.gamble.mode.faster_spins": "Next: faster spins",
+  "hud.spiritarts.jackpot.perks": "JACKPOT! For 4:11 you get:",
+  "hud.spiritarts.jackpot.perk.se": "Unlimited SE",
+  "hud.spiritarts.jackpot.perk.cooldowns": "No cooldowns",
+  "hud.spiritarts.jackpot.perk.power": "Trains hit twice as hard, Pachinko hits 6",
+  "hud.spiritarts.jackpot.perk.heal": "Heal 3 hearts a second, bad effects cleared",
+  "hud.spiritarts.jackpot.perk.undying": "Only one huge hit can kill you",
+  "hud.spiritarts.jackpot.perk.speed": "Much faster, harder hits",
+  "hud.spiritarts.jackpot.perk.domain": "Domain ready again, and free",
+  "alert.spiritarts.bust": "Goes Bust",
+  "effect.spiritarts.exhausted": "Exhausted",
+  "subtitles.spiritarts.gamble_bust": "Machine goes bust",
+  "subtitles.spiritarts.jackpot_heal": "Jackpot heals"
 }

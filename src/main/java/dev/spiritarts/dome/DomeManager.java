@@ -306,7 +306,7 @@ public final class DomeManager {
         ServerPlayerEntity owner = WallRules.owner(known, () -> server.getPlayerManager().getPlayer(d.owner()));
         if (owner != null && d.dome().burnoutAfter(reason)) {
             SpiritData data = SpiritEnergy.get(owner);
-            data.setBurnoutTicks(SpiritServerConfig.current().burnoutTicks());
+            data.setBurnoutTicks(d.dome().burnoutTicks(reason, SpiritServerConfig.current().burnoutTicks()));
             TechniqueManager.disableAllToggles(owner, false);
             SpiritEnergy.sync(owner);
         }

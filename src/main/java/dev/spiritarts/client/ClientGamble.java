@@ -29,7 +29,9 @@ public final class ClientGamble {
     private static int age = SHOW_TICKS;
     private static SoundInstance music;
     private static boolean hadJackpot;
-    private static int flash;
+    private static int flash, perks;
+    private static final net.minecraft.util.Identifier GOLD_SCREEN = dev.spiritarts.SpiritArts.id("jackpot");
+    private static final String[] PERKS = {"se", "cooldowns", "power", "heal", "undying", "speed", "domain"};
 
     private ClientGamble() {}
 
@@ -43,7 +45,9 @@ public final class ClientGamble {
         if (age < SHOW_TICKS) { age++; REELS.tick(); }
         // The jackpot plays its song for as long as it lasts, wherever you go.
         boolean jackpot = client.player != null && client.player.hasStatusEffect(ModEffects.JACKPOT);
-        if (jackpot && !hadJackpot) flash = 30; // the moment it hits: a gold flash
+        if (jackpot && !hadJackpot) { flash = 30; perks = 200; } // the moment it hits: a gold flash and what you won
+        if (perks > 0) perks--;
+        goldScreen(jackpot);
         hadJackpot = jackpot;
         if (flash > 0) flash--;
         var sounds = client.getSoundManager();
@@ -61,9 +65,43 @@ public final class ClientGamble {
         last = null;
         age = SHOW_TICKS;
         flash = 0;
+        perks = 0;
         hadJackpot = false;
+        goldScreen(false);
         if (music != null) MinecraftClient.getInstance().getSoundManager().stop(music);
         music = null;
+    }
+
+    /** Veil post effect: the world turns gold while the jackpot lasts. */
+    private static void goldScreen(boolean on) {
+        try {
+            var post = foundry.veil.api.client.render.VeilRenderSystem.renderer().getPostProcessingManager();
+            if (on && !post.isActive(GOLD_SCREEN)) post.add(GOLD_SCREEN);
+            else if (!on && post.isActive(GOLD_SCREEN)) post.remove(GOLD_SCREEN);
+        } catch (RuntimeException ignored) {
+            // Renderer not ready yet (title screen); try again next tick.
+        }
+    }
+
+    /** The list of what a jackpot gives you, for the first 10 seconds. */
+    private static void drawPerks(DrawContext ctx, MinecraftClient mc) {
+        if (perks <= 0) return;
+        var tr = mc.textRenderer;
+        int alpha = (int) (255 * Math.min(1f, perks / 30f));
+        if (alpha < 8) return;
+        int w = 0;
+        for (String k : PERKS) w = Math.max(w, tr.getWidth(Text.translatable("hud.spiritarts.jackpot.perk." + k)));
+        int h = 14 + PERKS.length * 11, x = 6, y = ctx.getScaledWindowHeight() / 2 - h / 2;
+        ctx.fill(x, y, x + w + 16, y + h, (alpha * 3 / 4 << 24) | 0x1A1005);
+        ctx.fill(x, y, x + w + 16, y + 1, (alpha << 24) | 0xFFC83D);
+        ctx.fill(x, y + h - 1, x + w + 16, y + h, (alpha << 24) | 0xFFC83D);
+        ctx.drawTextWithShadow(tr, Text.translatable("hud.spiritarts.jackpot.perks").formatted(Formatting.GOLD, Formatting.BOLD),
+                x + 6, y + 4, (alpha << 24) | 0xFFFFFF);
+        for (int i = 0; i < PERKS.length; i++) {
+            ctx.drawTextWithShadow(tr, Text.literal("✦ ").formatted(Formatting.YELLOW)
+                    .append(Text.translatable("hud.spiritarts.jackpot.perk." + PERKS[i]).formatted(Formatting.WHITE)),
+                    x + 6, y + 16 + i * 11, (alpha << 24) | 0xFFFFFF);
+        }
     }
 
     static void renderHud(DrawContext ctx, RenderTickCounter tick) {
@@ -74,6 +112,7 @@ public final class ClientGamble {
             int a = (int) (180 * flash / 30f);
             ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), (a << 24) | 0xFFD040);
         }
+        drawPerks(ctx, mc);
         StatusEffectInstance jp = mc.player.getStatusEffect(ModEffects.JACKPOT);
         if (jp != null) {
             int s = jp.getDuration() / 20;

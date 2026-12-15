@@ -76,6 +76,8 @@ public final class SpiritHud {
     private static void drawPips(DrawContext ctx, HudLayout.Layout l, int age) {
         boolean zone = ClientSpiritState.zoneTicks > 0;
         SePips.Pip[] pips = SePips.states(ClientSpiritState.currentSe, ClientSpiritState.maxSe);
+        boolean jackpot = MinecraftClient.getInstance().player != null
+                && MinecraftClient.getInstance().player.hasStatusEffect(dev.spiritarts.registry.ModEffects.JACKPOT);
         for (int i = 0; i < pips.length; i++) {
             int x = l.pipsX() + HudLayout.PIPS_W - 9 - i * 8;
             int y = l.pipsY();
@@ -86,7 +88,19 @@ public final class SpiritHud {
                 case HALF -> zone ? PIP_ZONE_HALF : PIP_HALF;
                 case EMPTY -> PIP_EMPTY;
             };
-            ctx.drawGuiTexture(sprite, x, y, 9, 9);
+            if (jackpot) { // unlimited: the bar burns gold
+                float pulse = 0.85f + 0.15f * MathHelper.sin((age + i * 2) * 0.35f);
+                ctx.setShaderColor(1f, 0.82f * pulse, 0.25f, 1f);
+                ctx.drawGuiTexture(PIP_FULL, x, y, 9, 9);
+                ctx.setShaderColor(1f, 1f, 1f, 1f);
+            } else {
+                ctx.drawGuiTexture(sprite, x, y, 9, 9);
+            }
+        }
+        if (jackpot) {
+            var tr = MinecraftClient.getInstance().textRenderer;
+            ctx.drawTextWithShadow(tr, "∞", l.pipsX() + HudLayout.PIPS_W - 9 - pips.length * 8 - tr.getWidth("∞") + 6,
+                    l.pipsY() + 1, 0xFFFFC83D);
         }
     }
 

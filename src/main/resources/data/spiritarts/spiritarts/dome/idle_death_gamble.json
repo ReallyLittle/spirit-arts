@@ -1,7 +1,7 @@
 {
   "type": "spiritarts:idle_death_gamble",
   "icon": "spiritarts:icon/dome/idle_death_gamble",
-  "se_cost_fraction": 0.8,
+  "se_cost_fraction": 1.0,
   "backlash_pct_per_hp": 4,
   "radius": 18,
   "max_duration_ticks": 600,

@@ -80,7 +80,8 @@ public final class TechniqueManager {
             SpiritToggles.set(data, ability.id(), true);
             data.rememberToggle(ability);
         } else {
-            data.setCooldown(ability.id(), ability.definition().cooldownTicks());
+            data.setCooldown(ability.id(), dev.spiritarts.dome.gamble.GlassCannon.cooldown(
+                    ability.definition().cooldownTicks(), dev.spiritarts.dome.gamble.Fever.active(player)));
         }
     }
 

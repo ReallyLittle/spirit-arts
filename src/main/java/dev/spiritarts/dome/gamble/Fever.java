@@ -22,7 +22,7 @@ import java.util.UUID;
  */
 public final class Fever {
     public static final String JACKPOT_ALERT = "alert.spiritarts.jackpot";
-    private static final float HEAL_PER_TICK = 4f / 20f; // 2 hearts a second
+    private static final float HEAL_PER_TICK = 6f / 20f; // 3 hearts a second
 
     private static final Map<UUID, FeverRules.Mode> NEXT_MODE = new HashMap<>();
     private static final Map<UUID, Integer> STACKS = new HashMap<>();
@@ -34,6 +34,8 @@ public final class Fever {
         NEXT_MODE.put(player.getUuid(), FeverRules.after(digit));
         SpiritData data = SpiritEnergy.get(player);
         data.setBurnoutTicks(0);
+        data.clearCooldowns();
+        player.removeStatusEffect(dev.spiritarts.registry.ModEffects.EXHAUSTED);
         data.setCurrentSe(data.maxSe());
         SpiritEnergy.sync(player);
         player.getServerWorld().spawnParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 1, player.getZ(),
@@ -49,7 +51,18 @@ public final class Fever {
     public static void tick(ServerPlayerEntity player, SpiritData data) {
         if (!active(player)) return;
         data.setCurrentSe(data.maxSe());
-        if (player.getHealth() < player.getMaxHealth()) player.heal(HEAL_PER_TICK);
+        data.clearCooldowns();
+        if (player.getHealth() < player.getMaxHealth()) {
+            player.heal(HEAL_PER_TICK);
+            if (player.age % 10 == 0) {
+                player.getServerWorld().spawnParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.2, player.getZ(),
+                        2, 0.5, 0.5, 0.5, 0);
+            }
+            if (player.age % 20 == 0) {
+                player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.JACKPOT_HEAL,
+                        SoundCategory.PLAYERS, 0.5f, 1.4f);
+            }
+        }
         if (player.age % 20 == 0) {
             player.getStatusEffects().stream()
                     .filter(i -> i.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL)
@@ -70,6 +83,10 @@ public final class Fever {
     public static boolean savesFromDeath(LivingEntity e, float damage) {
         if (!active(e) || !FeverRules.survives(damage, e.getMaxHealth())) return false;
         e.setHealth(1f);
+        if (e.getWorld() instanceof net.minecraft.server.world.ServerWorld w) { // shrugged off
+            w.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, e.getX(), e.getY() + 1, e.getZ(), 80, 0.6, 0.9, 0.6, 0.5);
+            w.playSound(null, e.getX(), e.getY(), e.getZ(), net.minecraft.sound.SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1f, 1.3f);
+        }
         return true;
     }
 

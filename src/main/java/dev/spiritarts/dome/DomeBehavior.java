@@ -19,4 +19,7 @@ public interface DomeBehavior<P> {
     default boolean spares(ActiveDome dome, LivingEntity victim, P params) { return false; }
 
     default boolean burnoutAfter(CloseReason reason) { return reason.startsBurnout(); }
+
+    /** How long Burnout lasts after this dome closes. */
+    default int burnoutTicks(CloseReason reason, int base) { return base; }
 }

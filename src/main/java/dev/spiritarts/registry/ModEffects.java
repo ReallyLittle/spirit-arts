@@ -17,6 +17,8 @@ public final class ModEffects {
 
     public static final RegistryEntry<StatusEffect> JACKPOT =
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("jackpot"), new JackpotEffect());
+    public static final net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect> EXHAUSTED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("exhausted"), new ExhaustedEffect());
 
     public static void init() {}
 }

@@ -556,6 +556,24 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    /** Bust: a cracked, empty coin. */
+    static Canvas exhaustedEffect() {
+        Canvas cv = new Canvas("exhausted", 18, 18);
+        cv.map(3, 3, new String[]{
+                "...GGGG...",
+                "..GddddG..",
+                ".Gdd.dddG.",
+                "Gddd.ddddG",
+                "Gdd..ddddG",
+                "Gddd..dddG",
+                "Gdddd.dddG",
+                ".Gddd.ddG.",
+                "..Gdd.dG..",
+                "...GGGG...",
+        }, 'G', c(0x6B5E52), 'd', c(0x3E352D));
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconSensoryVoid() {
         Canvas cv = dome("sensory_void", VOID, 16);
         // the eye inside the dome
@@ -725,6 +743,7 @@ public class ArtGenerator {
         save(zoneFlame("in_the_zone", 18), TEXTURES.resolve("mob_effect/in_the_zone.png"));
         save(overloaded(), TEXTURES.resolve("mob_effect/overloaded.png"));
         save(jackpotEffect(), TEXTURES.resolve("mob_effect/jackpot.png"));
+        save(exhaustedEffect(), TEXTURES.resolve("mob_effect/exhausted.png"));
 
         // Particles
         Path particles = TEXTURES.resolve("particle");
