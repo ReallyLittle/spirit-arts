@@ -18,6 +18,7 @@ import dev.spiritarts.dome.DomeProtection;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import dev.spiritarts.combat.SimpleDomain;
 import dev.spiritarts.dome.DomeViews;
 import dev.spiritarts.dome.WallDamage;
@@ -31,7 +32,6 @@ import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -98,6 +98,7 @@ public final class SpiritArts implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
+        ServerLivingEntityEvents.MOB_CONVERSION.register((before, after, keep) -> DomeManager.onConverted(before, after));
         DomeViews.init();
         // Punching a dome's wall from outside wears it down (with the attack cooldown, like hitting a mob).
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
@@ -122,6 +123,7 @@ public final class SpiritArts implements ModInitializer {
             PickerManager.openIfNeeded(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            DomeManager.closeFor(handler.player, CloseReason.Event.DISCONNECTED); // Burnout is kept for when they return
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);
             SimpleDomain.clear(handler.player);

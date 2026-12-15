@@ -7,8 +7,12 @@ public final class Replacement {
 
     private Replacement() {}
 
-    public static Action decide(boolean isAir, boolean replaceable, boolean isFluidSource, boolean hasBlockEntity) {
+    /**
+     * Air, water, lava, plants, torches and anything else with nothing solid to stop an arrow are swapped for
+     * barrier (and put back afterwards). Solid blocks, waterlogged or not, and anything holding items stay put.
+     */
+    public static Action decide(boolean isAir, boolean replaceable, boolean hasCollision, boolean hasBlockEntity) {
         if (hasBlockEntity) return Action.PROTECT;
-        return isAir || replaceable || isFluidSource ? Action.PLACE : Action.PROTECT;
+        return isAir || replaceable || !hasCollision ? Action.PLACE : Action.PROTECT;
     }
 }

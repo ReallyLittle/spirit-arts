@@ -23,4 +23,9 @@ public final class SimpleDomainRules {
     public static int maxHold(int holdTicks, float refinement) {
         return Math.round(holdTicks / Math.max(0.01f, refinement));
     }
+
+    /** Simple Domain goes up only on the ground, off cooldown, with SE to spend, and not while paralysed. */
+    public static boolean canRaise(boolean onGround, boolean coolingDown, boolean hasSe, boolean overloaded) {
+        return onGround && !coolingDown && hasSe && !overloaded;
+    }
 }

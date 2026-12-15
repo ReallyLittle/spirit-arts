@@ -17,4 +17,12 @@ class SimpleDomainRulesTest {
         assertEquals(120, SimpleDomainRules.maxHold(120, 1f));
         assertEquals(60, SimpleDomainRules.maxHold(120, 2f));
     }
+
+    @Test void canRaiseOnlyWhenFree() {
+        assertTrue(SimpleDomainRules.canRaise(true, false, true, false));
+        assertFalse(SimpleDomainRules.canRaise(false, false, true, false)); // in the air
+        assertFalse(SimpleDomainRules.canRaise(true, true, true, false));   // cooling down
+        assertFalse(SimpleDomainRules.canRaise(true, false, false, false)); // no SE
+        assertFalse(SimpleDomainRules.canRaise(true, false, true, true));   // paralysed by a sure-hit
+    }
 }

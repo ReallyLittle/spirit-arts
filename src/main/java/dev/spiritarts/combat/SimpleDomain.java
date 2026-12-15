@@ -6,6 +6,7 @@ import dev.spiritarts.dome.ActiveDome;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.SimpleDomainRules;
 import dev.spiritarts.energy.SpiritData;
+import dev.spiritarts.registry.ModEffects;
 import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.registry.ModSounds;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -65,8 +66,10 @@ public final class SimpleDomain {
         Raised s = RAISED.get(id);
 
         if (s == null) {
-            if (!wants || !player.isOnGround() || COOLDOWN.containsKey(id)) return false;
-            if (!player.isCreative() && data.currentSe() <= 0f) return false;
+            if (!wants || !SimpleDomainRules.canRaise(player.isOnGround(), COOLDOWN.containsKey(id),
+                    player.isCreative() || data.currentSe() > 0f, player.hasStatusEffect(ModEffects.OVERLOADED))) {
+                return false;
+            }
             s = new Raised(player.getWorld(), player.getPos());
             RAISED.put(id, s);
             player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.SIMPLE_DOMAIN_UP,

@@ -11,6 +11,7 @@ import dev.spiritarts.technique.TechniqueManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -156,7 +157,7 @@ public final class DomeManager {
             BlockState state = world.getBlockState(pos);
             if (state.isOf(ModBlocks.DOME_BARRIER)) continue; // already another dome's wall
             Replacement.Action a = Replacement.decide(state.isAir(), state.isReplaceable(),
-                    state.getFluidState().isStill(), state.hasBlockEntity());
+                    !state.getCollisionShape(world, pos).isEmpty(), state.hasBlockEntity());
             if (a == Replacement.Action.PLACE) {
                 replaced.put(pos, NbtHelper.fromBlockState(state));
                 place.add(pos);
@@ -213,9 +214,26 @@ public final class DomeManager {
             hold(e, d, true);
         }
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(r + 2),
-                e -> e.isAlive() && !isInsideAny(d, e))) {
+                e -> e.isAlive() && !wallIgnores(e) && !isInsideAny(d, e))) {
             hold(e, d, false);
         }
+        // Nothing crosses the wall: arrows, potions and pearls that pass through are stopped there.
+        for (ProjectileEntity p : world.getEntitiesByClass(ProjectileEntity.class, new Box(c, c).expand(r + 4),
+                p -> p.isAlive())) {
+            boolean was = DomeShape.contains(c, r, new Vec3d(p.prevX, p.prevY, p.prevZ));
+            boolean is = DomeShape.contains(c, r, p.getPos());
+            if (!WallRules.crosses(was, is)) continue;
+            if (!was) {
+                Entity shooter = p.getOwner() != null ? p.getOwner() : p;
+                damageWall(world, BlockPos.ofFloored(p.getPos()), d, shooter, WallDamage.PROJECTILE);
+            }
+            p.discard();
+        }
+    }
+
+    private static boolean wallIgnores(Entity e) {
+        boolean objectOrBoss = e instanceof ArmorStandEntity || e instanceof EnderDragonEntity;
+        return WallRules.ignores(objectOrBoss, e.isSpectator(), e instanceof PlayerEntity p && p.isCreative());
     }
 
     /** Inside this dome or the one it clashes with (the older wall holds both). */
@@ -232,21 +250,46 @@ public final class DomeManager {
             return;
         }
         Vec3d back = d.lastGood.get(e.getUuid());
-        if (back == null || DomeShape.contains(d.center(), d.radius(), back) != keepIn) {
-            Vec3d dir = e.getPos().subtract(d.center());
-            if (dir.lengthSquared() < 1e-4) dir = new Vec3d(1, 0, 0);
-            double dist = keepIn ? d.radius() - 1.5 : d.radius() + 1.5;
-            back = d.center().add(dir.normalize().multiply(dist));
-        }
+        if (back == null || DomeShape.contains(d.center(), d.radius(), back) != keepIn) back = fallback(e, d, keepIn);
         e.requestTeleport(back.x, back.y, back.z);
         e.setVelocity(Vec3d.ZERO);
         e.velocityModified = true;
         if (!(e instanceof PlayerEntity) && !keepIn) d.lastGood.remove(e.getUuid());
     }
 
+    /**
+     * Somewhere on the right side of the wall with room to stand: just inside (or outside) the wall along the line
+     * from the centre, moved up until there is space. Inside, the centre itself is the last resort; outside, the
+     * spot above the dome's top.
+     */
+    private static Vec3d fallback(Entity e, ActiveDome d, boolean keepIn) {
+        Vec3d dir = e.getPos().subtract(d.center());
+        if (dir.lengthSquared() < 1e-4) dir = new Vec3d(1, 0, 0);
+        double dist = keepIn ? d.radius() - 1.5 : d.radius() + 1.5;
+        Vec3d start = d.center().add(dir.normalize().multiply(dist));
+        java.util.function.Predicate<Vec3d> free = p -> DomeShape.contains(d.center(), d.radius(), p) == keepIn
+                && e.getWorld().isSpaceEmpty(e, e.getBoundingBox().offset(p.subtract(e.getPos())));
+        return WallRules.firstFree(start, new Vec3d(0, 1, 0), 2 * d.radius() + 4, free)
+                .orElse(keepIn ? d.center() : d.center().add(0, d.radius() + 1.5, 0));
+    }
+
+    /** A mob that turns into another (zombie to drowned, a cured villager) stays trapped. */
+    public static void onConverted(Entity before, Entity after) {
+        for (ActiveDome d : DOMES.values()) if (d.trapped().remove(before.getUuid())) d.trapped().add(after.getUuid());
+    }
+
     // ---------------- close ----------------
 
     public static void close(MinecraftServer server, ActiveDome d, CloseReason reason) {
+        close(server, d, reason, null);
+    }
+
+    /** The caster's own dome ends because of them (they died, left or changed dimension) while we still hold them. */
+    public static void closeFor(ServerPlayerEntity caster, CloseReason.Event event) {
+        activeOf(caster).ifPresent(d -> close(caster.getServer(), d, CloseReason.forCasterEvent(event), caster));
+    }
+
+    private static void close(MinecraftServer server, ActiveDome d, CloseReason reason, ServerPlayerEntity known) {
         if (DOMES.remove(d.id()) == null) return;
         ServerWorld world = server.getWorld(d.world());
         d.dome().onClose(d, reason);
@@ -260,7 +303,7 @@ public final class DomeManager {
                     shattered ? ModSounds.DOME_SHATTER : ModSounds.DOME_CLOSE, SoundCategory.PLAYERS, 4.0f, 1.0f);
         }
 
-        ServerPlayerEntity owner = server.getPlayerManager().getPlayer(d.owner());
+        ServerPlayerEntity owner = WallRules.owner(known, () -> server.getPlayerManager().getPlayer(d.owner()));
         if (owner != null && d.dome().burnoutAfter(reason)) {
             SpiritData data = SpiritEnergy.get(owner);
             data.setBurnoutTicks(SpiritServerConfig.current().burnoutTicks());
@@ -291,6 +334,10 @@ public final class DomeManager {
         UUID id = DomeProtection.domeAt(world, pos);
         ActiveDome d = id == null ? null : DOMES.get(id);
         if (d == null) return false;
+        return damageWall(world, pos, d, attacker, amount);
+    }
+
+    private static boolean damageWall(ServerWorld world, BlockPos pos, ActiveDome d, Entity attacker, float amount) {
         if (isInsideAny(d, attacker)) return true;
         d.setWallHp(d.wallHp() - amount);
         world.spawnParticles(ModParticles.PIXEL_SPARK_BLACK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
