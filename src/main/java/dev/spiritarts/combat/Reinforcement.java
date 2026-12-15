@@ -1,12 +1,12 @@
 package dev.spiritarts.combat;
 
+import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritArts;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
@@ -28,7 +28,7 @@ public final class Reinforcement {
                 EntityAttributeModifier.Operation.ADD_VALUE, active);
 
         if (active && player.age % 3 == 0) {
-            player.getServerWorld().spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+            player.getServerWorld().spawnParticles(ModParticles.REINFORCE_MOTE,
                     player.getX(), player.getY() + 0.9, player.getZ(), 2, 0.35, 0.5, 0.35, 0.01);
         }
     }

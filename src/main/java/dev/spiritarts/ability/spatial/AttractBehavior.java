@@ -1,12 +1,12 @@
 package dev.spiritarts.ability.spatial;
 
+import dev.spiritarts.registry.ModSounds;
 import dev.spiritarts.entity.GravityOrbEntity;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.ability.AbilityBehavior;
 import dev.spiritarts.ability.ResolvedAbility;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
@@ -27,8 +27,8 @@ public class AttractBehavior implements AbilityBehavior<AttractParams> {
             point = eye.add(look.multiply(cfg.defaultDistance()));
         }
         GravityOrbEntity.spawn(caster, point, cfg);
-        caster.getServerWorld().playSound(null, point.x, point.y, point.z, SoundEvents.BLOCK_BEACON_ACTIVATE,
-                SoundCategory.PLAYERS, 1.2f, 0.5f);
+        caster.getServerWorld().playSound(null, point.x, point.y, point.z, ModSounds.ATTRACT_OPEN,
+                SoundCategory.PLAYERS, 1.2f, 1f);
         return true;
     }
 }

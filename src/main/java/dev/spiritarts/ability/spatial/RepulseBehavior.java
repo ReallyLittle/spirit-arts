@@ -1,5 +1,7 @@
 package dev.spiritarts.ability.spatial;
 
+import dev.spiritarts.registry.ModSounds;
+import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.config.SpiritServerConfig;
 import dev.spiritarts.combat.Targeting;
 import dev.spiritarts.energy.SpiritData;
@@ -8,11 +10,9 @@ import dev.spiritarts.ability.ResolvedAbility;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -53,14 +53,13 @@ public class RepulseBehavior implements AbilityBehavior<RepulseParams> {
             int points = 24 * ring;
             for (int i = 0; i < points; i++) {
                 double a = Math.PI * 2 * i / points;
-                world.spawnParticles(ParticleTypes.CLOUD, center.x + Math.cos(a) * r, center.y - 0.6,
+                world.spawnParticles(ModParticles.RING_SHARD, center.x + Math.cos(a) * r, center.y - 0.6,
                         center.z + Math.sin(a) * r, 1, 0, 0.05, 0, 0.02);
             }
         }
-        world.spawnParticles(ParticleTypes.SONIC_BOOM, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-        world.spawnParticles(ParticleTypes.END_ROD, center.x, center.y, center.z, 40, 0.3, 0.3, 0.3, 0.45);
-        world.playSound(null, center.x, center.y, center.z, SoundEvents.ENTITY_WARDEN_SONIC_BOOM,
-                SoundCategory.PLAYERS, 1.0f, 1.4f);
+        world.spawnParticles(ModParticles.PIXEL_SHARD, center.x, center.y, center.z, 40, 0.3, 0.3, 0.3, 0.45);
+        world.playSound(null, center.x, center.y, center.z, ModSounds.REPULSE_BLAST,
+                SoundCategory.PLAYERS, 1.0f, 1f);
         return true;
     }
 

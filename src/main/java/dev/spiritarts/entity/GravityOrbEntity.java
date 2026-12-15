@@ -1,5 +1,7 @@
 package dev.spiritarts.entity;
 
+import dev.spiritarts.registry.ModSounds;
+import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.ability.spatial.AttractParams;
 import dev.spiritarts.ability.spatial.GravityMath;
 import dev.spiritarts.combat.Targeting;
@@ -10,7 +12,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -21,15 +22,12 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
  * The orb spawned by Attract: pulls for a few seconds, crushes anything at its core, then implodes. Never saved;
  * it vanishes with its owner.
  */
 public class GravityOrbEntity extends Entity {
-    private static final DustParticleEffect VOID = new DustParticleEffect(new Vector3f(0.12f, 0.0f, 0.22f), 1.4f);
-
     @Nullable private ServerPlayerEntity owner;
     @Nullable private AttractParams params;
     private int life;
@@ -101,11 +99,14 @@ public class GravityOrbEntity extends Entity {
             for (int i = 0; i < 6; i++) {
                 double r = p.pullRadius() * (1.0 - ((life * 0.08 + i / 6.0) % 1.0));
                 double a = phase + arm * Math.PI + i * 0.5;
-                world.spawnParticles(ParticleTypes.REVERSE_PORTAL, center.x + Math.cos(a) * r,
-                        center.y + MathHelper.sin((float) a) * 0.4, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                double x = center.x + Math.cos(a) * r, y = center.y + MathHelper.sin((float) a) * 0.4;
+                double z = center.z + Math.sin(a) * r;
+                // count 0: the offsets become this shard's velocity, streaming it into the core
+                Vec3d in = center.subtract(x, y, z).normalize();
+                world.spawnParticles(ModParticles.PIXEL_SHARD, x, y, z, 0, in.x, in.y, in.z, 0.25);
             }
         }
-        world.spawnParticles(VOID, center.x, center.y, center.z, 6, 0.25, 0.25, 0.25, 0);
+        world.spawnParticles(ModParticles.PIXEL_SPARK_BLACK, center.x, center.y, center.z, 3, 0.25, 0.25, 0.25, 0);
     }
 
     private void implode(ServerWorld world, Vec3d center, AttractParams p) {
@@ -113,11 +114,9 @@ public class GravityOrbEntity extends Entity {
             e.damage(owner.getDamageSources().indirectMagic(this, owner), (float) p.implodeDamage());
         }
         world.spawnParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-        world.spawnParticles(ParticleTypes.REVERSE_PORTAL, center.x, center.y, center.z, 80, 0.2, 0.2, 0.2, 1.2);
-        world.playSound(null, center.x, center.y, center.z, SoundEvents.BLOCK_BEACON_DEACTIVATE,
-                SoundCategory.PLAYERS, 1.4f, 0.6f);
-        world.playSound(null, center.x, center.y, center.z, SoundEvents.ENTITY_ENDERMAN_TELEPORT,
-                SoundCategory.PLAYERS, 1.0f, 0.4f);
+        world.spawnParticles(ModParticles.PIXEL_SHARD, center.x, center.y, center.z, 80, 0.2, 0.2, 0.2, 0.6);
+        world.playSound(null, center.x, center.y, center.z, ModSounds.ATTRACT_COLLAPSE,
+                SoundCategory.PLAYERS, 1.4f, 1f);
     }
 
     @Override public boolean shouldSave() { return false; }

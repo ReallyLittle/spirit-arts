@@ -1,5 +1,7 @@
 package dev.spiritarts.ability.spatial;
 
+import dev.spiritarts.registry.ModSounds;
+import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.combat.Targeting;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.energy.SpiritEnergy;
@@ -13,12 +15,10 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -42,7 +42,7 @@ public class InfinityBarrierBehavior implements ToggleBehavior<InfinityBarrierPa
     public boolean activate(ServerPlayerEntity caster, SpiritData data, ResolvedAbility<InfinityBarrierParams> ability) {
         HELD.put(caster.getUuid(), new IdentityHashMap<>());
         caster.getServerWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(),
-                SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.9f, 1.8f);
+                ModSounds.BARRIER_ON, SoundCategory.PLAYERS, 0.9f, 1f);
         return true;
     }
 
@@ -51,7 +51,7 @@ public class InfinityBarrierBehavior implements ToggleBehavior<InfinityBarrierPa
         Map<ProjectileEntity, Boolean> held = HELD.remove(caster.getUuid());
         if (held != null) held.forEach(InfinityBarrierBehavior::release);
         caster.getServerWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(),
-                SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.7f, 1.8f);
+                ModSounds.BARRIER_OFF, SoundCategory.PLAYERS, 0.7f, 1f);
     }
 
     @Override
@@ -83,7 +83,7 @@ public class InfinityBarrierBehavior implements ToggleBehavior<InfinityBarrierPa
             p.setVelocity(slowed);
             p.velocityModified = true;
             if (caster.age % 4 == 0) {
-                world.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY(), p.getZ(), 1, 0.05, 0.05, 0.05, 0);
+                world.spawnParticles(ModParticles.STALLED, p.getX(), p.getY(), p.getZ(), 1, 0.05, 0.05, 0.05, 0);
             }
         }
         // Let go of anything that left the field or died.
@@ -120,7 +120,7 @@ public class InfinityBarrierBehavior implements ToggleBehavior<InfinityBarrierPa
                 double a = world.getRandom().nextDouble() * Math.PI * 2;
                 double y = world.getRandom().nextDouble() * 2 - 1;
                 double r = Math.sqrt(1 - y * y) * cfg.coreRadius();
-                world.spawnParticles(ParticleTypes.ENCHANT, center.x + Math.cos(a) * r, center.y + y * cfg.coreRadius(),
+                world.spawnParticles(ModParticles.BARRIER_LATTICE, center.x + Math.cos(a) * r, center.y + y * cfg.coreRadius(),
                         center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
             }
         }
@@ -150,10 +150,10 @@ public class InfinityBarrierBehavior implements ToggleBehavior<InfinityBarrierPa
             data.setCurrentSe(data.currentSe() - p.blockHitCost());
         }
         ServerWorld world = player.getServerWorld();
-        world.spawnParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY() + 1, player.getZ(),
-                12, 0.4, 0.5, 0.4, 0.2);
-        world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-                SoundCategory.PLAYERS, 1.0f, 1.6f);
+        world.spawnParticles(ModParticles.RIPPLE, player.getX(), player.getY() + 1, player.getZ(),
+                4, 0.35, 0.45, 0.35, 0);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.BARRIER_BLOCK,
+                SoundCategory.PLAYERS, 1.0f, 1f);
         return false;
     }
 

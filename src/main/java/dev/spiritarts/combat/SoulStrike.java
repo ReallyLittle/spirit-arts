@@ -1,5 +1,7 @@
 package dev.spiritarts.combat;
 
+import dev.spiritarts.registry.ModSounds;
+import dev.spiritarts.registry.ModParticles;
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.registry.ModEffects;
@@ -7,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -17,7 +18,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import org.joml.Vector3f;
 
 /**
  * Critical Soul Strike: a melee hit landed within {@link SpiritConfig#SOUL_STRIKE_WINDOW_TICKS}
@@ -26,8 +26,6 @@ import org.joml.Vector3f;
 public final class SoulStrike {
     private SoulStrike() {}
 
-    private static final DustParticleEffect BLACK = new DustParticleEffect(new Vector3f(0.02f, 0.0f, 0.02f), 1.7f);
-    private static final DustParticleEffect RED = new DustParticleEffect(new Vector3f(0.9f, 0.04f, 0.08f), 1.1f);
 
     /**
      * Called at the start of PlayerEntity#attack, before the cooldown is reset.
@@ -62,8 +60,8 @@ public final class SoulStrike {
         spawnLightning(world, center, world.getRandom());
         world.spawnParticles(ParticleTypes.FLASH, center.x, center.y, center.z, 1, 0, 0, 0, 0);
         world.spawnParticles(ParticleTypes.CRIT, center.x, center.y, center.z, 25, 0.4, 0.4, 0.4, 0.6);
-        world.playSound(null, center.x, center.y, center.z, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,
-                SoundCategory.PLAYERS, 1.4f, 1.5f);
+        world.playSound(null, center.x, center.y, center.z, ModSounds.SOUL_STRIKE,
+                SoundCategory.PLAYERS, 1.4f, 1f);
         world.playSound(null, center.x, center.y, center.z, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
                 SoundCategory.PLAYERS, 1.2f, 0.6f);
         return boosted;
@@ -82,8 +80,8 @@ public final class SoulStrike {
                 int points = 5;
                 for (int p = 0; p <= points; p++) {
                     Vec3d at = pos.add(step.multiply(p / (double) points));
-                    world.spawnParticles(BLACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-                    if (p % 2 == 0) world.spawnParticles(RED, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0);
+                    world.spawnParticles(ModParticles.PIXEL_SPARK_BLACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                    if (p % 2 == 0) world.spawnParticles(ModParticles.PIXEL_SPARK_RED, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0);
                 }
                 pos = next;
             }
