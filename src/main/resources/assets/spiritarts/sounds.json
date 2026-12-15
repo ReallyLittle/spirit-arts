@@ -181,5 +181,73 @@
         "volume": 1.0
       }
     ]
+  },
+  "gamble_spin": {
+    "subtitle": "subtitles.spiritarts.gamble_spin",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "gamble_reach": {
+    "subtitle": "subtitles.spiritarts.gamble_reach",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.pling",
+        "type": "event",
+        "pitch": 1.8
+      }
+    ]
+  },
+  "jackpot": {
+    "subtitle": "subtitles.spiritarts.jackpot",
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event"
+      }
+    ]
+  },
+  "shutter_slam": {
+    "subtitle": "subtitles.spiritarts.shutter_slam",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_door.close",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "pachinko_hit": {
+    "subtitle": "subtitles.spiritarts.pachinko_hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.iron_xylophone",
+        "type": "event"
+      }
+    ]
+  },
+  "fever_music": {
+    "subtitle": "subtitles.spiritarts.fever_music",
+    "sounds": [
+      {
+        "name": "minecraft:records/pigstep",
+        "stream": true
+      }
+    ]
   }
 }

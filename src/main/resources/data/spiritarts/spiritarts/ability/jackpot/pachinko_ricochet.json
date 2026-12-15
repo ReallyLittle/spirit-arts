@@ -1,0 +1,7 @@
+{
+  "type": "spiritarts:pachinko_ricochet",
+  "se_cost": 70,
+  "cooldown_ticks": 80,
+  "icon": "spiritarts:icon/ability/pachinko_ricochet",
+  "params": { "range": 12.0, "bounce_range": 8.0, "max_targets": 3, "damage": 4.0 }
+}

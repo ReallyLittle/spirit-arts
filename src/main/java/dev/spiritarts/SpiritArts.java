@@ -18,6 +18,9 @@ import dev.spiritarts.dome.DomeProtection;
 import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.dome.CloseReason;
 import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.dome.gamble.Fever;
+import dev.spiritarts.dome.gamble.IdleDeathGamble;
+import dev.spiritarts.ability.jackpot.JackpotAbilities;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import dev.spiritarts.combat.SimpleDomain;
 import dev.spiritarts.dome.DomeViews;
@@ -71,6 +74,10 @@ public final class SpiritArts implements ModInitializer {
         ModEntities.init();
         ModBlocks.init();
         SensoryVoid.init();
+        IdleDeathGamble.init();
+        JackpotAbilities.init();
+        // Jackpot: only one hit of at least your max health can kill you.
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !Fever.savesFromDeath(entity, amount));
         SimpleDomain.init();
         SpatialAbilities.init();
         SpiritNetworking.initCommon();
@@ -127,6 +134,7 @@ public final class SpiritArts implements ModInitializer {
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);
             SimpleDomain.clear(handler.player);
+            Fever.forget(handler.player.getUuid());
             DomeCasting.clear(handler.player);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {

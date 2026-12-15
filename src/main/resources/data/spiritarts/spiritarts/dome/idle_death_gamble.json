@@ -1,0 +1,18 @@
+{
+  "type": "spiritarts:idle_death_gamble",
+  "icon": "spiritarts:icon/dome/idle_death_gamble",
+  "se_cost_fraction": 0.8,
+  "backlash_pct_per_hp": 4,
+  "radius": 18,
+  "max_duration_ticks": 600,
+  "windup_ticks": 20,
+  "wall_hp": 200,
+  "refinement": 1.0,
+  "params": {
+    "spin_interval_ticks": 80,
+    "bonus_gap_ticks": 40,
+    "ball_damage": 3.0,
+    "door_damage": 4.0,
+    "door_root_ticks": 30
+  }
+}

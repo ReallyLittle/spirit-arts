@@ -15,5 +15,8 @@ public final class ModEffects {
     public static final RegistryEntry<StatusEffect> OVERLOADED =
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("overloaded"), new OverloadedEffect());
 
+    public static final RegistryEntry<StatusEffect> JACKPOT =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("jackpot"), new JackpotEffect());
+
     public static void init() {}
 }

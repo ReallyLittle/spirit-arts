@@ -15,6 +15,12 @@ public final class ModSounds {
     public static final SoundEvent REPULSE_BLAST = register("repulse_blast");
     public static final SoundEvent ATTRACT_OPEN = register("attract_open");
     public static final SoundEvent ATTRACT_COLLAPSE = register("attract_collapse");
+    public static final SoundEvent GAMBLE_SPIN = register("gamble_spin");
+    public static final SoundEvent GAMBLE_REACH = register("gamble_reach");
+    public static final SoundEvent JACKPOT = register("jackpot");
+    public static final SoundEvent FEVER_MUSIC = register("fever_music");
+    public static final SoundEvent SHUTTER_SLAM = register("shutter_slam");
+    public static final SoundEvent PACHINKO_HIT = register("pachinko_hit");
     public static final SoundEvent BARRIER_ON = register("barrier_on");
     public static final SoundEvent BARRIER_OFF = register("barrier_off");
     public static final SoundEvent BARRIER_BLOCK = register("barrier_block");

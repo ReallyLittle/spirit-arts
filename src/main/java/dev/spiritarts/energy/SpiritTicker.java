@@ -1,6 +1,7 @@
 package dev.spiritarts.energy;
 
 import dev.spiritarts.combat.SimpleDomain;
+import dev.spiritarts.dome.gamble.Fever;
 
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritConfig;
@@ -25,6 +26,7 @@ public final class SpiritTicker {
 
     private static void tickPlayer(ServerPlayerEntity player) {
         SpiritData data = SpiritEnergy.get(player);
+        Fever.tick(player, data); // jackpot: SE stays full, fast healing
         boolean simpleDomain = SimpleDomain.tick(player, data);
         boolean canReinforce = !simpleDomain && data.reinforceRequested() && player.isAlive() && !player.isSpectator()
                 && (player.isCreative() || data.currentSe() > 0f);

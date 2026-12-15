@@ -1,0 +1,7 @@
+{
+  "type": "spiritarts:shutter_strike",
+  "se_cost": 90,
+  "cooldown_ticks": 120,
+  "icon": "spiritarts:icon/ability/shutter_strike",
+  "params": { "range": 7.0, "damage": 7.0, "root_ticks": 30 }
+}
