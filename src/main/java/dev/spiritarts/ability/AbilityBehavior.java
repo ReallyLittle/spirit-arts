@@ -1,0 +1,12 @@
+package dev.spiritarts.ability;
+
+import dev.spiritarts.energy.SpiritData;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/**
+ * What an ability does. SE and cooldown are charged by TechniqueManager only when {@link #activate} returns true.
+ */
+@FunctionalInterface
+public interface AbilityBehavior<P> {
+    boolean activate(ServerPlayerEntity caster, SpiritData data, ResolvedAbility<P> ability);
+}
