@@ -7,6 +7,7 @@ import dev.spiritarts.data.ResolvedTechnique;
 import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.data.TechniqueDefinition;
 import dev.spiritarts.energy.SpiritData;
+import dev.spiritarts.dome.DomeCasting;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.energy.SpiritToggles;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -46,8 +47,7 @@ public final class TechniqueManager {
                 if (data.burnoutTicks() > 0) deny(player); // Burnout: the technique is overheated
                 else activate(player, data, technique.ability(data.selectedAbility()));
             }
-            // Reality Domes arrive in Project 2.
-            case ULTIMATE -> deny(player);
+            case ULTIMATE -> DomeCasting.press(player);
         }
         SpiritEnergy.sync(player);
     }

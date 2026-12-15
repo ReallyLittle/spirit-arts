@@ -1,5 +1,6 @@
 package dev.spiritarts.client;
 
+import dev.spiritarts.dome.DomeAccess;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.network.SyncSpiritPayload;
 import net.minecraft.util.Identifier;
@@ -18,10 +19,12 @@ public final class ClientSpiritState {
     public static int[] cooldowns = new int[3];
     public static int activeMask;
 
-    /** What the HUD dome icon shows. Domes arrive in Project 2; until then it stays hidden. */
-    public enum DomeState { HIDDEN, READY, BACKLASH, BURNOUT }
-
-    public static DomeState domeState = DomeState.HIDDEN;
+    /** What the HUD dome slot shows. */
+    public static DomeAccess.State domeState = DomeAccess.State.LOCKED;
+    public static int burnoutTicks;
+    public static int burnoutTotal = 1;
+    public static int domeTicksLeft;
+    public static int domeTotal = 1;
 
     static void apply(SyncSpiritPayload p) {
         received = true;
@@ -33,6 +36,11 @@ public final class ClientSpiritState {
         zoneTicks = p.zoneTicks();
         cooldowns = p.cooldowns();
         activeMask = p.activeMask();
+        domeState = DomeAccess.fromOrdinal(p.domeState());
+        burnoutTicks = p.burnoutTicks();
+        burnoutTotal = Math.max(1, p.burnoutTotal());
+        domeTicksLeft = p.domeTicksLeft();
+        domeTotal = Math.max(1, p.domeTotal());
     }
 
     public static int cooldown(int index) {
@@ -53,6 +61,8 @@ public final class ClientSpiritState {
         zoneTicks = 0;
         cooldowns = new int[3];
         activeMask = 0;
-        domeState = DomeState.HIDDEN;
+        domeState = DomeAccess.State.LOCKED;
+        burnoutTicks = 0;
+        domeTicksLeft = 0;
     }
 }

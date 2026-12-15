@@ -19,6 +19,13 @@ public final class ModSounds {
     public static final SoundEvent BARRIER_OFF = register("barrier_off");
     public static final SoundEvent BARRIER_BLOCK = register("barrier_block");
     public static final SoundEvent SOUL_STRIKE = register("soul_strike");
+    public static final SoundEvent DOME_WINDUP = register("dome_windup");
+    public static final SoundEvent DOME_EXPAND = register("dome_expand");
+    public static final SoundEvent DOME_CLOSE = register("dome_close");
+    public static final SoundEvent DOME_SHATTER = register("dome_shatter");
+    public static final SoundEvent WALL_CRACK = register("wall_crack");
+    public static final SoundEvent SIMPLE_DOMAIN_UP = register("simple_domain_up");
+    public static final SoundEvent SIMPLE_DOMAIN_BREAK = register("simple_domain_break");
 
     private static SoundEvent register(String name) {
         Identifier id = SpiritArts.id(name);

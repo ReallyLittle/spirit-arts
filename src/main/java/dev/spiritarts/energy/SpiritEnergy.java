@@ -1,6 +1,11 @@
 package dev.spiritarts.energy;
 
 import dev.spiritarts.network.SyncSpiritPayload;
+import dev.spiritarts.config.SpiritServerConfig;
+import dev.spiritarts.dome.ActiveDome;
+import dev.spiritarts.dome.DomeAccess;
+import dev.spiritarts.dome.DomeCasting;
+import dev.spiritarts.dome.DomeManager;
 import dev.spiritarts.registry.ModEffects;
 import dev.spiritarts.ability.ResolvedAbility;
 import dev.spiritarts.data.ResolvedTechnique;
@@ -62,8 +67,15 @@ public final class SpiritEnergy {
                 if (d.isToggleActive(a.id())) activeMask |= 1 << i;
             }
         }
+        var active = DomeManager.activeOf(player);
+        DomeAccess.State dome = technique == null ? DomeAccess.State.LOCKED : DomeAccess.state(d.domeUnlocked(),
+                d.burnoutTicks(), active.isPresent(), DomeCasting.isWindingUp(player), d.fraction(),
+                technique.dome().seCostFraction());
         ServerPlayNetworking.send(player, new SyncSpiritPayload(
                 d.currentSe(), d.maxSe(), d.techniqueId(), d.selectedAbility(),
-                d.reinforcementActive(), zone == null ? 0 : zone.getDuration(), cooldowns, activeMask));
+                d.reinforcementActive(), zone == null ? 0 : zone.getDuration(), cooldowns, activeMask,
+                (byte) dome.ordinal(), d.burnoutTicks(), SpiritServerConfig.current().burnoutTicks(),
+                active.map(ActiveDome::ticksLeft).orElse(0),
+                active.map(a -> a.definition().maxDurationTicks()).orElse(1)));
     }
 }

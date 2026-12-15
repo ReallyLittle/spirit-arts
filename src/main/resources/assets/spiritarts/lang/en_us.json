@@ -5,16 +5,11 @@
   "key.spiritarts.cycle_ability": "Cycle Ability",
   "key.spiritarts.activate_ability": "Use Ability",
   "key.spiritarts.ultimate": "Reality Dome (Ultimate)",
-
   "effect.spiritarts.in_the_zone": "In the Zone",
-
   "technique.spiritarts.spatial_manipulation": "Spatial Manipulation",
   "ability.spiritarts.spatial.repulse": "Repulse",
   "ability.spiritarts.spatial.attract": "Attract",
   "ability.spiritarts.spatial.infinity_barrier": "Infinity Barrier",
-
-
-
   "command.spiritarts.set": "Spirit Energy set to %s / %s",
   "command.spiritarts.technique_set": "Innate Technique set to %s",
   "command.spiritarts.technique_cleared": "Innate Technique removed",
@@ -68,5 +63,15 @@
   "entity.spiritarts.gravity_orb": "Gravity Orb",
   "screen.spiritarts.viewer_title": "Your Innate Technique",
   "screen.spiritarts.basics_name": "Spirit Energy",
-  "screen.spiritarts.none_name": "Nothing to awaken"
+  "screen.spiritarts.none_name": "Nothing to awaken",
+  "alert.spiritarts.expands": "Expands",
+  "subtitles.spiritarts.dome_windup": "Hand sign forms",
+  "subtitles.spiritarts.dome_expand": "Domain expands",
+  "subtitles.spiritarts.dome_close": "Domain closes",
+  "subtitles.spiritarts.dome_shatter": "Domain shatters",
+  "subtitles.spiritarts.wall_crack": "Domain wall cracks",
+  "subtitles.spiritarts.simple_domain_up": "Simple Domain forms",
+  "subtitles.spiritarts.simple_domain_break": "Simple Domain breaks",
+  "command.spiritarts.dome_unlocked": "Unlocked the dome for %s player(s)",
+  "command.spiritarts.dome_locked": "Locked the dome for %s player(s)"
 }

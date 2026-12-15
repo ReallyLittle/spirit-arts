@@ -4,6 +4,8 @@ import dev.spiritarts.config.SpiritServerConfig;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.registry.ModBlocks;
+import dev.spiritarts.registry.ModSounds;
+import net.minecraft.sound.SoundCategory;
 import dev.spiritarts.technique.TechniqueManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -209,6 +211,11 @@ public final class DomeManager {
         if (world != null) DomeProtection.restore(world, d.snapshot());
         SnapshotStore.get(server).remove(d.id());
         afterClose(server, d);
+        if (world != null) {
+            boolean shattered = reason == CloseReason.BROKEN_FROM_OUTSIDE || reason == CloseReason.LOST_CLASH;
+            world.playSound(null, d.center().x, d.center().y, d.center().z,
+                    shattered ? ModSounds.DOME_SHATTER : ModSounds.DOME_CLOSE, SoundCategory.PLAYERS, 4.0f, 1.0f);
+        }
 
         ServerPlayerEntity owner = server.getPlayerManager().getPlayer(d.owner());
         if (owner != null && d.dome().burnoutAfter(reason)) {

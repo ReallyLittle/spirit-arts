@@ -16,6 +16,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.command.argument.EntityArgumentType;
+import java.util.Collection;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -62,6 +64,11 @@ public final class SpiritCommand {
                                     ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_set", AbilityText.technique(technique.id())), false);
                                     return 1;
                                 })))
+                .then(literal("dome")
+                        .then(literal("unlock").then(argument("targets", EntityArgumentType.players())
+                                .executes(ctx -> setDome(ctx.getSource(), EntityArgumentType.getPlayers(ctx, "targets"), true))))
+                        .then(literal("lock").then(argument("targets", EntityArgumentType.players())
+                                .executes(ctx -> setDome(ctx.getSource(), EntityArgumentType.getPlayers(ctx, "targets"), false)))))
                 .then(literal("cooldowns").then(literal("reset").executes(ctx -> {
                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                     SpiritEnergy.get(player).clearCooldowns();
@@ -69,6 +76,17 @@ public final class SpiritCommand {
                     ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.cooldowns_reset"), false);
                     return 1;
                 }))));
+    }
+
+    private static int setDome(ServerCommandSource source, Collection<ServerPlayerEntity> targets, boolean unlocked) {
+        for (ServerPlayerEntity p : targets) {
+            SpiritEnergy.get(p).setDomeUnlocked(unlocked);
+            SpiritEnergy.sync(p);
+        }
+        int n = targets.size();
+        source.sendFeedback(() -> Text.translatable(unlocked ? "command.spiritarts.dome_unlocked"
+                : "command.spiritarts.dome_locked", n), true);
+        return n;
     }
 
     private static int apply(ServerCommandSource source, BiConsumer<SpiritData, Float> op, float value)

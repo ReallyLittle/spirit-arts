@@ -2,43 +2,184 @@
   "awakening_chime": {
     "subtitle": "subtitles.spiritarts.awakening_chime",
     "sounds": [
-      { "name": "minecraft:block.enchantment_table.use", "type": "event", "pitch": 0.8 },
-      { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 0.7 }
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.7
+      }
     ]
   },
   "awakening_rise": {
     "subtitle": "subtitles.spiritarts.awakening_rise",
-    "sounds": [ { "name": "minecraft:block.beacon.activate", "type": "event", "pitch": 0.6 } ]
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
   },
   "repulse_blast": {
     "subtitle": "subtitles.spiritarts.repulse_blast",
-    "sounds": [ { "name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 1.4 } ]
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
   },
   "attract_open": {
     "subtitle": "subtitles.spiritarts.attract_open",
-    "sounds": [ { "name": "minecraft:block.beacon.activate", "type": "event", "pitch": 0.5 } ]
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
   },
   "attract_collapse": {
     "subtitle": "subtitles.spiritarts.attract_collapse",
     "sounds": [
-      { "name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 0.6 },
-      { "name": "minecraft:entity.enderman.teleport", "type": "event", "pitch": 0.4 }
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "pitch": 0.4
+      }
     ]
   },
   "barrier_on": {
     "subtitle": "subtitles.spiritarts.barrier_on",
-    "sounds": [ { "name": "minecraft:block.beacon.power_select", "type": "event", "pitch": 1.8 } ]
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.8
+      }
+    ]
   },
   "barrier_off": {
     "subtitle": "subtitles.spiritarts.barrier_off",
-    "sounds": [ { "name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 1.8 } ]
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.8
+      }
+    ]
   },
   "barrier_block": {
     "subtitle": "subtitles.spiritarts.barrier_block",
-    "sounds": [ { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.6 } ]
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
   },
   "soul_strike": {
     "subtitle": "subtitles.spiritarts.soul_strike",
-    "sounds": [ { "name": "minecraft:entity.lightning_bolt.thunder", "type": "event", "pitch": 1.5 } ]
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "dome_windup": {
+    "subtitle": "subtitles.spiritarts.dome_windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 1.0
+      }
+    ]
+  },
+  "dome_expand": {
+    "subtitle": "subtitles.spiritarts.dome_expand",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wither.spawn",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "dome_close": {
+    "subtitle": "subtitles.spiritarts.dome_close",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "dome_shatter": {
+    "subtitle": "subtitles.spiritarts.dome_shatter",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "wall_crack": {
+    "subtitle": "subtitles.spiritarts.wall_crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "simple_domain_up": {
+    "subtitle": "subtitles.spiritarts.simple_domain_up",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
+  },
+  "simple_domain_break": {
+    "subtitle": "subtitles.spiritarts.simple_domain_break",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ]
   }
 }

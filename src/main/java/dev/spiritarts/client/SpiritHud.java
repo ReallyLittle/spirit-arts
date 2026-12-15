@@ -11,6 +11,7 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 /**
  * Pixel-art HUD above the hunger bar: ten Spirit Energy pips, the three ability slots and the dome icon.
@@ -53,7 +54,7 @@ public final class SpiritHud {
         ClientInfo.Technique technique = ClientDefinitions.technique(ClientSpiritState.techniqueId);
         if (technique == null) return;
         drawSlots(ctx, l, technique, player.age);
-        drawDome(ctx, l);
+        drawDome(ctx, l, player.age);
     }
 
     private static void drawPips(DrawContext ctx, HudLayout.Layout l, int age) {
@@ -96,13 +97,29 @@ public final class SpiritHud {
         }
     }
 
-    private static void drawDome(DrawContext ctx, HudLayout.Layout l) {
-        Identifier sprite = switch (ClientSpiritState.domeState) {
-            case HIDDEN -> null;
-            case READY -> DOME_READY;
-            case BACKLASH -> DOME_BACKLASH;
-            case BURNOUT -> DOME_BURNOUT;
-        };
-        if (sprite != null) ctx.drawGuiTexture(sprite, l.domeX(), l.domeY(), 16, 16);
+    private static void drawDome(DrawContext ctx, HudLayout.Layout l, int age) {
+        int x = l.domeX(), y = l.domeY();
+        switch (ClientSpiritState.domeState) {
+            case LOCKED -> {}
+            case READY -> ctx.drawGuiTexture(DOME_READY, x, y, 16, 16);
+            case BACKLASH -> ctx.drawGuiTexture(DOME_BACKLASH, x, y, 16, 16);
+            case WINDUP -> { // pulses while the hand sign forms
+                float pulse = 0.55f + 0.45f * MathHelper.sin(age * 0.9f);
+                ctx.setShaderColor(1f, 1f, 1f, pulse);
+                ctx.drawGuiTexture(DOME_READY, x, y, 16, 16);
+                ctx.setShaderColor(1f, 1f, 1f, 1f);
+            }
+            case ACTIVE -> { // lit, with a veil that rises as the dome's time runs out
+                ctx.drawGuiTexture(DOME_READY, x, y, 16, 16);
+                int used = Math.round(14f * (1f - ClientSpiritState.domeTicksLeft / (float) ClientSpiritState.domeTotal));
+                if (used > 0) ctx.fill(x + 1, y + 15 - used, x + 15, y + 15, 0x9F000000);
+                ctx.fill(x, y, x + 16, y + 1, 0xFFB98CFF);
+            }
+            case BURNOUT -> { // the veil drains away as the technique cools
+                ctx.drawGuiTexture(DOME_BURNOUT, x, y, 16, 16);
+                int left = Math.round(14f * ClientSpiritState.burnoutTicks / (float) ClientSpiritState.burnoutTotal);
+                if (left > 0) ctx.fill(x + 1, y + 15 - left, x + 15, y + 15, COOLDOWN_OVERLAY);
+            }
+        }
     }
 }
