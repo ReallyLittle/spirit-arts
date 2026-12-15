@@ -1,8 +1,9 @@
 package dev.spiritarts.client;
 
-import dev.spiritarts.technique.Ability;
-import dev.spiritarts.technique.InnateTechnique;
-import dev.spiritarts.technique.TechniqueRegistry;
+import dev.spiritarts.ability.ResolvedAbility;
+import dev.spiritarts.data.ResolvedTechnique;
+import dev.spiritarts.data.TechniqueDefinition;
+import dev.spiritarts.data.SpiritDefinitions;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -70,42 +71,42 @@ public final class SpiritHud {
             ctx.drawTextWithShadow(font, tag, x + (BAR_WIDTH - font.getWidth(tag)) / 2, textY, 0xFFFFD45F);
         }
 
-        InnateTechnique technique = TechniqueRegistry.get(ClientSpiritState.techniqueId);
+        ResolvedTechnique technique = SpiritDefinitions.current().technique(ClientSpiritState.techniqueId);
         if (technique == null) {
             Text none = Text.translatable("hud.spiritarts.no_technique");
             ctx.drawTextWithShadow(font, none, x + BAR_WIDTH - font.getWidth(none), textY, 0xFF8A8A99);
             return;
         }
         renderAbility(ctx, font, technique, x + BAR_WIDTH, textY);
-        ctx.drawTextWithShadow(font, technique.name(), x, textY - 10, 0xFFB9A6FF);
+        ctx.drawTextWithShadow(font, dev.spiritarts.ability.AbilityText.technique(technique.id()), x, textY - 10, 0xFFB9A6FF);
     }
 
     /** Right-aligned: [pips] Ability name + state (cost / cooldown / ON). */
-    private static void renderAbility(DrawContext ctx, TextRenderer font, InnateTechnique technique, int right, int y) {
-        int sel = Math.floorMod(ClientSpiritState.selectedAbility, InnateTechnique.ABILITY_COUNT);
-        Ability ability = technique.ability(sel);
+    private static void renderAbility(DrawContext ctx, TextRenderer font, ResolvedTechnique technique, int right, int y) {
+        int sel = Math.floorMod(ClientSpiritState.selectedAbility, TechniqueDefinition.ABILITY_COUNT);
+        ResolvedAbility<?> ability = technique.ability(sel);
         int cd = ClientSpiritState.cooldown(sel);
         boolean active = ClientSpiritState.isActive(sel);
 
         Text label;
         int color;
         if (active) {
-            label = Text.translatable("hud.spiritarts.ability_on", ability.name());
+            label = Text.translatable("hud.spiritarts.ability_on", dev.spiritarts.ability.AbilityText.ability(ability.id()));
             color = 0xFF7DF9C6;
         } else if (cd > 0) {
-            label = Text.translatable("hud.spiritarts.ability_cooldown", ability.name(), String.format("%.1f", cd / 20f));
+            label = Text.translatable("hud.spiritarts.ability_cooldown", dev.spiritarts.ability.AbilityText.ability(ability.id()), String.format("%.1f", cd / 20f));
             color = 0xFF8A8A99;
         } else {
-            boolean affordable = ClientSpiritState.currentSe >= ability.seCost();
-            label = Text.translatable("hud.spiritarts.ability_ready", ability.name(), Math.round(ability.seCost()));
+            boolean affordable = ClientSpiritState.currentSe >= ability.definition().seCost();
+            label = Text.translatable("hud.spiritarts.ability_ready", dev.spiritarts.ability.AbilityText.ability(ability.id()), Math.round(ability.definition().seCost()));
             color = affordable ? 0xFFF2F2FF : 0xFFFF7A7A;
         }
         int labelX = right - font.getWidth(label);
         ctx.drawTextWithShadow(font, label, labelX, y, color);
 
         // Three slot pips, left of the label: outline = selected, green = toggle on, dim = cooling down.
-        int pipX = labelX - 4 - InnateTechnique.ABILITY_COUNT * 6;
-        for (int i = 0; i < InnateTechnique.ABILITY_COUNT; i++) {
+        int pipX = labelX - 4 - TechniqueDefinition.ABILITY_COUNT * 6;
+        for (int i = 0; i < TechniqueDefinition.ABILITY_COUNT; i++) {
             int px = pipX + i * 6, py = y + 1;
             int fill = ClientSpiritState.isActive(i) ? 0xFF7DF9C6
                     : ClientSpiritState.cooldown(i) > 0 ? 0xFF44444F : 0xFFB9A6FF;

@@ -5,9 +5,10 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.energy.SpiritEnergy;
-import dev.spiritarts.technique.InnateTechnique;
+import dev.spiritarts.ability.AbilityText;
+import dev.spiritarts.data.ResolvedTechnique;
+import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.technique.TechniqueManager;
-import dev.spiritarts.technique.TechniqueRegistry;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.util.Identifier;
@@ -47,16 +48,16 @@ public final class SpiritCommand {
                         }))
                         .then(argument("id", IdentifierArgumentType.identifier())
                                 .suggests((ctx, builder) -> CommandSource.suggestIdentifiers(
-                                        TechniqueRegistry.all().stream().map(InnateTechnique::id), builder))
+                                        SpiritDefinitions.current().techniques().stream().map(ResolvedTechnique::id), builder))
                                 .executes(ctx -> {
                                     Identifier id = IdentifierArgumentType.getIdentifier(ctx, "id");
-                                    InnateTechnique technique = TechniqueRegistry.get(id);
+                                    ResolvedTechnique technique = SpiritDefinitions.current().technique(id);
                                     if (technique == null) {
                                         ctx.getSource().sendError(Text.translatable("command.spiritarts.unknown_technique", id.toString()));
                                         return 0;
                                     }
                                     TechniqueManager.setTechnique(ctx.getSource().getPlayerOrThrow(), id);
-                                    ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_set", technique.name()), false);
+                                    ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_set", AbilityText.technique(technique.id())), false);
                                     return 1;
                                 })))
                 .then(literal("cooldowns").then(literal("reset").executes(ctx -> {

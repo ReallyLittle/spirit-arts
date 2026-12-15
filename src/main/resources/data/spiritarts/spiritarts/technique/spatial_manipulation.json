@@ -1,0 +1,9 @@
+{
+  "abilities": [
+    "spiritarts:spatial/repulse",
+    "spiritarts:spatial/attract",
+    "spiritarts:spatial/infinity_barrier"
+  ],
+  "ultimate": "spiritarts:sensory_void",
+  "icon": "spiritarts:icon/technique/spatial_manipulation"
+}

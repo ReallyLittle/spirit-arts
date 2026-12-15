@@ -8,8 +8,11 @@ import dev.spiritarts.network.SpiritNetworking;
 import dev.spiritarts.registry.ModEffects;
 import dev.spiritarts.effect.WorldEffectManager;
 import dev.spiritarts.technique.TechniqueManager;
-import dev.spiritarts.technique.Techniques;
-import dev.spiritarts.technique.spatial.InfinityBarrierAbility;
+import dev.spiritarts.ability.spatial.SpatialAbilities;
+import dev.spiritarts.data.SpiritDataLoader;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.minecraft.resource.ResourceType;
+import dev.spiritarts.ability.spatial.InfinityBarrierBehavior;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.fabricmc.api.ModInitializer;
@@ -34,7 +37,8 @@ public final class SpiritArts implements ModInitializer {
     public void onInitialize() {
         SpiritAttachments.init();
         ModEffects.init();
-        Techniques.init();
+        SpatialAbilities.init();
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
 
@@ -48,7 +52,7 @@ public final class SpiritArts implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity player) TechniqueManager.disableAllToggles(player, true);
         });
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierAbility::allowDamage);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierBehavior::allowDamage);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> SpiritEnergy.sync(newPlayer));
         CommandRegistrationCallback.EVENT.register(SpiritCommand::register);
 

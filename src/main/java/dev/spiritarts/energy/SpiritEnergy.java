@@ -2,9 +2,10 @@ package dev.spiritarts.energy;
 
 import dev.spiritarts.network.SyncSpiritPayload;
 import dev.spiritarts.registry.ModEffects;
-import dev.spiritarts.technique.Ability;
-import dev.spiritarts.technique.InnateTechnique;
-import dev.spiritarts.technique.TechniqueRegistry;
+import dev.spiritarts.ability.ResolvedAbility;
+import dev.spiritarts.data.ResolvedTechnique;
+import dev.spiritarts.data.TechniqueDefinition;
+import dev.spiritarts.data.SpiritDefinitions;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
@@ -45,12 +46,12 @@ public final class SpiritEnergy {
         if (player.networkHandler == null) return;
         SpiritData d = get(player);
         StatusEffectInstance zone = player.getStatusEffect(ModEffects.IN_THE_ZONE);
-        int[] cooldowns = new int[InnateTechnique.ABILITY_COUNT];
+        int[] cooldowns = new int[TechniqueDefinition.ABILITY_COUNT];
         int activeMask = 0;
-        InnateTechnique technique = TechniqueRegistry.get(d.techniqueId());
+        ResolvedTechnique technique = SpiritDefinitions.current().technique(d.techniqueId());
         if (technique != null) {
-            for (int i = 0; i < InnateTechnique.ABILITY_COUNT; i++) {
-                Ability a = technique.ability(i);
+            for (int i = 0; i < TechniqueDefinition.ABILITY_COUNT; i++) {
+                ResolvedAbility<?> a = technique.ability(i);
                 cooldowns[i] = d.cooldown(a.id());
                 if (d.isToggleActive(a.id())) activeMask |= 1 << i;
             }
