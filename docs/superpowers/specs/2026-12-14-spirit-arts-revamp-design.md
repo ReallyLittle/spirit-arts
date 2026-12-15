@@ -65,6 +65,7 @@ The owner also wants weight: using a technique — especially a dome — should 
 2. Reality Domes
 3. Mastery & the awakening
 4. Binding Vows
+5. Second technique: Fever Jackpot (needs Reality Domes from Project 2)
 
 ---
 
@@ -258,6 +259,30 @@ rest of the game. Not a debt, not a number that slowly shrinks.
 
 ---
 
+## 8b. Project 5 — Fever Jackpot (second technique)
+
+To be detailed further before planning Project 5. Builds on Project 2's domes.
+
+**Goal (owner's words):** "a 1:1 Hakari domain" — Hakari's domain from the show, brought into Minecraft as faithfully as
+possible. It is the strongest technique **on purpose**, like in the show; the jackpot is not balanced against other
+techniques. Where the show is specific, follow the show; where it is silent, follow the owner's brief below.
+
+Owner's brief (as given):
+- **Shutter Strike:** two heavy spectral train doors manifest in front of the caster and slam shut on a target: blunt
+  damage and a brief root.
+- **Pachinko Ricochet:** a glowing metal ball bounces between up to 3 nearby enemies; each hit adds a Combo/Fever stack
+  that raises the caster's luck inside their dome.
+- **Temporal Rewind (inside dome only):** returns the caster's position and health to 3 s ago, for a burst of SE.
+- **Dome — Pachinko Roulette:** neon arcade floor, holographic slot reels on the HUD of everyone inside. Every 4 s the reels
+  spin to three digits 1–7, with arcade chimes and fireworks; using Shutter Strike or Pachinko Ricochet in the dome
+  triggers a bonus spin. ~15% base jackpot chance per spin, rising each spin, guaranteed by the 6th.
+- **Jackpot:** three matching digits shatter the dome and grant 4-minute Fever Mode with music and an aura: SE locked at
+  100%, extreme regeneration (several hearts/s, cures negative effects, only lethal one-shots kill), more movement and
+  attack speed. When it ends, SE refills to 100% so the dome can be cast again at once (no burnout after a jackpot).
+
+Open before planning: which show details to match where they differ from the brief (the show's jackpot lasts 4 min 11 s;
+Temporal Rewind is not in Hakari's kit); what happens on a dome that ends without a jackpot (normal backlash/burnout?).
+
 ## 9. Decided by the owner (as decided)
 
 - Clean, minimal, vanilla-styled UI; Cobblemon as the reference for "foreign thing made blocky".
@@ -266,6 +291,8 @@ rest of the game. Not a debt, not a number that slowly shrinks.
 - Two alerts — unlock ("ARRIVES") and cast ("EXPANDS") — as a black card at the top middle of every player's screen for a few
   seconds with a nice fade in/out. Style modelled on the reference title card, with the player's name.
 - Dome unlock = Mastery full, then a Soul Strike near death. Burnout, Backlash and Exposure on every cast.
+- Spirit Arts is a fan mod; techniques may be modelled on the show. Second technique: Fever Jackpot, a 1:1 Hakari
+  domain, strongest by design.
 - Binding Vows as their own system (option B): permanent, Origins-drawback-style conditions you live with forever.
 - Domes: option B — no SE threshold, cost 80% of max SE, shortfall paid in health (Backlash), can be lethal.
 - Hybrid data-driven approach; project order 1 → 4.
