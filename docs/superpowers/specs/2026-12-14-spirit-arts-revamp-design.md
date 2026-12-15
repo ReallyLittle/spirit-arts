@@ -190,30 +190,111 @@ so it needs nothing beyond the JDK), writing PNGs into `src/main/resources/asset
 
 ## 6. Project 2 — Reality Domes
 
-From the original spec, plus decisions made in this conversation. To be detailed further before planning Project 2.
+**Rule of thumb (owner, 2026-12-14):** domes work like Domain Expansions in the show, exactly, unless something doesn't work in
+Minecraft — then the owner decides. Source: `reports/Jujutsu Kaisen domain mechanics.md` (research from fan/press recaps
+with chapter numbers; not checked against manga panels). Where the show gives no number, the number below is **my call**.
+"Show:" lines name the canon rule each mechanic follows.
 
-- **RealityDomeManager** (server): spawns a hollow sphere (default radius 18) of unbreakable, glowing `dome_barrier` blocks for
-  30 s. Snapshots every replaced `BlockPos` + `BlockState` (and block-entity NBT) before changing anything, restores exactly on
-  collapse and on server stop. My call: the snapshot is also written to disk so a crash doesn't destroy builds; restored on
-  next world load.
-- **Guaranteed hit:** inside an active dome, the caster's technique attacks lock onto trapped targets (via `Targeting`).
-- **Dome clash:** a second dome cast inside an existing dome merges into a contested zone and starts a 5 s clash, resolved by each
-  caster's current SE plus rapid `G` mashing. The loser's dome shatters (loser gets Burnout); the winner's dome takes over.
-- **Sensory Void Dome** (Spatial Manipulation): pitch-black, star-speckled interior; every trapped entity except the caster has
-  movement and AI frozen until the dome ends.
-- **Cost of casting (owner decision, option B):** there is **no SE threshold**. A dome costs **80% of max SE** (per-dome,
-  in the dome's data file) and can be cast at any time once unlocked. This replaces the original spec's "80%+ SE to activate".
-  - **Backlash:** any SE shortfall is paid in health (conversion rate in data; my call: 1 HP per 4% of max SE missing).
-    This can kill the caster. Totem of Undying works as normal.
-  - **Burnout:** when your dome ends, your whole technique (abilities + dome) is disabled for ~2.5 min; only basic SE regen.
-  - **Exposure:** the cast alert tells everyone.
-- **Cast alert** (every player): top-middle black card, ~3 s, smooth fade in/out:
-  ```
-              8:31 P.M.
-          MOONIE  EXPANDS
-         SENSORY VOID DOME
-  ```
-  Time is the Minecraft in-game clock. Player name in red, other text white. Custom pixel serif font (bitmap font provider).
+### 6.1 What a dome is
+Three parts, as in the show: the caster's **innate domain** (its look), a **barrier**, and the caster's **technique built in**
+(the sure-hit). Every dome is a **dome type** in Java (like ability types) plus a data file
+(`data/<ns>/spiritarts/dome/<id>.json`: icon, SE cost, radius, max duration, refinement, type-specific settings), so
+Sensory Void and later Fever Jackpot's Idle-Death-Gamble-style dome can behave completely differently.
+
+Dome types get these hooks: open, tick, a trapped entity enters/leaves, clash start/end, close (with the reason: timeout,
+caster closed it, broken from outside, lost a clash, caster died/left, rule-ended such as a jackpot), and "does Burnout
+apply after this close?" (default yes). Each type also declares its sure-hit family — **damage** (Sensory Void) or **rule**
+(Fever Jackpot later) — and its interior look and optional HUD layer for players inside.
+
+Three barrier kinds exist in the show (closed, incomplete, open). **Project 2 builds closed only**; the type API leaves room
+for incomplete (no sure-hit) and open (no wall, huge range, escape at the edge) later.
+
+### 6.2 Casting
+- Press `G`. A **hand-sign wind-up of 1 s** (my call) with a sound and particles; **taking damage during the wind-up
+  cancels the cast** at no cost (Show: Naobito interrupting Dagon's hand sign, Ch. 107).
+- Cost on cast (owner decision, option B, unchanged): **80% of max SE**; shortfall paid in health (1 HP per 4% of max SE
+  missing), can be lethal; Totem works.
+- **Exposure** (owner decision): the cast alert card goes to every player on the server — time / NAME EXPANDS / DOME NAME —
+  so everyone knows who just cast and that they are now heading into Burnout. Exposure is this alert, not a separate penalty.
+- Dome access during Project 2: locked until Project 3, except `/spirit dome unlock <player>` (operator) for testing.
+
+### 6.3 The barrier (owner picked approach C with barrier blocks)
+- **Shape:** a **hemisphere** centred on the caster's feet, radius **18 blocks** (data), plus a **floor disk** so nobody digs
+  out (Show: a dome/hemisphere; no radius is ever given).
+- **The wall is drawn, not built:** players outside see a solid black dome; players inside see the dome type's interior.
+  Where the wall or floor passes through air or replaceable blocks (water, lava, plants, snow), an invisible unbreakable
+  `dome_barrier` block is placed; where it passes through solid terrain, that terrain becomes unbreakable while the dome
+  stands (no mining, explosions, pistons, fluids flowing through). Only replaced blocks are snapshotted (with block-entity
+  data), saved to disk, and restored on close, server stop, or next load after a crash.
+- **Nothing crosses the wall:** players, mobs, projectiles, ender pearls, chorus fruit and riding entities stay on their side.
+- **Strong inside, weak outside** (Show: Ch. 109). From inside the wall cannot be damaged. From outside, players can break
+  it: hitting the wall (melee or projectiles) deals damage to the barrier's **outside HP** (my call: 200, data). At 0 the
+  dome shatters (Show: Yuji breaking into Mahito's domain; Tengen breaking Kenjaku's).
+- **Who is trapped:** every living entity inside the radius when the dome closes — players, mobs, the caster's pets,
+  teammates (Show: Gojo's worry about civilians caught in his domain). Items and blocks are never targets (Show: barriers
+  register beings, not objects, Ch. 198). Minecraft exceptions (my calls): creative and spectator players; other players
+  when the server has `pvp=false`; the Ender Dragon (its flight phases break if frozen). Wither and Warden are caught.
+- **Zero-energy immunity** (Show: Toji, Maki) has no effect yet — every player and mob counts as having spirit energy. It is
+  kept in the type API for a future Heavenly-Restriction-style vow (Project 4).
+
+### 6.4 How long, and how it ends
+- **Max duration 30 s** (my call, data; the show gives none). The caster can **close it early** by pressing `G` again
+  (Show: Gojo's 0.2-second domain, Ch. 89).
+- Ends on: timeout; caster closes it; broken from outside; lost clash; caster dies or leaves the server; a dome type's own
+  rule (later: jackpot).
+- **Burnout after every close** (Show: "overheated engine", Ch. 227): the caster's technique (3 abilities + dome) is
+  disabled for **2.5 min** (owner-approved number); SE still regenerates. Burnout does **not** block Basics —
+  Reinforcement, Soul Strike, Simple Domain (Show: Gojo used Simple Domain and RCT while burnt out). The HUD dome slot
+  shows a Burnout countdown. A dome type may skip Burnout for a specific close reason (Fever Jackpot's jackpot).
+
+### 6.5 Sure-hit
+- Inside your own dome, your technique's abilities **can't miss trapped entities**: aimed abilities lock onto the nearest
+  trapped target in view (via `Targeting`), area abilities reach every trapped entity regardless of line of sight.
+- Each dome type adds its own sure-hit effect (6.7).
+- Sure-hits are switched off during a clash (6.6) and inside a Simple Domain (6.8).
+
+### 6.6 Domain clash (Show: Ch. 15, Ch. 225)
+- Casting a dome while trapped inside another dome, **or so that its hemisphere would overlap another dome's**, starts a
+  **clash** (Show: two domains expanded near each other push against each other). The newer dome is drawn inside the older
+  one's space; walls never overlap — the older dome's wall stays the boundary for both until one breaks, and entities in
+  the overlap are trapped in both. Both barriers stand; **both sure-hits switch off**
+  while they overlap; both casters keep fighting with normal abilities and attacks.
+- Each barrier has **clash strength** that the other wears down every tick: `refinement × (0.5 + 0.5 × caster's current SE
+  fraction)`, plus a chunk whenever the other caster damages you (my calls). `refinement` is a number in the dome's data for
+  now (Sensory Void: 1.0) and later grows with Mastery (Project 3) — the show's lesson is that the better domain wins, not
+  the bigger battery.
+- When one barrier breaks, that caster's dome shatters (they get Burnout) and the winner's sure-hit lands at once.
+- **Replaces** the earlier "5 s clash decided by SE and mashing G" (from the original spec) — see open questions.
+
+### 6.7 Sensory Void (Spatial Manipulation's dome — modelled on Unlimited Void)
+- Interior: pitch black with slow-drifting stars; sound muffled for trapped players.
+- **Sure-hit — information overload:** every trapped entity except the caster is **paralysed** (no movement, attacks,
+  item use, abilities, AI) while inside. Players see a white-noise/star flood overlay.
+- **Touching the caster spares you** (Show): entities within 1 block of the caster are not paralysed.
+- **It lingers:** when the dome ends, each victim stays paralysed for **1 s per 3 s they were exposed, max 10 s** (my
+  calls; Show: Shibuya victims stayed out long after a 0.2-second domain). Closing early therefore gives a short, controlled
+  paralysis.
+
+### 6.8 Simple Domain (a new Basic — the show's main counter)
+- Hold `C` while crouching (my call: crouch + Reinforce key) to raise a **2.5-block radius** circle around you (Show: about
+  2–3 m).
+- Inside the circle the enemy dome's **sure-hit doesn't apply** (no paralysis, no lock-on); normal attacks still land.
+- **Rules:** you can't move while it's up — **it breaks if both your feet leave the ground** or you walk out of it (Show:
+  Miwa's, disputed); it drains SE while held (my call: 8 SE/s); the dome wears it down — it holds for
+  `6 s ÷ the enemy dome's refinement` (my call) and then shatters (Show: strong domains break it in seconds).
+- Usable during Burnout. Explained in the Basics page with its numbers.
+- Hollow Wicker Basket, Falling Blossom Emotion and Domain Amplification are **not** in Project 2 (candidates for Mastery
+  unlocks in Project 3).
+
+### 6.9 Not in Project 2
+Open (barrierless) and incomplete domains; RCT and the brain-reset trick that skips Burnout; Fever Jackpot's dome (Project 5);
+binding-vow trades (Project 4).
+
+### 6.10 Open questions for the owner
+1. Clash: replace the original spec's "SE + mashing `G`" with the show's rule (sure-hits off, barriers wear each other down,
+   more refined wins)?
+2. Simple Domain: everyone has it from the start, or is it unlocked/taught later (in the show it's a school's technique, not
+   something everyone knows)?
 
 ## 7. Project 3 — Mastery & the awakening
 
