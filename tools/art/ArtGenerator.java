@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws every Spirit Arts texture pixel by pixel (no anti-aliasing), in vanilla's style: 1px dark outlines,
@@ -265,6 +267,121 @@ public class ArtGenerator {
             }
         }
         return cv.outline(c(0x202020));
+    }
+
+    // ---------------------------------------------------------------- alert font (pixel serif)
+    /** Capitals 7px tall with serifs; drawn white so the card can tint them. Cells are 8x10, caps on rows 1-7. */
+    static final Map<Character, String[]> LETTERS = new LinkedHashMap<>();
+    static void g(char ch, String... rows) { LETTERS.put(ch, rows); }
+    static {
+        g('A', "...#...", "...#...", "..#.#..", "..#.#..", ".#####.", ".#...#.", "##...##");
+        g('B', "#####.", ".#...#", ".#...#", ".####.", ".#...#", ".#...#", "#####.");
+        g('C', "..####", ".#...#", "#.....", "#.....", "#.....", ".#...#", "..###.");
+        g('D', "####..", ".#..#.", ".#...#", ".#...#", ".#...#", ".#..#.", "####..");
+        g('E', "######", ".#...#", ".#....", ".####.", ".#....", ".#...#", "######");
+        g('F', "######", ".#...#", ".#....", ".####.", ".#....", ".#....", "###...");
+        g('G', "..###.", ".#...#", "#.....", "#..###", "#....#", ".#...#", "..###.");
+        g('H', "###.###", ".#...#.", ".#...#.", ".#####.", ".#...#.", ".#...#.", "###.###");
+        g('I', "###", ".#.", ".#.", ".#.", ".#.", ".#.", "###");
+        g('J', "..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##..");
+        g('K', "###.##", ".#..#.", ".#.#..", ".##...", ".#.#..", ".#..#.", "###.##");
+        g('L', "###...", ".#....", ".#....", ".#....", ".#....", ".#...#", "######");
+        g('M', "##...##", ".##.##.", ".#.#.#.", ".#.#.#.", ".#...#.", ".#...#.", "###.###");
+        g('N', "##..###", ".##..#.", ".#.#.#.", ".#.#.#.", ".#..##.", ".#...#.", "###..#.");
+        g('O', "..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###..");
+        g('P', "#####.", ".#...#", ".#...#", ".####.", ".#....", ".#....", "###...");
+        g('Q', "..###..", ".#...#.", "#.....#", "#.....#", "#...#.#", ".#...#.", "..###.#");
+        g('R', "#####.", ".#...#", ".#...#", ".####.", ".#.#..", ".#..#.", "###.##");
+        g('S', ".####", "#...#", "#....", ".###.", "....#", "#...#", "####.");
+        g('T', "#######", "#..#..#", "...#...", "...#...", "...#...", "...#...", "..###..");
+        g('U', "###.###", ".#...#.", ".#...#.", ".#...#.", ".#...#.", ".#...#.", "..###..");
+        g('V', "###.###", ".#...#.", ".#...#.", "..#.#..", "..#.#..", "...#...", "...#...");
+        g('W', "###.###", ".#...#.", ".#.#.#.", ".#.#.#.", ".#.#.#.", "..#.#..", "..#.#..");
+        g('X', "##...##", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "##...##");
+        g('Y', "##...##", ".#...#.", "..#.#..", "...#...", "...#...", "...#...", "..###..");
+        g('Z', "######", "#...#.", "...#..", "..#...", ".#....", "#....#", "######");
+        g('0', ".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###.");
+        g('1', "..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###.");
+        g('2', ".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####");
+        g('3', ".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###.");
+        g('4', "...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "..###");
+        g('5', "#####", "#....", "####.", "....#", "....#", "#...#", ".###.");
+        g('6', "..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###.");
+        g('7', "#####", "#...#", "....#", "...#.", "..#..", "..#..", "..#..");
+        g('8', ".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###.");
+        g('9', ".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##..");
+        g(':', ".", ".", "#", ".", ".", "#", ".");
+        g('.', ".", ".", ".", ".", ".", ".", "#");
+        g('_', ".....", ".....", ".....", ".....", ".....", ".....", ".....", "#####");
+        g('-', "...", "...", "...", "###", "...", "...", "...");
+        g('\'', "#", "#", ".", ".", ".", ".", ".");
+        g('/', "....#", "...#.", "...#.", "..#..", ".#...", ".#...", "#....");
+    }
+    static final int FONT_COLS = 16, CELL_W = 8, CELL_H = 10, SPACE_ADVANCE = 4;
+
+    static void alertFont() throws IOException {
+        List<Character> chars = new ArrayList<>(LETTERS.keySet());
+        int rows = (chars.size() + FONT_COLS - 1) / FONT_COLS;
+        Canvas sheet = new Canvas("alert_font", FONT_COLS * CELL_W, rows * CELL_H);
+        StringBuilder json = new StringBuilder("{\n  \"providers\": [\n    {\"type\": \"space\", \"advances\": {\" \": "
+                + SPACE_ADVANCE + "}},\n    {\n      \"type\": \"bitmap\",\n      \"file\": \"spiritarts:font/alert.png\",\n"
+                + "      \"height\": " + CELL_H + ",\n      \"ascent\": 8,\n      \"chars\": [\n");
+        for (int r = 0; r < rows; r++) {
+            StringBuilder line = new StringBuilder();
+            for (int col = 0; col < FONT_COLS; col++) {
+                int i = r * FONT_COLS + col;
+                if (i >= chars.size()) { line.append("\\u0000"); continue; }
+                char ch = chars.get(i);
+                drawGlyph(sheet, ch, col * CELL_W, r * CELL_H + 1, c(0xFFFFFF));
+                line.append(ch == '\'' ? "'" : String.valueOf(ch));
+            }
+            json.append("        \"").append(line).append(r < rows - 1 ? "\",\n" : "\"\n");
+        }
+        json.append("      ]\n    },\n    {\"type\": \"reference\", \"id\": \"minecraft:default\"}\n  ]\n}\n");
+        save(sheet, TEXTURES.resolve("font/alert.png"));
+        text(Path.of("src/main/resources/assets/spiritarts/font/alert.json"), json.toString());
+        PREVIEW.add(alertSample());
+    }
+
+    static void drawGlyph(Canvas cv, char ch, int x, int y, int col) {
+        String[] g = LETTERS.get(ch);
+        for (int j = 0; j < g.length; j++) for (int i = 0; i < g[j].length(); i++) {
+            if (g[j].charAt(i) == '#') cv.set(x + i, y + j, col);
+        }
+    }
+
+    static int advance(char ch) {
+        if (ch == ' ') return SPACE_ADVANCE;
+        int w = 0;
+        for (String row : LETTERS.get(ch)) w = Math.max(w, row.lastIndexOf('#') + 1);
+        return w + 1;
+    }
+
+    static int width(String s) { int w = 0; for (char ch : s.toCharArray()) w += advance(ch); return w; }
+
+    /** The card as players will see it, for checking by eye in the preview sheet (not saved as a texture). */
+    static Canvas alertSample() {
+        String time = "8:31 P.M.", name = "PLAYER115", verb = "AWAKENS", sub = "SPATIAL MANIPULATION";
+        int main = 2 * (width(name) + 2 * SPACE_ADVANCE + width(verb));
+        int w = Math.max(main, width(sub)) + 32, h = 8 + 9 + 4 + 16 + 5 + 9 + 8;
+        Canvas cv = new Canvas("alert_sample", w, h);
+        cv.rect(0, 0, w, h, c(0x000000, 0xE6));
+        int x = (w - width(time)) / 2;
+        for (char ch : time.toCharArray()) { if (ch != ' ') drawGlyph(cv, ch, x, 8, c(0xBDBDBD)); x += advance(ch); }
+        Canvas big = new Canvas("tmp", main / 2, 9);
+        x = 0;
+        for (char ch : (name + "  " + verb).toCharArray()) {
+            if (ch != ' ') drawGlyph(big, ch, x, 0, x < width(name) ? RED[2] : c(0xFFFFFF));
+            x += advance(ch);
+        }
+        int ox = (w - main) / 2;
+        for (int y = 0; y < big.h * 2; y++) for (int xx = 0; xx < big.w * 2; xx++) {
+            int p = big.get(xx / 2, y / 2);
+            if ((p >>> 24) != 0) cv.set(ox + xx, 21 + y, p);
+        }
+        x = (w - width(sub)) / 2;
+        for (char ch : sub.toCharArray()) { if (ch != ' ') drawGlyph(cv, ch, x, 42, c(0xFFFFFF)); x += advance(ch); }
+        return cv;
     }
 
     // ---------------------------------------------------------------- dark screen (Origins-style layout)
@@ -539,6 +656,9 @@ public class ArtGenerator {
         // Entity
         save(gravityOrb(), TEXTURES.resolve("entity/gravity_orb.png"));
 
+        // Alert font
+        alertFont();
+
         verify();
         if (args.length > 0) preview(Path.of(args[0]));
     }
@@ -583,5 +703,15 @@ public class ArtGenerator {
         Files.createDirectories(out.toAbsolutePath().getParent());
         ImageIO.write(sheet, "png", out.toFile());
         System.out.println("preview " + out);
+        // the alert card on its own at 4x, as it would look on a big screen
+        Canvas card = alertSample();
+        BufferedImage big = new BufferedImage(card.w * 4, card.h * 4, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < big.getHeight(); y++) for (int x = 0; x < big.getWidth(); x++) {
+            int p = card.px[(y / 4) * card.w + x / 4];
+            big.setRGB(x, y, (p >>> 24) == 0 ? 0xFF7A8A5A : p | 0xFF000000);
+        }
+        Path cardOut = out.resolveSibling("alert_card_preview.png");
+        ImageIO.write(big, "png", cardOut.toFile());
+        System.out.println("preview " + cardOut);
     }
 }

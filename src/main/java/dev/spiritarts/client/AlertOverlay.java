@@ -1,5 +1,6 @@
 package dev.spiritarts.client;
 
+import dev.spiritarts.SpiritArts;
 import dev.spiritarts.alert.AlertAnimation;
 import dev.spiritarts.alert.AlertTime;
 import dev.spiritarts.network.AlertPayload;
@@ -7,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
@@ -14,12 +16,20 @@ import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.Queue;
 
-/** Draws alert cards one at a time: a black card at the top middle with the clock, NAME VERB, and a subtitle. */
+/**
+ * Draws alert cards one at a time: a black card at the top middle with the clock, NAME VERB, and a subtitle, all in
+ * the mod's pixel serif font (assets/spiritarts/font/alert.json; other characters fall back to the vanilla font).
+ */
 public final class AlertOverlay {
     private AlertOverlay() {}
 
     private static final int NAME_RED = 0xE0303C, WHITE = 0xFFFFFF, TIME_GREY = 0xBDBDBD;
     private static final int PAD_X = 16, PAD_Y = 8, TOP = 6;
+    private static final Style FONT = Style.EMPTY.withFont(SpiritArts.id("alert"));
+
+    private static Text serif(String s) {
+        return Text.literal(s).setStyle(FONT);
+    }
 
     private record Card(String time, String name, String verb, String subtitle) {}
 
@@ -53,9 +63,10 @@ public final class AlertOverlay {
 
         TextRenderer tr = client.textRenderer;
         Card c = current;
-        String gap = "  ";
-        int mainW = 2 * (tr.getWidth(c.name()) + tr.getWidth(gap) + tr.getWidth(c.verb()));
-        int w = Math.max(mainW, Math.max(tr.getWidth(c.time()), tr.getWidth(c.subtitle()))) + 2 * PAD_X;
+        Text time = serif(c.time()), name = serif(c.name()), verb = serif(c.verb()), sub = serif(c.subtitle());
+        int nameW = tr.getWidth(name), gapW = tr.getWidth(serif("  "));
+        int mainW = 2 * (nameW + gapW + tr.getWidth(verb));
+        int w = Math.max(mainW, Math.max(tr.getWidth(time), tr.getWidth(sub))) + 2 * PAD_X;
         boolean hasSub = !c.subtitle().isEmpty();
         int h = PAD_Y + 9 + 4 + 16 + (hasSub ? 5 + 9 : 0) + PAD_Y;
         int x = (ctx.getScaledWindowWidth() - w) / 2;
@@ -64,19 +75,19 @@ public final class AlertOverlay {
 
         ctx.fill(x, y, x + w, y + h, Math.round(a * 0xE6) << 24);
         int ty = y + PAD_Y;
-        ctx.drawText(tr, c.time(), cx - tr.getWidth(c.time()) / 2, ty, (textAlpha << 24) | TIME_GREY, false);
+        ctx.drawText(tr, time, cx - tr.getWidth(time) / 2, ty, (textAlpha << 24) | TIME_GREY, false);
         ty += 9 + 4;
 
         ctx.getMatrices().push();
         ctx.getMatrices().translate(cx - mainW / 2f, ty, 0);
         ctx.getMatrices().scale(2f, 2f, 1f);
-        ctx.drawText(tr, c.name(), 0, 0, (textAlpha << 24) | NAME_RED, false);
-        ctx.drawText(tr, c.verb(), tr.getWidth(c.name()) + tr.getWidth(gap), 0, (textAlpha << 24) | WHITE, false);
+        ctx.drawText(tr, name, 0, 0, (textAlpha << 24) | NAME_RED, false);
+        ctx.drawText(tr, verb, nameW + gapW, 0, (textAlpha << 24) | WHITE, false);
         ctx.getMatrices().pop();
         ty += 16 + 5;
 
         if (hasSub) {
-            ctx.drawText(tr, c.subtitle(), cx - tr.getWidth(c.subtitle()) / 2, ty, (textAlpha << 24) | WHITE, false);
+            ctx.drawText(tr, sub, cx - tr.getWidth(sub) / 2, ty, (textAlpha << 24) | WHITE, false);
         }
     }
 }
