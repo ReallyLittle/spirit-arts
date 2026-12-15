@@ -25,6 +25,7 @@ public final class ModEntities {
                     .dimensions(0.25f, 0.25f)
                     .maxTrackingRange(4)
                     .trackingTickInterval(10)
+                    .disableSaving() // a thrown nail never outlives a save
                     .build(SpiritArts.id("nail").toString()));
 
     public static void init() {}
