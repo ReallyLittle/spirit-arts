@@ -99,12 +99,14 @@
   "hud.spiritarts.gamble.riichi.seat_struggle": "Reach! Seat Struggle",
   "hud.spiritarts.gamble.riichi.potty_emergency": "Reach! Potty Emergency",
   "hud.spiritarts.gamble.riichi.final_train": "Reach! Friday Night Final Train",
-  "hud.spiritarts.gamble.jackpot": "JACKPOT!",
+  "hud.spiritarts.gamble.jackpot": "JACKPOT!!",
   "subtitles.spiritarts.gamble_spin": "Reels spin",
   "subtitles.spiritarts.gamble_reach": "Reach!",
   "subtitles.spiritarts.jackpot": "Jackpot",
   "subtitles.spiritarts.fever_music": "Jackpot music plays",
   "subtitles.spiritarts.shutter_slam": "Doors slam",
   "subtitles.spiritarts.pachinko_hit": "Steel ball strikes",
-  "subtitles.spiritarts.train_rush": "Trains rush in"
+  "subtitles.spiritarts.train_rush": "Trains rush in",
+  "hud.spiritarts.gamble.mode.higher_odds": "Next: higher odds",
+  "hud.spiritarts.gamble.mode.faster_spins": "Next: faster spins"
 }

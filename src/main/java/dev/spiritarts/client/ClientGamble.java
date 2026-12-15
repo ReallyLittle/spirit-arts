@@ -28,19 +28,24 @@ public final class ClientGamble {
     private static GambleSpinPayload last;
     private static int age = SHOW_TICKS;
     private static SoundInstance music;
+    private static boolean hadJackpot;
+    private static int flash;
 
     private ClientGamble() {}
 
     static void receive(GambleSpinPayload p) {
         last = p;
         age = 0;
-        REELS.start(p.a(), p.b(), p.c());
+        REELS.start(p.a(), p.b(), p.c(), p.riichi() != 0);
     }
 
     static void tick(MinecraftClient client) {
         if (age < SHOW_TICKS) { age++; REELS.tick(); }
         // The jackpot plays its song for as long as it lasts, wherever you go.
         boolean jackpot = client.player != null && client.player.hasStatusEffect(ModEffects.JACKPOT);
+        if (jackpot && !hadJackpot) flash = 30; // the moment it hits: a gold flash
+        hadJackpot = jackpot;
+        if (flash > 0) flash--;
         var sounds = client.getSoundManager();
         if (jackpot && (music == null || !sounds.isPlaying(music))) {
             music = new PositionedSoundInstance(ModSounds.FEVER_MUSIC.getId(), SoundCategory.RECORDS, 1f, 1f,
@@ -55,6 +60,8 @@ public final class ClientGamble {
     static void reset() {
         last = null;
         age = SHOW_TICKS;
+        flash = 0;
+        hadJackpot = false;
         if (music != null) MinecraftClient.getInstance().getSoundManager().stop(music);
         music = null;
     }
@@ -63,6 +70,10 @@ public final class ClientGamble {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden) return;
         int cx = ctx.getScaledWindowWidth() / 2;
+        if (flash > 0) {
+            int a = (int) (180 * flash / 30f);
+            ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), (a << 24) | 0xFFD040);
+        }
         StatusEffectInstance jp = mc.player.getStatusEffect(ModEffects.JACKPOT);
         if (jp != null) {
             int s = jp.getDuration() / 20;

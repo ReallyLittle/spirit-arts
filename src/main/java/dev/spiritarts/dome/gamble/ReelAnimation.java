@@ -9,6 +9,9 @@ package dev.spiritarts.dome.gamble;
  */
 public final class ReelAnimation {
     public static final int[] STOP_TICKS = {24, 30, 38};
+    /** On a reach the last reel keeps spinning, slowing down, for suspense. */
+    public static final int REACH_STOP = 64;
+    private static final int SLOW_TICKS = 18;
     private static final float SPEED = 0.75f; // digits per tick
     private static final int DIGITS = 7;
 
@@ -17,19 +20,28 @@ public final class ReelAnimation {
     private final int[] target = {1, 1, 1};
     private final boolean[] spinning = new boolean[3];
 
-    public void start(int a, int b, int c) {
+    public void start(int a, int b, int c) { start(a, b, c, false); }
+
+    public void start(int a, int b, int c, boolean reach) {
         int[] t = {a, b, c};
         for (int r = 0; r < 3; r++) {
             target[r] = t[r];
-            timer[r] = STOP_TICKS[r];
+            timer[r] = r == 2 ? stopTick(reach) : STOP_TICKS[r];
             spinning[r] = true;
         }
+    }
+
+    /** When the last reel stops. */
+    public static int stopTick(boolean reach) { return reach ? REACH_STOP : STOP_TICKS[2]; }
+
+    private float speed(int reel) {
+        return timer[reel] < SLOW_TICKS ? SPEED * Math.max(0.12f, timer[reel] / (float) SLOW_TICKS) : SPEED;
     }
 
     public void tick() {
         for (int r = 0; r < 3; r++) {
             if (!spinning[r]) continue;
-            pos[r] = (pos[r] + SPEED) % DIGITS;
+            pos[r] = (pos[r] + speed(r)) % DIGITS;
             if (--timer[r] <= 0) {
                 pos[r] = target[r] - 1;
                 spinning[r] = false;
@@ -47,7 +59,7 @@ public final class ReelAnimation {
     /** How far (0..1 of a digit) the reel has scrolled past {@link #digit}, for smooth drawing. */
     public float offset(int reel, float partialTick) {
         if (!spinning[reel]) return 0f;
-        float p = pos[reel] + SPEED * partialTick;
+        float p = pos[reel] + speed(reel) * partialTick;
         return p - (float) Math.floor(p);
     }
 }

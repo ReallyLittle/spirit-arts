@@ -22,12 +22,11 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     public static final DomeType<IdleDeathGambleParams> TYPE = DomeTypes.register(new DomeType<>(
             SpiritArts.id("idle_death_gamble"), IdleDeathGambleParams.CODEC, new IdleDeathGamble()));
     private static final int FIRST_SPIN = 20;
-    private static final int REELS_STOP = ReelAnimation.STOP_TICKS[2] + 4;
 
     private static final class Machine {
         final int interval;
         final boolean oddBonus;
-        int nextSpin = FIRST_SPIN, sinceSpin, spins, streak, jackpotIn = -1, jackpotDigit;
+        int nextSpin = FIRST_SPIN, sinceSpin, spins, streak, jackpotIn = -1, jackpotDigit, resolveAt;
         float healthAtSpin = -1;
         GambleMachine.Spin pending;
 
@@ -59,12 +58,18 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         m.sinceSpin++;
         if (m.jackpotIn >= 0) {
             if (m.jackpotIn-- == 0) {
+                List<ServerPlayerEntity> watchers = watchers(dome, owner);
+                List<LivingEntity> trapped = new ArrayList<>();
+                for (UUID id : dome.trapped()) {
+                    if (owner.getServerWorld().getEntity(id) instanceof LivingEntity v && v != owner) trapped.add(v);
+                }
                 DomeManager.close(owner.getServer(), dome, CloseReason.JACKPOT);
                 Fever.jackpot(owner, m.jackpotDigit);
+                GambleFx.jackpot(owner, dome.id(), dome.center(), dome.radius(), m.jackpotDigit, watchers, trapped);
             }
             return;
         }
-        if (m.pending != null && m.sinceSpin == REELS_STOP) resolve(dome, m, m.pending, owner, p);
+        if (m.pending != null && m.sinceSpin == m.resolveAt) resolve(dome, m, m.pending, owner, p);
         if (--m.nextSpin <= 0) spin(dome, m, owner);
     }
 
@@ -72,6 +77,7 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     public void onClose(ActiveDome dome, CloseReason reason, IdleDeathGambleParams p) {
         MACHINES.remove(dome.id());
         Fever.clearStacks(dome.owner());
+        GambleFx.forgetBoard(dome.id(), 20);
     }
 
     /** Using Shutter Strike or Pachinko Ricochet inside your own dome spins the machine again (at most every 2 s). */
@@ -92,8 +98,11 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         m.spins++;
         m.streak = s.consecutiveStreak();
         m.sinceSpin = 0;
-        m.nextSpin = m.interval;
+        boolean reach = s.riichi() != GambleMachine.Riichi.NONE;
+        m.resolveAt = ReelAnimation.stopTick(reach) + 4;
+        m.nextSpin = Math.max(m.interval, m.resolveAt + 8); // a reach finishes before the next spin
         m.pending = s;
+        GambleFx.board(owner.getServerWorld(), dome.id(), dome.center(), dome.radius(), GambleFx.spinText(s, false), 400);
         if (m.healthAtSpin < 0) m.healthAtSpin = owner.getHealth();
         GambleSpinPayload payload = new GambleSpinPayload((byte) s.effect().ordinal(), (byte) s.colour().ordinal(),
                 (byte) s.a(), (byte) s.b(), (byte) s.c(), (byte) s.riichi().ordinal(), s.jackpot(), m.spins);
@@ -135,6 +144,7 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
             }
         }
         m.healthAtSpin = owner.getHealth();
+        GambleFx.board(world, dome.id(), dome.center(), dome.radius(), GambleFx.spinText(s, true), 400);
         if (s.jackpot()) {
             m.jackpotIn = 10;
             m.jackpotDigit = s.a();

@@ -56,6 +56,10 @@ public final class Fever {
                     .map(StatusEffectInstance::getEffectType).toList()
                     .forEach(player::removeStatusEffect);
         }
+        if (player.age % 6 == 0) { // dancing to the jackpot song
+            player.getServerWorld().spawnParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 2.2, player.getZ(),
+                    0, player.getRandom().nextDouble(), 0, 0, 1);
+        }
         if (player.age % 4 == 0) {
             player.getServerWorld().spawnParticles(ParticleTypes.WAX_OFF, player.getX(), player.getY() + 1, player.getZ(),
                     3, 0.4, 0.7, 0.4, 0.5);
