@@ -31,5 +31,18 @@
   "command.spiritarts.technique_set": "Innate Technique set to %s",
   "command.spiritarts.technique_cleared": "Innate Technique removed",
   "command.spiritarts.unknown_technique": "Unknown Innate Technique: %s",
-  "command.spiritarts.cooldowns_reset": "Ability cooldowns reset"
+  "command.spiritarts.cooldowns_reset": "Ability cooldowns reset",
+  "advancements.spiritarts.root.title": "Spirit Arts",
+  "advancements.spiritarts.root.description": "Awaken the energy within",
+  "advancements.spiritarts.awakened.title": "Awakened",
+  "advancements.spiritarts.awakened.description": "Awaken your Innate Technique",
+  "subtitles.spiritarts.awakening_chime": "Technique awakens",
+  "subtitles.spiritarts.awakening_rise": "Spirit energy rises",
+  "subtitles.spiritarts.repulse_blast": "Space bursts",
+  "subtitles.spiritarts.attract_open": "Gravity orb opens",
+  "subtitles.spiritarts.attract_collapse": "Gravity orb collapses",
+  "subtitles.spiritarts.barrier_on": "Infinity rises",
+  "subtitles.spiritarts.barrier_off": "Infinity falls",
+  "subtitles.spiritarts.barrier_block": "Infinity stops an attack",
+  "subtitles.spiritarts.soul_strike": "Soul Strike lands"
 }

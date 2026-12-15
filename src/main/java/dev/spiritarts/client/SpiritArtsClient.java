@@ -1,5 +1,6 @@
 package dev.spiritarts.client;
 
+import dev.spiritarts.client.particle.ModParticleFactories;
 import dev.spiritarts.network.DefinitionsSyncPayload;
 import dev.spiritarts.network.SyncSpiritPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -12,6 +13,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SpiritKeybinds.register();
+        ModParticleFactories.register();
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSpiritPayload.ID,
                 (payload, context) -> ClientSpiritState.apply(payload));

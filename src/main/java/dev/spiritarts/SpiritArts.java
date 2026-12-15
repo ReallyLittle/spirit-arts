@@ -10,7 +10,10 @@ import dev.spiritarts.energy.SpiritAttachments;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.energy.SpiritTicker;
 import dev.spiritarts.network.SpiritNetworking;
+import dev.spiritarts.progression.ModCriteria;
 import dev.spiritarts.registry.ModEffects;
+import dev.spiritarts.registry.ModParticles;
+import dev.spiritarts.registry.ModSounds;
 import dev.spiritarts.technique.PickerManager;
 import dev.spiritarts.technique.TechniqueManager;
 import net.fabricmc.api.ModInitializer;
@@ -49,6 +52,9 @@ public final class SpiritArts implements ModInitializer {
     public void onInitialize() {
         SpiritAttachments.init();
         ModEffects.init();
+        ModSounds.init();
+        ModParticles.init();
+        ModCriteria.init();
         SpatialAbilities.init();
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
