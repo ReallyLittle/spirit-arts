@@ -19,5 +19,13 @@ public final class ModEntities {
                     .disableSaving()
                     .build(SpiritArts.id("gravity_orb").toString()));
 
+    public static final EntityType<dev.spiritarts.entity.NailEntity> NAIL = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("nail"),
+            EntityType.Builder.<dev.spiritarts.entity.NailEntity>create(dev.spiritarts.entity.NailEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.25f, 0.25f)
+                    .maxTrackingRange(4)
+                    .trackingTickInterval(10)
+                    .build(SpiritArts.id("nail").toString()));
+
     public static void init() {}
 }

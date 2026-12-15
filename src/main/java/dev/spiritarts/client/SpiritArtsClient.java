@@ -27,6 +27,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ModParticleFactories.register();
         EntityModelLayerRegistry.registerModelLayer(GravityOrbModel.LAYER, GravityOrbModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GRAVITY_ORB, GravityOrbRenderer::new);
+        EntityRendererRegistry.register(ModEntities.NAIL, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSpiritPayload.ID,
                 (payload, context) -> ClientSpiritState.apply(payload));
@@ -37,6 +38,8 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(DomeViewPayload.ID, (payload, context) -> ClientDomes.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(GambleSpinPayload.ID, (payload, context) -> ClientGamble.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.OpenDollPayload.ID, (payload, context) ->
+                context.client().setScreen(new dev.spiritarts.client.screen.DollScreen(payload.targets(), payload.mass())));
         ClientTickEvents.END_CLIENT_TICK.register(ClientGamble::tick);
         WorldRenderEvents.AFTER_ENTITIES.register(DomeRenderer::render);
 

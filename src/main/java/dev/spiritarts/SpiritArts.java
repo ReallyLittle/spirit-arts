@@ -81,6 +81,7 @@ public final class SpiritArts implements ModInitializer {
         SensoryVoid.init();
         IdleDeathGamble.init();
         JackpotAbilities.init();
+        dev.spiritarts.ability.doll.DollAbilities.init();
         // Jackpot: only one hit of at least your max health can kill you.
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !Fever.savesFromDeath(entity, amount));
         SimpleDomain.init();
@@ -113,6 +114,7 @@ public final class SpiritArts implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
         ServerTickEvents.END_SERVER_TICK.register(TrainStrikes::tick);
+        ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.ability.doll.Resonance::tick);
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerManager().getPlayerList()
                 .forEach(dev.spiritarts.ability.doll.OffhandLock::tick));
         ServerTickEvents.END_SERVER_TICK.register(GambleFx::tick);
@@ -146,6 +148,7 @@ public final class SpiritArts implements ModInitializer {
             PickerManager.openIfNeeded(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            dev.spiritarts.ability.doll.Resonance.forget(handler.player.getUuid());
             DomeManager.closeFor(handler.player, CloseReason.Event.DISCONNECTED); // Burnout is kept for when they return
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);
@@ -172,6 +175,8 @@ public final class SpiritArts implements ModInitializer {
     private static void registerPickerLocks() {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayerEntity player && PickerManager.isPicking(player)));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) ->
+                dev.spiritarts.ability.doll.Resonance.onDamaged(entity));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> lock(player));
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> lock(player));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> lock(player));

@@ -18,4 +18,14 @@ public final class DollSections {
         if (y <= 58) return dx <= 10 ? Optional.of(BodyPart.TORSO) : Optional.empty();
         return dx <= 14 ? Optional.of(BodyPart.LEG) : Optional.empty();
     }
+
+    /** Sprite-space rectangles {x0, y0, x1, y1} (end exclusive) covering a part, for highlighting it. */
+    public static int[][] rects(BodyPart part) {
+        return switch (part) {
+            case HEAD -> new int[][]{{22, 0, 43, 22}};
+            case ARM -> new int[][]{{0, 22, 22, 41}, {43, 22, 64, 41}};
+            case TORSO -> new int[][]{{22, 22, 43, 59}};
+            case LEG -> new int[][]{{18, 59, 47, 96}};
+        };
+    }
 }
