@@ -2,6 +2,10 @@
 
 Minecraft 1.21.1 Fabric mod (Yarn mappings, Java 21), a Jujutsu Kaisen fan mod. Rendering via Veil (LGPL, bundled).
 
+## Knowledge vault (read first)
+- Everything learned about this project is in the Obsidian vault at `C:\Users\pudon\Documents\Spirit Arts Vault`. Read `Home.md`, then only the notes the task needs, before exploring code.
+- When you change something the vault describes, update that note in the same turn.
+
 ## Save tokens
 - Owner's token budget is tight. Be brief: one line between tool calls, no recaps of what tools already show.
 - Read only what you need: grep / `sed -n 'a,bp'` for line ranges, never whole large files or whole diffs.
