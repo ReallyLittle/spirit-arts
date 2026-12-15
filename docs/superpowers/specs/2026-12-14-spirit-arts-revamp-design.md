@@ -264,7 +264,7 @@ for incomplete (no sure-hit) and open (no wall, huge range, escape at the edge) 
   now (Sensory Void: 1.0) and later grows with Mastery (Project 3) — the show's lesson is that the better domain wins, not
   the bigger battery.
 - When one barrier breaks, that caster's dome shatters (they get Burnout) and the winner's sure-hit lands at once.
-- **Replaces** the earlier "5 s clash decided by SE and mashing G" (from the original spec) — see open questions.
+- **Replaces** the earlier "5 s clash decided by SE and mashing G" (from the original spec), owner decision.
 
 ### 6.7 Sensory Void (Spatial Manipulation's dome — modelled on Unlimited Void)
 - Interior: pitch black with slow-drifting stars; sound muffled for trapped players.
@@ -282,7 +282,7 @@ for incomplete (no sure-hit) and open (no wall, huge range, escape at the edge) 
 - **Rules:** you can't move while it's up — **it breaks if both your feet leave the ground** or you walk out of it (Show:
   Miwa's, disputed); it drains SE while held (my call: 8 SE/s); the dome wears it down — it holds for
   `6 s ÷ the enemy dome's refinement` (my call) and then shatters (Show: strong domains break it in seconds).
-- Usable during Burnout. Explained in the Basics page with its numbers.
+- Every player has it from the start (owner decision). Usable during Burnout. Explained in the Basics page with its numbers.
 - Hollow Wicker Basket, Falling Blossom Emotion and Domain Amplification are **not** in Project 2 (candidates for Mastery
   unlocks in Project 3).
 
@@ -290,11 +290,10 @@ for incomplete (no sure-hit) and open (no wall, huge range, escape at the edge) 
 Open (barrierless) and incomplete domains; RCT and the brain-reset trick that skips Burnout; Fever Jackpot's dome (Project 5);
 binding-vow trades (Project 4).
 
-### 6.10 Open questions for the owner
-1. Clash: replace the original spec's "SE + mashing `G`" with the show's rule (sure-hits off, barriers wear each other down,
-   more refined wins)?
-2. Simple Domain: everyone has it from the start, or is it unlocked/taught later (in the show it's a school's technique, not
-   something everyone knows)?
+### 6.10 Owner decisions (2026-12-14)
+- Clashes use the show's rule (6.6), replacing the original spec's "SE + mashing `G`".
+- Every player knows Simple Domain from the start. A learn-it-yourself version (intuitive and rewarding to discover) may be
+  workshopped later, e.g. with Mastery in Project 3.
 
 ## 7. Project 3 — Mastery & the awakening
 
