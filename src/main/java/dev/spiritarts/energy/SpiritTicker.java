@@ -1,5 +1,6 @@
 package dev.spiritarts.energy;
 
+import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritConfig;
 import dev.spiritarts.combat.Reinforcement;
 import dev.spiritarts.technique.TechniqueManager;
@@ -25,11 +26,11 @@ public final class SpiritTicker {
 
         if (canReinforce) {
             if (!player.isCreative()) {
-                data.setCurrentSe(data.currentSe() - SpiritConfig.REINFORCE_DRAIN_PER_TICK);
+                data.setCurrentSe(data.currentSe() - SpiritDefinitions.current().basics().reinforcement().drainPerTick());
             }
         } else if (player.isAlive()) {
-            float regen = SpiritConfig.BASE_REGEN_PER_TICK;
-            if (SpiritEnergy.isInTheZone(player)) regen *= SpiritConfig.ZONE_REGEN_MULTIPLIER;
+            float regen = SpiritDefinitions.current().basics().energy().baseRegenPerTick();
+            if (SpiritEnergy.isInTheZone(player)) regen *= SpiritDefinitions.current().basics().energy().zoneRegenMultiplier();
             data.setCurrentSe(data.currentSe() + regen);
         }
 

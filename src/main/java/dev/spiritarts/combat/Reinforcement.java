@@ -1,7 +1,7 @@
 package dev.spiritarts.combat;
 
+import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.SpiritArts;
-import dev.spiritarts.SpiritConfig;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -20,11 +20,11 @@ public final class Reinforcement {
     private static final Identifier SAFE_FALL_ID = SpiritArts.id("reinforce_safe_fall");
 
     public static void update(ServerPlayerEntity player, boolean active) {
-        set(player, EntityAttributes.GENERIC_ATTACK_DAMAGE, ATTACK_ID, SpiritConfig.REINFORCE_ATTACK_BONUS,
+        set(player, EntityAttributes.GENERIC_ATTACK_DAMAGE, ATTACK_ID, SpiritDefinitions.current().basics().reinforcement().attackBonus(),
                 EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, active);
-        set(player, EntityAttributes.GENERIC_JUMP_STRENGTH, JUMP_ID, SpiritConfig.REINFORCE_JUMP_BONUS,
+        set(player, EntityAttributes.GENERIC_JUMP_STRENGTH, JUMP_ID, SpiritDefinitions.current().basics().reinforcement().jumpBonus(),
                 EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE, active);
-        set(player, EntityAttributes.GENERIC_SAFE_FALL_DISTANCE, SAFE_FALL_ID, SpiritConfig.REINFORCE_SAFE_FALL_BONUS,
+        set(player, EntityAttributes.GENERIC_SAFE_FALL_DISTANCE, SAFE_FALL_ID, SpiritDefinitions.current().basics().reinforcement().safeFallBonus(),
                 EntityAttributeModifier.Operation.ADD_VALUE, active);
 
         if (active && player.age % 3 == 0) {
@@ -46,6 +46,6 @@ public final class Reinforcement {
     }
 
     public static float reduceIncoming(float amount) {
-        return amount * (1f - SpiritConfig.REINFORCE_DAMAGE_REDUCTION);
+        return amount * (1f - SpiritDefinitions.current().basics().reinforcement().damageReduction());
     }
 }

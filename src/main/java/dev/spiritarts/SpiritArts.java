@@ -1,6 +1,8 @@
 package dev.spiritarts;
 
 import dev.spiritarts.command.SpiritCommand;
+import dev.spiritarts.config.SpiritServerConfig;
+import net.fabricmc.loader.api.FabricLoader;
 import dev.spiritarts.energy.SpiritAttachments;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.energy.SpiritTicker;
@@ -39,6 +41,8 @@ public final class SpiritArts implements ModInitializer {
         SpiritAttachments.init();
         ModEffects.init();
         SpatialAbilities.init();
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> SpiritServerConfig.load(
+                FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json")));
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
         SpiritNetworking.initCommon();
         WorldEffectManager.init();

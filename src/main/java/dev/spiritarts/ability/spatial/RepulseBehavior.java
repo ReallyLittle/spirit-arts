@@ -1,6 +1,6 @@
 package dev.spiritarts.ability.spatial;
 
-import dev.spiritarts.SpiritConfig;
+import dev.spiritarts.config.SpiritServerConfig;
 import dev.spiritarts.combat.Targeting;
 import dev.spiritarts.energy.SpiritData;
 import dev.spiritarts.ability.AbilityBehavior;
@@ -45,7 +45,7 @@ public class RepulseBehavior implements AbilityBehavior<RepulseParams> {
             p.velocityModified = true;
         }
 
-        if (SpiritConfig.ABILITIES_BREAK_BLOCKS && caster.canModifyBlocks()) breakWeakBlocks(caster, world, cfg);
+        if (SpiritServerConfig.current().abilitiesBreakBlocks() && caster.canModifyBlocks()) breakWeakBlocks(caster, world, cfg);
 
         // Expanding ring + burst.
         for (int ring = 1; ring <= 3; ring++) {

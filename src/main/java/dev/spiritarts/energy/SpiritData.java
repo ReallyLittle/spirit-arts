@@ -1,9 +1,9 @@
 package dev.spiritarts.energy;
 
+import dev.spiritarts.data.SpiritDefinitions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spiritarts.SpiritArts;
-import dev.spiritarts.SpiritConfig;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -56,7 +56,7 @@ public final class SpiritData {
     }
 
     public static SpiritData createDefault() {
-        return new SpiritData(SpiritConfig.DEFAULT_MAX_SE, SpiritConfig.DEFAULT_MAX_SE, NO_TECHNIQUE, 0, Map.of(), false);
+        return new SpiritData(SpiritDefinitions.current().basics().energy().maxSe(), SpiritDefinitions.current().basics().energy().maxSe(), NO_TECHNIQUE, 0, Map.of(), false);
     }
 
     public float currentSe() { return currentSe; }

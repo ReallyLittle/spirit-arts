@@ -1,6 +1,6 @@
 package dev.spiritarts.combat;
 
-import dev.spiritarts.SpiritConfig;
+import dev.spiritarts.data.SpiritDefinitions;
 import dev.spiritarts.energy.SpiritEnergy;
 import dev.spiritarts.registry.ModEffects;
 import net.minecraft.entity.Entity;
@@ -39,21 +39,21 @@ public final class SoulStrike {
 
         // Vanilla's charge formula uses (lastAttackedTicks + 0.5) / ticksPerFullCharge.
         float ticksSinceFullCharge = lastAttackedTicks + 0.5f - player.getAttackCooldownProgressPerTick();
-        if (ticksSinceFullCharge >= 0f && ticksSinceFullCharge <= SpiritConfig.SOUL_STRIKE_WINDOW_TICKS) {
+        if (ticksSinceFullCharge >= 0f && ticksSinceFullCharge <= SpiritDefinitions.current().basics().soulStrike().windowTicks()) {
             return true;
         }
-        return player.getAttackCooldownProgress(0.5f) >= SpiritConfig.SOUL_STRIKE_MIN_CHARGE
-                && player.getRandom().nextFloat() < SpiritConfig.SOUL_STRIKE_RANDOM_CHANCE;
+        return player.getAttackCooldownProgress(0.5f) >= SpiritDefinitions.current().basics().soulStrike().minCharge()
+                && player.getRandom().nextFloat() < SpiritDefinitions.current().basics().soulStrike().randomChance();
     }
 
     /** Applies the strike to a damage value (post-armor) and plays all feedback. Returns the new damage. */
     public static float execute(ServerPlayerEntity attacker, LivingEntity target, float damage) {
-        float boosted = Math.max(damage * SpiritConfig.SOUL_STRIKE_FLOOR_MULT,
-                (float) Math.pow(damage, SpiritConfig.SOUL_STRIKE_EXPONENT));
+        float boosted = Math.max(damage * SpiritDefinitions.current().basics().soulStrike().floorMultiplier(),
+                (float) Math.pow(damage, SpiritDefinitions.current().basics().soulStrike().exponent()));
 
-        SpiritEnergy.restore(attacker, SpiritEnergy.get(attacker).maxSe() * SpiritConfig.SOUL_STRIKE_SE_RESTORE);
+        SpiritEnergy.restore(attacker, SpiritEnergy.get(attacker).maxSe() * SpiritDefinitions.current().basics().soulStrike().seRestoreFraction());
         attacker.addStatusEffect(new StatusEffectInstance(ModEffects.IN_THE_ZONE,
-                SpiritConfig.ZONE_DURATION_TICKS, 0, false, true, true));
+                SpiritDefinitions.current().basics().soulStrike().zoneDurationTicks(), 0, false, true, true));
         attacker.sendMessage(Text.translatable("message.spiritarts.soul_strike")
                 .formatted(Formatting.DARK_RED, Formatting.BOLD), true);
 
