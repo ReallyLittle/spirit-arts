@@ -6,7 +6,7 @@ Target: Minecraft 1.21.1, Fabric Loader 0.17.3, Fabric API 0.116.7+1.21.1, Java 
 
 ## 1. Intent
 
-Spirit Arts is an original, anime-inspired supernatural combat mod: players awaken an Innate Technique, fight with
+Spirit Arts is an anime fan mod (supernatural combat; techniques may be modelled openly on the show, owner decision 2026-12-14): players awaken an Innate Technique, fight with
 Spirit Energy (SE), and eventually unlock a Reality Dome (a domain-style ultimate).
 
 A working prototype exists (Steps 1–2: SE, reinforcement, Critical Soul Strike, a technique framework and the
@@ -41,8 +41,6 @@ The owner also wants weight: using a technique — especially a dome — should 
 - Any ability whose exact behaviour (cost, cooldown, range, effect) a player cannot look up in-game.
 - Alerts that black out the whole screen mid-fight.
 - A Mastery meter that can be filled by farming (AFK mob farms, spawners, own pets).
-- Recreating a specific existing anime's characters, names or content. The alert *style* takes inspiration from an anime
-  title card; all names and content are original.
 
 ## 3. Constraints
 
