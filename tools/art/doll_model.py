@@ -44,8 +44,8 @@ def doll():
 
 def nail():  # driven straight through the chest, head in front, tip out the back
     return [
-        box([7.6, 8.2, 4.6], [8.4, 9, 11.4], 'metal'),
-        box([7, 7.6, 11.4], [9, 9.6, 11.9], 'nailhead'),
+        box([7.65, 8.25, 5.6], [8.35, 8.95, 10.3], 'metal'),
+        box([7.2, 7.8, 10.3], [8.8, 9.4, 10.7], 'nailhead'),
         box([7.2, 7.2, 9.5], [8.8, 8.2, 9.55], 'blood'),
         box([7.5, 6.4, 9.5], [8.1, 7.2, 9.55], 'blood'),
         box([7.4, 7.6, 6.45], [8.6, 8.4, 6.5], 'blood'),
