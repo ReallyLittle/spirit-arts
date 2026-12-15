@@ -17,4 +17,12 @@ class DollSectionsTest {
         assertEquals(Optional.empty(), DollSections.at(1, 90));
         assertEquals(Optional.empty(), DollSections.at(-1, 10));
     }
+
+    @Test void anySpotOnTheDollPicksTheNearestPart() {
+        assertEquals(Optional.of(BodyPart.HEAD), DollSections.nearest(45, 5));
+        assertEquals(Optional.of(BodyPart.ARM), DollSections.nearest(15, 45));
+        assertEquals(Optional.of(BodyPart.LEG), DollSections.nearest(32, 70));
+        assertEquals(Optional.of(BodyPart.TORSO), DollSections.nearest(32, 40));
+        assertEquals(Optional.empty(), DollSections.nearest(60, 90)); // well off the doll
+    }
 }

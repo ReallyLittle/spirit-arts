@@ -56,6 +56,7 @@ public final class Resonance {
                 if (b != null && seen.add(b.target())) pieces.add(b);
             }
         } else {
+            autoPin(caster, now);
             ModComponents.Blood pinned = caster.getOffHandStack().get(ModComponents.PINNED);
             if (pinned != null) pieces.add(pinned);
         }
@@ -76,6 +77,23 @@ public final class Resonance {
                 SoundCategory.PLAYERS, 1f, 0.6f);
         ServerPlayNetworking.send(caster, new OpenDollPayload(String.join(", ", names), mass));
         return false;
+    }
+
+    /** Nothing fresh on the doll: pin the freshest blood you're carrying, so there's no extra step. */
+    private static void autoPin(ServerPlayerEntity caster, long now) {
+        ItemStack doll = caster.getOffHandStack();
+        if (!doll.isOf(ModItems.STRAW_DOLL)) return;
+        ModComponents.Blood pinned = doll.get(ModComponents.PINNED);
+        if (pinned != null && DollRules.fresh(pinned.createdAt(), now)) return;
+        ItemStack best = null;
+        for (ItemStack s : caster.getInventory().main) {
+            ModComponents.Blood b = s.get(ModComponents.BLOOD);
+            if (b != null && DollRules.fresh(b.createdAt(), now)
+                    && (best == null || b.createdAt() > best.get(ModComponents.BLOOD).createdAt())) best = s;
+        }
+        if (best == null) return;
+        doll.set(ModComponents.PINNED, best.get(ModComponents.BLOOD));
+        if (!caster.isCreative()) best.decrement(1);
     }
 
     /** The client's pick (-1 = cancel). */

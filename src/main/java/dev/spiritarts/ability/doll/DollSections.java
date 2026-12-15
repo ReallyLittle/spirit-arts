@@ -28,4 +28,22 @@ public final class DollSections {
             case LEG -> new int[][]{{18, 59, 47, 96}};
         };
     }
+
+    /** How far off the doll (sprite pixels) a click still counts. */
+    public static final int REACH = 6;
+
+    /** The part closest to a point: anywhere on (or right beside) the doll counts. */
+    public static Optional<BodyPart> nearest(double x, double y) {
+        BodyPart best = null;
+        double bestD = REACH;
+        for (BodyPart part : BodyPart.values()) {
+            for (int[] r : rects(part)) {
+                double dx = Math.max(Math.max(r[0] - x, 0), x - r[2]);
+                double dy = Math.max(Math.max(r[1] - y, 0), y - r[3]);
+                double d = Math.hypot(dx, dy);
+                if (d < bestD) { bestD = d; best = part; }
+            }
+        }
+        return Optional.ofNullable(best);
+    }
 }
