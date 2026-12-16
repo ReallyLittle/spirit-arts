@@ -66,6 +66,8 @@ final class ScreenPages {
                         "attack", NumberText.of(b.reinforcement().attackBonus()),
                         "reduction", NumberText.of(b.reinforcement().damageReduction() * 100))),
                 entry("black_flash", Map.of(
+                        "hits", NumberText.of(b.blackFlash().focusHits()),
+                        "drain", seconds(b.blackFlash().focusDrainTicks()),
                         "window", seconds(b.blackFlash().baseWindowTicks()),
                         "restore", NumberText.of(b.blackFlash().seRestoreFraction() * 100))),
                 entry("in_the_zone", Map.of(

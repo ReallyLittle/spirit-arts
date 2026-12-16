@@ -42,4 +42,27 @@ class BlackFlashRulesTest {
         assertTrue(BlackFlashRules.pitch(3, 4) > BlackFlashRules.pitch(2, 4));
         assertEquals(BlackFlashRules.pitch(4, 4), BlackFlashRules.pitch(8, 4), 1e-6);
     }
+
+    // ---- focus (revision 2)
+
+    @Test void cleanHitsBuildFocusUpToTheTarget() {
+        assertEquals(1, BlackFlashRules.addFocus(0, 4));
+        assertEquals(4, BlackFlashRules.addFocus(3, 4));
+        assertEquals(4, BlackFlashRules.addFocus(4, 4));
+    }
+
+    @Test void focusDrainsAfterAQuietSpell() {
+        assertEquals(3, BlackFlashRules.decayed(3, 100, 0, 100), "exactly at the limit still counts");
+        assertEquals(0, BlackFlashRules.decayed(3, 101, 0, 100));
+    }
+
+    @Test void unprimedHitsNeverBlackFlash() {
+        assertEquals(BlackFlashRules.Outcome.NONE, BlackFlashRules.resolve(false, true));
+        assertEquals(BlackFlashRules.Outcome.NONE, BlackFlashRules.resolve(false, false));
+    }
+
+    @Test void primedHitInsideTheWindowIsABlackFlashOutsideItFizzles() {
+        assertEquals(BlackFlashRules.Outcome.BLACK_FLASH, BlackFlashRules.resolve(true, true));
+        assertEquals(BlackFlashRules.Outcome.FIZZLE, BlackFlashRules.resolve(true, false));
+    }
 }

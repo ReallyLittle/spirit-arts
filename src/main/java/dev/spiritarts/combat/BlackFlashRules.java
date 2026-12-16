@@ -31,4 +31,25 @@ public final class BlackFlashRules {
     public static float pitch(int chain, int cap) {
         return 1f + 0.08f * (Math.min(Math.max(chain, 1), cap) - 1);
     }
+
+    // ---- focus: the barrier before a Black Flash is possible
+
+    /** What a hit does: nothing special, a Black Flash, or a primed hit wasted. */
+    public enum Outcome { NONE, BLACK_FLASH, FIZZLE }
+
+    /** One more clean (fully charged) hit, capped at the target that primes the fist. */
+    public static int addFocus(int focus, int target) {
+        return Math.min(focus + 1, target);
+    }
+
+    /** Focus drains to nothing if the last clean hit was more than {@code drainTicks} ago. */
+    public static int decayed(int focus, long now, long lastCleanHit, int drainTicks) {
+        return now - lastCleanHit > drainTicks ? 0 : focus;
+    }
+
+    /** Only a primed fist can Black Flash; a primed hit outside the window fizzles. */
+    public static Outcome resolve(boolean primed, boolean inWindow) {
+        if (!primed) return Outcome.NONE;
+        return inWindow ? Outcome.BLACK_FLASH : Outcome.FIZZLE;
+    }
 }

@@ -9,7 +9,7 @@ public final class GuideRules {
     private GuideRules() {}
 
     public static final List<String> HINTS = List.of(
-            "start", "black_flash", "burnout",
+            "start", "primed", "black_flash", "burnout",
             "infinity", "strain", "strained",
             "wheel_turn", "wheel_full",
             "gamble", "fever_stack",

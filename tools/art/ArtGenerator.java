@@ -1067,6 +1067,7 @@ public class ArtGenerator {
         sprite("icon/basics/in_the_zone", zoneFlame("in_the_zone_icon", 16));
         save(zoneFlame("in_the_zone", 18), TEXTURES.resolve("mob_effect/in_the_zone.png"));
         save(overloaded(), TEXTURES.resolve("mob_effect/overloaded.png"));
+        save(effectIcon("primed", c(0xE0203A), c(0x140608)), TEXTURES.resolve("mob_effect/primed.png"));
         save(jackpotEffect(), TEXTURES.resolve("mob_effect/jackpot.png"));
         save(exhaustedEffect(), TEXTURES.resolve("mob_effect/exhausted.png"));
         save(effectIcon("disarmed", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/disarmed.png"));

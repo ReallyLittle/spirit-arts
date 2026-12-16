@@ -26,5 +26,9 @@ public final class ModEffects {
     public static final RegistryEntry<StatusEffect> CURSED =
             Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("cursed"), new DollEffects.Cursed());
 
+    /** Black Flash: full focus, the fist crackles; the next well-timed hit is a Black Flash. */
+    public static final RegistryEntry<StatusEffect> PRIMED =
+            Registry.registerReference(Registries.STATUS_EFFECT, SpiritArts.id("primed"), new PrimedEffect());
+
     public static void init() {}
 }

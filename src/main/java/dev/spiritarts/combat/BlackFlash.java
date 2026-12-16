@@ -42,6 +42,10 @@ public final class BlackFlash {
 
     private record Frozen(Vec3d velocity, int ticksLeft) {}
 
+    /** Clean hits so far toward a primed fist, and when the last one landed. Not saved: a fight is a fight. */
+    private record Focus(int hits, long lastHit) {}
+    private static final Map<UUID, Focus> FOCUS = new HashMap<>();
+
     private static dev.spiritarts.data.BasicsDefinition.BlackFlash cfg() { return SpiritDefinitions.current().basics().blackFlash(); }
 
     /** Black Flashes in a row so far (0 outside the zone). */
@@ -66,8 +70,54 @@ public final class BlackFlash {
      * @param lastAttackedTicks ticks since the player's last swing (vanilla attack-cooldown counter)
      */
     public static boolean shouldTrigger(PlayerEntity player, Entity target, int lastAttackedTicks) {
+        if (!(player instanceof ServerPlayerEntity sp)) return false;
         if (!(target instanceof LivingEntity) || !target.isAttackable() || target.handleAttack(player)) return false;
-        return BlackFlashRules.inWindow(ticksSinceFullCharge(player, lastAttackedTicks), window(player));
+        float since = ticksSinceFullCharge(player, lastAttackedTicks);
+        boolean primed = player.hasStatusEffect(ModEffects.PRIMED);
+        switch (BlackFlashRules.resolve(primed, BlackFlashRules.inWindow(since, window(player)))) {
+            case BLACK_FLASH -> { return true; }
+            case FIZZLE -> fizzle(sp);
+            case NONE -> { if (since >= 0f) buildFocus(sp); }
+        }
+        return false;
+    }
+
+    /** A clean, fully charged hit: one step closer to a primed fist. */
+    private static void buildFocus(ServerPlayerEntity player) {
+        var c = cfg();
+        long now = player.getWorld().getTime();
+        Focus old = FOCUS.get(player.getUuid());
+        int focus = old == null ? 0 : BlackFlashRules.decayed(old.hits(), now, old.lastHit(), c.focusDrainTicks());
+        focus = BlackFlashRules.addFocus(focus, c.focusHits());
+        if (focus >= c.focusHits()) {
+            FOCUS.remove(player.getUuid());
+            player.addStatusEffect(new StatusEffectInstance(ModEffects.PRIMED, c.primedTicks(), 0, false, false, true));
+            Vec3d hand = handPos(player);
+            player.getServerWorld().playSound(null, hand.x, hand.y, hand.z, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.6f, 1.7f);
+            dev.spiritarts.progression.Guide.hint(player, "primed");
+        } else {
+            FOCUS.put(player.getUuid(), new Focus(focus, now));
+        }
+    }
+
+    /** A primed hit outside the window: the crackle dies, the zone and chain end, focus starts over. */
+    private static void fizzle(ServerPlayerEntity player) {
+        FOCUS.remove(player.getUuid());
+        player.removeStatusEffect(ModEffects.PRIMED);
+        player.removeStatusEffect(ModEffects.IN_THE_ZONE);
+        ServerWorld world = player.getServerWorld();
+        Vec3d hand = handPos(player);
+        world.spawnParticles(ParticleTypes.SMOKE, hand.x, hand.y, hand.z, 8, 0.08, 0.08, 0.08, 0.02);
+        world.playSound(null, hand.x, hand.y, hand.z, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.5f, 1.5f);
+    }
+
+    /** Roughly where the main hand is, for the crackle and the fizzle. */
+    private static Vec3d handPos(PlayerEntity player) {
+        double yaw = Math.toRadians(player.bodyYaw);
+        double side = player.getMainArm() == net.minecraft.util.Arm.RIGHT ? 1 : -1;
+        Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw)).multiply(0.38 * side);
+        Vec3d look = player.getRotationVector().multiply(0.35);
+        return player.getPos().add(0, player.getHeight() * 0.52, 0).add(right).add(look);
     }
 
     /** Applies the strike to a damage value (post-armor) and plays all feedback. Returns the new damage. */
@@ -80,6 +130,8 @@ public final class BlackFlash {
         SpiritEnergy.restore(attacker, SpiritEnergy.get(attacker).maxSe() * c.seRestoreFraction());
         attacker.addStatusEffect(new StatusEffectInstance(ModEffects.IN_THE_ZONE,
                 c.zoneDurationTicks(), BlackFlashRules.amplifierAfter(before), false, false, true));
+        // In the Zone the fist stays primed: chain them while it lasts.
+        attacker.addStatusEffect(new StatusEffectInstance(ModEffects.PRIMED, c.zoneDurationTicks(), 0, false, false, true));
         dev.spiritarts.progression.Guide.hint(attacker, "black_flash");
         dev.spiritarts.progression.Guide.goal(attacker, "black_flash");
         if (chain >= 4) dev.spiritarts.progression.Guide.goal(attacker, "four_in_a_row");
@@ -113,6 +165,19 @@ public final class BlackFlash {
     }
 
     public static void tick(MinecraftServer server) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (!p.hasStatusEffect(ModEffects.PRIMED) || p.isSpectator()) continue;
+            ServerWorld world = p.getServerWorld();
+            if (p.age % 2 == 0) { // the fist crackles
+                Vec3d h = handPos(p);
+                world.spawnParticles(ModParticles.PIXEL_SPARK_BLACK, h.x, h.y, h.z, 2, 0.09, 0.09, 0.09, 0.01);
+                world.spawnParticles(ModParticles.PIXEL_SPARK_RED, h.x, h.y, h.z, 1, 0.06, 0.06, 0.06, 0.01);
+            }
+            if (p.age % 18 == 0) {
+                Vec3d h = handPos(p);
+                world.playSound(null, h.x, h.y, h.z, SoundEvents.BLOCK_FIRE_AMBIENT, SoundCategory.PLAYERS, 0.35f, 1.8f);
+            }
+        }
         Iterator<Map.Entry<LivingEntity, Frozen>> it = FROZEN.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();

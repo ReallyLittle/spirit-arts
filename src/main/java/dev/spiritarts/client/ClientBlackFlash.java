@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The client side of Black Flash: the crosshair cue that shows the window is open, the zone's chain counter,
+ * The client side of Black Flash: the black-red line on the attack bar while primed, the zone's chain counter,
  * and the impact (a few warped black-red frames, a black-red flash at the screen edges, a camera shake).
  */
 public final class ClientBlackFlash {
@@ -99,38 +99,65 @@ public final class ClientBlackFlash {
         }
     }
 
-    /** Sparks on the crosshair while the window is open; the chain count while In the Zone. */
+    private static final Identifier CROSS_BG = Identifier.ofVanilla("hud/crosshair_attack_indicator_background");
+    private static final Identifier CROSS_FILL = Identifier.ofVanilla("hud/crosshair_attack_indicator_progress");
+    private static final Identifier HOTBAR_BG = Identifier.ofVanilla("hud/hotbar_attack_indicator_background");
+    private static final Identifier HOTBAR_FILL = Identifier.ofVanilla("hud/hotbar_attack_indicator_progress");
+
+    /**
+     * While the fist is primed, vanilla's attack bar gets a black-red line at its end: "click here". When the bar
+     * fills, the line lights up for the whole window (and the full bar stays drawn until it closes, since vanilla
+     * hides a full bar). The chain count sits above the crosshair while In the Zone.
+     */
     private static void drawCue(DrawContext ctx, MinecraftClient client, ClientPlayerEntity player, float delta) {
-        BasicsDefinition.BlackFlash cfg = ClientDefinitions.basics().blackFlash();
+        int cx = ctx.getScaledWindowWidth() / 2, cy = ctx.getScaledWindowHeight() / 2;
         StatusEffectInstance zone = player.getStatusEffect(ModEffects.IN_THE_ZONE);
         int chain = BlackFlashRules.chain(zone != null, zone == null ? 0 : zone.getAmplifier());
-        float window = BlackFlashRules.window(chain, cfg.baseWindowTicks(), cfg.windowPerChain(), cfg.chainCap());
-        float since = BlackFlash.ticksSinceFullCharge(player, ((BlackFlashState) player).spiritarts$ticksSinceSwing() + delta);
-        int cx = ctx.getScaledWindowWidth() / 2, cy = ctx.getScaledWindowHeight() / 2;
-
-        if (chain > 0) { // the zone: faint black-red corners and the count
-            int a = 0x60 + (int) (0x30 * (0.5f + 0.5f * MathHelper.sin((player.age + delta) * 0.25f)));
-            int red = (a << 24) | 0xC0182A;
-            for (int[] s : new int[][]{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
-                int x = cx + s[0] * 7, y = cy + s[1] * 7; // an L pointing outward
-                ctx.fill(Math.min(x, x + s[0] * 3), y, Math.max(x, x + s[0] * 3) + 1, y + 1, red);
-                ctx.fill(x, Math.min(y, y + s[1] * 3), x + 1, Math.max(y, y + s[1] * 3) + 1, red);
-            }
+        if (chain > 0) {
             ctx.getMatrices().push();
-            ctx.getMatrices().translate(cx + 9, cy + 4, 0);
+            ctx.getMatrices().translate(cx + 7, cy - 13, 0);
             ctx.getMatrices().scale(0.75f, 0.75f, 1f);
             ctx.drawTextWithShadow(client.textRenderer, Text.literal("×" + chain), 0, 0, 0xE8304A);
             ctx.getMatrices().pop();
         }
+        if (!player.hasStatusEffect(ModEffects.PRIMED)) return;
 
-        if (BlackFlashRules.inWindow(since, window)) { // window open: black sparks with red cores
-            float left = 1f - since / Math.max(window, 1f);
-            int r = 4 + Math.round(2 * left);
-            for (int[] s : new int[][]{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
-                int x = cx + s[0] * r, y = cy + s[1] * r;
-                ctx.fill(x - 1, y - 1, x + 2, y + 2, 0xE0000000);
-                ctx.fill(x, y, x + 1, y + 1, 0xFFFF2A3A);
+        BasicsDefinition.BlackFlash cfg = ClientDefinitions.basics().blackFlash();
+        float window = BlackFlashRules.window(chain, cfg.baseWindowTicks(), cfg.windowPerChain(), cfg.chainCap());
+        float since = BlackFlash.ticksSinceFullCharge(player, ((BlackFlashState) player).spiritarts$ticksSinceSwing() + delta);
+        boolean open = BlackFlashRules.inWindow(since, window);
+        if (since > window) return; // too late: vanilla's bar is gone, and so is the moment
+        float glow = open ? 0.75f + 0.25f * MathHelper.sin((player.age + delta) * 1.3f) : 0f;
+        int red = open ? (0xFF << 24) | lerpRed(glow) : 0xFF6A0A12;
+
+        switch (client.options.getAttackIndicator().getValue()) {
+            case CROSSHAIR -> {
+                int x = cx - 8, y = cy - 7 + 16;
+                if (open) {
+                    ctx.drawGuiTexture(CROSS_BG, x, y, 16, 4);
+                    ctx.drawGuiTexture(CROSS_FILL, x, y, 16, 4);
+                    ctx.fill(x + 14, y - 3, x + 19, y + 7, (0x50 << 24) | 0xFF1A2A);
+                }
+                ctx.fill(x + 15, y - 2, x + 18, y + 6, 0xE0000000);
+                ctx.fill(x + 16, y - 1, x + 17, y + 5, red);
             }
+            case HOTBAR -> {
+                boolean right = client.options.getMainArm().getValue() == net.minecraft.util.Arm.RIGHT;
+                int x = right ? cx + 91 + 6 : cx - 91 - 22, y = ctx.getScaledWindowHeight() - 20;
+                if (open) {
+                    ctx.drawGuiTexture(HOTBAR_BG, x, y, 18, 18);
+                    ctx.drawGuiTexture(HOTBAR_FILL, x, y, 18, 18);
+                    ctx.fill(x - 1, y - 4, x + 19, y + 1, (0x50 << 24) | 0xFF1A2A);
+                }
+                ctx.fill(x - 1, y - 3, x + 19, y, 0xE0000000);
+                ctx.fill(x, y - 2, x + 18, y - 1, red);
+            }
+            default -> {}
         }
+    }
+
+    private static int lerpRed(float t) {
+        int r = (int) MathHelper.lerp(t, 0xC0, 0xFF), g = (int) MathHelper.lerp(t, 0x10, 0x50), b = (int) MathHelper.lerp(t, 0x20, 0x60);
+        return (r << 16) | (g << 8) | b;
     }
 }

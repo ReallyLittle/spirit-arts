@@ -32,8 +32,9 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, Black
 
     /** Black Flash: timing window after the swing recharges, widened by each one in a row while In the Zone. */
     public record BlackFlash(float baseWindowTicks, float windowPerChain, int chainCap, float exponent,
-                             float floorMultiplier, float seRestoreFraction, int zoneDurationTicks) {
-        public static final BlackFlash DEFAULT = new BlackFlash(5.0f, 2.0f, 4, 1.6f, 2.5f, 0.20f, 200);
+                             float floorMultiplier, float seRestoreFraction, int zoneDurationTicks,
+                             int focusHits, int focusDrainTicks, int primedTicks) {
+        public static final BlackFlash DEFAULT = new BlackFlash(5.0f, 2.0f, 4, 1.6f, 2.5f, 0.20f, 200, 4, 100, 160);
         public static final Codec<BlackFlash> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("base_window_ticks", DEFAULT.baseWindowTicks).forGetter(BlackFlash::baseWindowTicks),
                 Codec.FLOAT.optionalFieldOf("window_per_chain", DEFAULT.windowPerChain).forGetter(BlackFlash::windowPerChain),
@@ -41,7 +42,10 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, Black
                 Codec.FLOAT.optionalFieldOf("exponent", DEFAULT.exponent).forGetter(BlackFlash::exponent),
                 Codec.FLOAT.optionalFieldOf("floor_multiplier", DEFAULT.floorMultiplier).forGetter(BlackFlash::floorMultiplier),
                 Codec.FLOAT.optionalFieldOf("se_restore_fraction", DEFAULT.seRestoreFraction).forGetter(BlackFlash::seRestoreFraction),
-                Codec.INT.optionalFieldOf("zone_duration_ticks", DEFAULT.zoneDurationTicks).forGetter(BlackFlash::zoneDurationTicks)
+                Codec.INT.optionalFieldOf("zone_duration_ticks", DEFAULT.zoneDurationTicks).forGetter(BlackFlash::zoneDurationTicks),
+                Codec.INT.optionalFieldOf("focus_hits", DEFAULT.focusHits).forGetter(BlackFlash::focusHits),
+                Codec.INT.optionalFieldOf("focus_drain_ticks", DEFAULT.focusDrainTicks).forGetter(BlackFlash::focusDrainTicks),
+                Codec.INT.optionalFieldOf("primed_ticks", DEFAULT.primedTicks).forGetter(BlackFlash::primedTicks)
         ).apply(i, BlackFlash::new));
     }
 
