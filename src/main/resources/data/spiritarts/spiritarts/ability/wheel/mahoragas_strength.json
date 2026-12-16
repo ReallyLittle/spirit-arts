@@ -1,0 +1,12 @@
+{
+  "type": "spiritarts:mahoraga_strength",
+  "se_cost": 150,
+  "cooldown_ticks": 1200,
+  "icon": "spiritarts:icon/ability/mahoragas_strength",
+  "params": {
+    "duration_ticks": 600,
+    "haste_level": 3,
+    "strength_level": 2,
+    "extra_reach": 1.0
+  }
+}

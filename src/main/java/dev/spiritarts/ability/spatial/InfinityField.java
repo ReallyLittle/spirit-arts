@@ -124,6 +124,9 @@ public final class InfinityField {
         for (LivingEntity body : world.getEntitiesByClass(LivingEntity.class, box.contract(3.5),
                 e -> dev.spiritarts.combat.Targeting.isValidTarget(holder, e))) { // not allies, pets or creative players
             if (pierces(body, holder)) continue;
+            if (body instanceof ServerPlayerEntity bp && body.squaredDistanceTo(holder) < (FIELD * FIELD)) {
+                dev.spiritarts.adapt.Adaptation.expose(bp, dev.spiritarts.adapt.AdaptationRules.INFINITY); // held off: the wheel learns
+            }
             Vec3d v = InfinityRules.bodyVelocity(holder.getPos(), body.getPos(), body.getWidth() * 0.5,
                     holder.getY(), holder.getY() + holder.getHeight(), body.getY(), body.getY() + body.getHeight(),
                     body.getVelocity(), FIELD, SHELL);

@@ -1,0 +1,13 @@
+{
+  "type": "spiritarts:sword_of_extermination",
+  "se_cost": 140,
+  "cooldown_ticks": 160,
+  "icon": "spiritarts:icon/ability/sword_of_extermination",
+  "params": {
+    "range": 4.0,
+    "arc_degrees": 120.0,
+    "damage": 10.0,
+    "undead_multiplier": 2.0,
+    "max_blocks": 96
+  }
+}

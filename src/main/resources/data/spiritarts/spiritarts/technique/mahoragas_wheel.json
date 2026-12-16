@@ -1,0 +1,9 @@
+{
+  "abilities": [
+    "spiritarts:wheel/force_a_turn",
+    "spiritarts:wheel/mahoragas_strength",
+    "spiritarts:wheel/sword_of_extermination"
+  ],
+  "ultimate": "spiritarts:wheel/full_manifestation",
+  "icon": "spiritarts:icon/technique/mahoragas_wheel"
+}

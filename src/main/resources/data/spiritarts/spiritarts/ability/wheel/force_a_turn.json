@@ -1,0 +1,7 @@
+{
+  "type": "spiritarts:force_turn",
+  "se_cost": 120,
+  "cooldown_ticks": 300,
+  "icon": "spiritarts:icon/ability/force_a_turn",
+  "params": {}
+}

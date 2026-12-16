@@ -86,6 +86,7 @@ public final class SpiritArts implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !Fever.savesFromDeath(entity, amount));
         SimpleDomain.init();
         SpatialAbilities.init();
+        dev.spiritarts.ability.wheel.WheelAbilities.init();
         SpiritNetworking.initCommon();
         WorldEffectManager.init();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());

@@ -1,0 +1,12 @@
+{
+  "type": "spiritarts:full_manifestation",
+  "se_cost": 0,
+  "cooldown_ticks": 0,
+  "icon": "spiritarts:icon/ability/full_manifestation",
+  "params": {
+    "duration_ticks": 600,
+    "damage_taken": 0.6,
+    "se_cost_fraction": 0.8,
+    "backlash_pct_per_hp": 4
+  }
+}

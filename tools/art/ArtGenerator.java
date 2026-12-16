@@ -668,6 +668,97 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+
+    // ---- Mahoraga's Wheel ----
+    static final String[] WHEEL = {
+            "......YY......",
+            "..Y...yy...Y..",
+            "...yyyyyyyy...",
+            "...yy.yy.yy...",
+            "..y.y.yy.y.y..",
+            "..y..yyyy..y..",
+            "YyyyyyHHyyyyyY",
+            "YyyyyyHHyyyyyY",
+            "..y..yyyy..y..",
+            "..y.y.yy.y.y..",
+            "...yy.yy.yy...",
+            "...yyyyyyyy...",
+            "..Y...yy...Y..",
+            "......YY......",
+    };
+
+    static Canvas wheelIcon(String name) {
+        Canvas cv = new Canvas(name, 16, 16);
+        cv.map(1, 1, WHEEL, 'Y', GOLD[3], 'y', GOLD[2], 'H', GOLD[1]);
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconForceTurn() {
+        Canvas cv = wheelIcon("force_a_turn");
+        cv.map(9, 9, new String[]{"..w", ".ww", "www", ".ww", "..w"}, 'w', c(0xFFFFFF));
+        return cv;
+    }
+
+    static Canvas iconMahoragaStrength() {
+        Canvas cv = new Canvas("mahoragas_strength", 16, 16);
+        cv.map(2, 2, new String[]{
+                "..ssssss..",
+                ".ssssssss.",
+                ".sSsSsSss.",
+                ".ssssssss.",
+                ".ssssssss.",
+                "..ssssss..",
+                "..ssssss..",
+                "...ssss...",
+                "...gggg...",
+                "...gggg...",
+        }, 's', c(0xE8D8C8), 'S', c(0xB8A898), 'g', GOLD[2]);
+        cv.map(12, 2, new String[]{"Y", "Y", ".", "Y"}, 'Y', GOLD[3]);
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconSwordOfExtermination() {
+        Canvas cv = new Canvas("sword_of_extermination", 16, 16);
+        cv.map(1, 1, new String[]{
+                ".........www..",
+                "........wWw...",
+                ".......wWw....",
+                "......wWw.....",
+                ".....wWw......",
+                "....wWw.......",
+                "...wWw........",
+                "..gwg.........",
+                "..hg..........",
+                ".hh...........",
+                "hh............",
+        }, 'w', c(0xF0F4FF), 'W', c(0xFFF6C0), 'g', GOLD[2], 'h', c(0x5A3A20));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconFullManifestation() {
+        Canvas cv = wheelIcon("full_manifestation");
+        cv.set(0, 0, c(0xFFF6C0)); cv.set(15, 0, c(0xFFF6C0)); cv.set(0, 15, c(0xFFF6C0)); cv.set(15, 15, c(0xFFF6C0));
+        cv.set(7, 7, c(0xFFFFFF)); cv.set(8, 8, c(0xFFFFFF));
+        return cv;
+    }
+
+    static Canvas wheelSealItem() {
+        Canvas cv = new Canvas("wheel_seal", 16, 16);
+        cv.map(2, 2, new String[]{
+                "...YYYY...",
+                ".YYyyyyYY.",
+                ".YyaaaayY.",
+                "YyaaEEaayY",
+                "YyaEEEEayY",
+                "YyaEEEEayY",
+                "YyaaEEaayY",
+                ".YyaaaayY.",
+                ".YYyyyyYY.",
+                "...YYYY...",
+        }, 'Y', GOLD[3], 'y', GOLD[2], 'a', c(0x9A5CC6), 'E', c(0x0E4A52));
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconStrawDoll() { Canvas cv = dollItem(); cv.name = "icon_straw_doll"; cv.set(10, 6, c(0xC8CCD6)); cv.set(11, 5, c(0x6A6E78)); return cv; }
 
     static Canvas iconHammerFlick() {
@@ -893,6 +984,12 @@ public class ArtGenerator {
         save(effectIcon("stunned", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/stunned.png"));
         save(effectIcon("cursed", c(0xD02020), c(0x801010)), TEXTURES.resolve("mob_effect/cursed.png"));
         sprite("icon/technique/straw_doll", iconStrawDoll());
+        sprite("icon/technique/mahoragas_wheel", wheelIcon("mahoragas_wheel"));
+        sprite("icon/ability/force_a_turn", iconForceTurn());
+        sprite("icon/ability/mahoragas_strength", iconMahoragaStrength());
+        sprite("icon/ability/sword_of_extermination", iconSwordOfExtermination());
+        sprite("icon/ability/full_manifestation", iconFullManifestation());
+        save(wheelSealItem(), TEXTURES.resolve("item/wheel_seal.png"));
         sprite("icon/ability/hammer_flick", iconHammerFlick());
         sprite("icon/ability/resonance", iconResonance());
         sprite("icon/ability/mass_resonance", iconMassResonance());
