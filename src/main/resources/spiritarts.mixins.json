@@ -12,5 +12,8 @@
     "PlayerEntityMixin",
     "SlotMixin"
   ],
+  "client": [
+    "client.CameraMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

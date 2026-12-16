@@ -37,7 +37,6 @@ public final class SpiritTicker {
             }
         } else if (player.isAlive() && !simpleDomain && !player.hasStatusEffect(dev.spiritarts.registry.ModEffects.EXHAUSTED)) {
             float regen = SpiritDefinitions.current().basics().energy().baseRegenPerTick();
-            if (SpiritEnergy.isInTheZone(player)) regen *= SpiritDefinitions.current().basics().energy().zoneRegenMultiplier();
             data.setCurrentSe(data.currentSe() + regen);
         }
 

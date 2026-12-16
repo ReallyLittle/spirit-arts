@@ -9,14 +9,14 @@ public final class GuideRules {
     private GuideRules() {}
 
     public static final List<String> HINTS = List.of(
-            "start", "soul_strike", "burnout",
+            "start", "black_flash", "burnout",
             "infinity", "strain", "strained",
             "wheel_turn", "wheel_full",
             "gamble", "fever_stack",
             "blood");
 
     public static final List<String> GOALS = List.of(
-            "soul_strike", "expansion",
+            "black_flash", "four_in_a_row", "expansion",
             "not_one_step_closer", "return_to_sender", "erased",
             "the_wheel_turns", "lava_swimmer", "pierce_the_infinite", "full_mastery",
             "fever_pitch", "goes_bust", "jackpot",

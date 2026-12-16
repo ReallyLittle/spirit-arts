@@ -24,8 +24,6 @@ public final class SpiritHud {
     private static final Identifier PIP_FULL = SpiritArts.id("hud/se_pip_full");
     private static final Identifier PIP_HALF = SpiritArts.id("hud/se_pip_half");
     private static final Identifier PIP_EMPTY = SpiritArts.id("hud/se_pip_empty");
-    private static final Identifier PIP_ZONE_FULL = SpiritArts.id("hud/se_pip_zone_full");
-    private static final Identifier PIP_ZONE_HALF = SpiritArts.id("hud/se_pip_zone_half");
     private static final Identifier SLOT = SpiritArts.id("hud/ability_slot");
     private static final Identifier SLOT_SELECTED = SpiritArts.id("hud/ability_slot_selected");
     private static final Identifier[] TOGGLE_FRAMES = {
@@ -75,7 +73,6 @@ public final class SpiritHud {
     }
 
     private static void drawPips(DrawContext ctx, HudLayout.Layout l, int age) {
-        boolean zone = ClientSpiritState.zoneTicks > 0;
         SePips.Pip[] pips = SePips.states(ClientSpiritState.currentSe, ClientSpiritState.maxSe);
         boolean jackpot = MinecraftClient.getInstance().player != null
                 && MinecraftClient.getInstance().player.hasStatusEffect(dev.spiritarts.registry.ModEffects.JACKPOT);
@@ -85,8 +82,8 @@ public final class SpiritHud {
             // While reinforcing, every other pip bobs, like vanilla's hunger shake.
             if (ClientSpiritState.reinforcing && (i + age / 3) % 2 == 0) y -= 1;
             Identifier sprite = switch (pips[i]) {
-                case FULL -> zone ? PIP_ZONE_FULL : PIP_FULL;
-                case HALF -> zone ? PIP_ZONE_HALF : PIP_HALF;
+                case FULL -> PIP_FULL;
+                case HALF -> PIP_HALF;
                 case EMPTY -> PIP_EMPTY;
             };
             if (jackpot) { // unlimited: the bar burns gold

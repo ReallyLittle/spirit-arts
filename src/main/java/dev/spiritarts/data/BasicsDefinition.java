@@ -4,18 +4,17 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * Numbers for the mechanics every player has (Spirit Energy, Reinforcement, Critical Soul Strike, In the Zone),
+ * Numbers for the mechanics every player has (Spirit Energy, Reinforcement, Black Flash, In the Zone),
  * from {@code data/<ns>/spiritarts/basics.json}. Every field is optional; defaults are the prototype's values.
  */
-public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulStrike soulStrike,
+public record BasicsDefinition(Energy energy, Reinforcement reinforcement, BlackFlash blackFlash,
                                SimpleDomain simpleDomain) {
 
-    public record Energy(float maxSe, float baseRegenPerTick, float zoneRegenMultiplier) {
-        public static final Energy DEFAULT = new Energy(1000f, 0.5f, 3.0f);
+    public record Energy(float maxSe, float baseRegenPerTick) {
+        public static final Energy DEFAULT = new Energy(1000f, 0.5f);
         public static final Codec<Energy> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("max_se", DEFAULT.maxSe).forGetter(Energy::maxSe),
-                Codec.FLOAT.optionalFieldOf("base_regen_per_tick", DEFAULT.baseRegenPerTick).forGetter(Energy::baseRegenPerTick),
-                Codec.FLOAT.optionalFieldOf("zone_regen_multiplier", DEFAULT.zoneRegenMultiplier).forGetter(Energy::zoneRegenMultiplier)
+                Codec.FLOAT.optionalFieldOf("base_regen_per_tick", DEFAULT.baseRegenPerTick).forGetter(Energy::baseRegenPerTick)
         ).apply(i, Energy::new));
     }
 
@@ -31,18 +30,19 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulS
         ).apply(i, Reinforcement::new));
     }
 
-    public record SoulStrike(float windowTicks, float randomChance, float minCharge, float exponent,
+    /** Black Flash: timing window after the swing recharges, widened by each one in a row while In the Zone. */
+    public record BlackFlash(float baseWindowTicks, float windowPerChain, int chainCap, float exponent,
                              float floorMultiplier, float seRestoreFraction, int zoneDurationTicks) {
-        public static final SoulStrike DEFAULT = new SoulStrike(3.0f, 0.01f, 0.9f, 1.6f, 2.5f, 0.20f, 1200);
-        public static final Codec<SoulStrike> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.FLOAT.optionalFieldOf("window_ticks", DEFAULT.windowTicks).forGetter(SoulStrike::windowTicks),
-                Codec.FLOAT.optionalFieldOf("random_chance", DEFAULT.randomChance).forGetter(SoulStrike::randomChance),
-                Codec.FLOAT.optionalFieldOf("min_charge", DEFAULT.minCharge).forGetter(SoulStrike::minCharge),
-                Codec.FLOAT.optionalFieldOf("exponent", DEFAULT.exponent).forGetter(SoulStrike::exponent),
-                Codec.FLOAT.optionalFieldOf("floor_multiplier", DEFAULT.floorMultiplier).forGetter(SoulStrike::floorMultiplier),
-                Codec.FLOAT.optionalFieldOf("se_restore_fraction", DEFAULT.seRestoreFraction).forGetter(SoulStrike::seRestoreFraction),
-                Codec.INT.optionalFieldOf("zone_duration_ticks", DEFAULT.zoneDurationTicks).forGetter(SoulStrike::zoneDurationTicks)
-        ).apply(i, SoulStrike::new));
+        public static final BlackFlash DEFAULT = new BlackFlash(5.0f, 2.0f, 4, 1.6f, 2.5f, 0.20f, 200);
+        public static final Codec<BlackFlash> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("base_window_ticks", DEFAULT.baseWindowTicks).forGetter(BlackFlash::baseWindowTicks),
+                Codec.FLOAT.optionalFieldOf("window_per_chain", DEFAULT.windowPerChain).forGetter(BlackFlash::windowPerChain),
+                Codec.INT.optionalFieldOf("chain_cap", DEFAULT.chainCap).forGetter(BlackFlash::chainCap),
+                Codec.FLOAT.optionalFieldOf("exponent", DEFAULT.exponent).forGetter(BlackFlash::exponent),
+                Codec.FLOAT.optionalFieldOf("floor_multiplier", DEFAULT.floorMultiplier).forGetter(BlackFlash::floorMultiplier),
+                Codec.FLOAT.optionalFieldOf("se_restore_fraction", DEFAULT.seRestoreFraction).forGetter(BlackFlash::seRestoreFraction),
+                Codec.INT.optionalFieldOf("zone_duration_ticks", DEFAULT.zoneDurationTicks).forGetter(BlackFlash::zoneDurationTicks)
+        ).apply(i, BlackFlash::new));
     }
 
     /** The counter to a dome's sure-hit: a small circle that holds while you stand still. */
@@ -56,12 +56,12 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, SoulS
     }
 
     public static final BasicsDefinition DEFAULT =
-            new BasicsDefinition(Energy.DEFAULT, Reinforcement.DEFAULT, SoulStrike.DEFAULT, SimpleDomain.DEFAULT);
+            new BasicsDefinition(Energy.DEFAULT, Reinforcement.DEFAULT, BlackFlash.DEFAULT, SimpleDomain.DEFAULT);
 
     public static final Codec<BasicsDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Energy.CODEC.optionalFieldOf("energy", Energy.DEFAULT).forGetter(BasicsDefinition::energy),
             Reinforcement.CODEC.optionalFieldOf("reinforcement", Reinforcement.DEFAULT).forGetter(BasicsDefinition::reinforcement),
-            SoulStrike.CODEC.optionalFieldOf("soul_strike", SoulStrike.DEFAULT).forGetter(BasicsDefinition::soulStrike),
+            BlackFlash.CODEC.optionalFieldOf("black_flash", BlackFlash.DEFAULT).forGetter(BasicsDefinition::blackFlash),
             SimpleDomain.CODEC.optionalFieldOf("simple_domain", SimpleDomain.DEFAULT).forGetter(BasicsDefinition::simpleDomain)
     ).apply(i, BasicsDefinition::new));
 }

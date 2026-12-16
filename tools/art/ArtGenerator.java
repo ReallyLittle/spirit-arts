@@ -1032,8 +1032,6 @@ public class ArtGenerator {
         sprite("hud/se_pip_full", pip("se_pip_full", BLUE, false));
         sprite("hud/se_pip_half", pip("se_pip_half", BLUE, true));
         sprite("hud/se_pip_empty", pip("se_pip_empty", null, false));
-        sprite("hud/se_pip_zone_full", pip("se_pip_zone_full", RED, false));
-        sprite("hud/se_pip_zone_half", pip("se_pip_zone_half", RED, true));
         sprite("hud/ability_slot", slot("ability_slot", false));
         sprite("hud/ability_slot_selected", slot("ability_slot_selected", true));
         for (int f = 0; f < 4; f++) sprite("hud/ability_toggle_frame_" + f, toggleFrame(f));

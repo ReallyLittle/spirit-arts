@@ -37,7 +37,7 @@ public final class ModSounds {
     public static final SoundEvent BARRIER_ON = register("barrier_on");
     public static final SoundEvent BARRIER_OFF = register("barrier_off");
     public static final SoundEvent BARRIER_BLOCK = register("barrier_block");
-    public static final SoundEvent SOUL_STRIKE = register("soul_strike");
+    public static final SoundEvent BLACK_FLASH = register("black_flash");
     public static final SoundEvent DOME_WINDUP = register("dome_windup");
     public static final SoundEvent DOME_EXPAND = register("dome_expand");
     public static final SoundEvent DOME_CLOSE = register("dome_close");

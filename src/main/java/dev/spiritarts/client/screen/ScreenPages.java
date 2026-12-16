@@ -65,14 +65,13 @@ final class ScreenPages {
                         "drain", NumberText.of(b.reinforcement().drainPerTick() * 20),
                         "attack", NumberText.of(b.reinforcement().attackBonus()),
                         "reduction", NumberText.of(b.reinforcement().damageReduction() * 100))),
-                entry("soul_strike", Map.of(
-                        "window", seconds(b.soulStrike().windowTicks()),
-                        "chance", NumberText.of(b.soulStrike().randomChance() * 100),
-                        "restore", NumberText.of(b.soulStrike().seRestoreFraction() * 100),
-                        "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0))),
+                entry("black_flash", Map.of(
+                        "window", seconds(b.blackFlash().baseWindowTicks()),
+                        "restore", NumberText.of(b.blackFlash().seRestoreFraction() * 100))),
                 entry("in_the_zone", Map.of(
-                        "duration", NumberText.of(b.soulStrike().zoneDurationTicks() / 20.0),
-                        "regen", NumberText.of(b.energy().zoneRegenMultiplier()))),
+                        "duration", NumberText.of(b.blackFlash().zoneDurationTicks() / 20.0),
+                        "per", seconds(b.blackFlash().windowPerChain()),
+                        "cap", NumberText.of(b.blackFlash().chainCap()))),
                 entry("simple_domain", Map.of(
                         "key", key,
                         "sneak", MinecraftClient.getInstance().options.sneakKey.getBoundKeyLocalizedText().getString(),

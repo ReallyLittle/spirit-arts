@@ -16,8 +16,8 @@ public final class CombatHooks {
 
         Entity attacker = source.getAttacker();
         if (attacker instanceof ServerPlayerEntity player && source.getSource() == player
-                && player instanceof SoulStrikeState state && state.spiritarts$consumeSoulStrike()) {
-            result = SoulStrike.execute(player, victim, result);
+                && player instanceof BlackFlashState state && state.spiritarts$consumeBlackFlash()) {
+            result = BlackFlash.execute(player, victim, result);
         }
 
         if (victim instanceof ServerPlayerEntity owner) {

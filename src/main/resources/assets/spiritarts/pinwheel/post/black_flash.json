@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {
+      "type": "veil:blit",
+      "shader": "spiritarts:black_flash",
+      "in": "minecraft:main"
+    }
+  ]
+}

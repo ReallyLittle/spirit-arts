@@ -5,18 +5,18 @@
       "id": "minecraft:blaze_powder"
     },
     "title": {
-      "translate": "advancements.spiritarts.soul_strike.title"
+      "translate": "advancements.spiritarts.black_flash.title"
     },
     "description": {
-      "translate": "advancements.spiritarts.soul_strike.description"
+      "translate": "advancements.spiritarts.black_flash.description"
     },
     "frame": "task"
   },
   "criteria": {
-    "soul_strike": {
+    "black_flash": {
       "trigger": "spiritarts:goal",
       "conditions": {
-        "goal": "soul_strike"
+        "goal": "black_flash"
       }
     }
   }

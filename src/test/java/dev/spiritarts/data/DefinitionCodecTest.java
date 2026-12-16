@@ -52,7 +52,7 @@ class DefinitionCodecTest {
     void emptyBasicsEqualsDefault() {
         BasicsDefinition basics = decode(BasicsDefinition.CODEC, "{}").getOrThrow();
         assertEquals(BasicsDefinition.DEFAULT, basics);
-        assertEquals(3.0f, BasicsDefinition.DEFAULT.soulStrike().windowTicks());
+        assertEquals(5.0f, BasicsDefinition.DEFAULT.blackFlash().baseWindowTicks());
     }
 
     @Test

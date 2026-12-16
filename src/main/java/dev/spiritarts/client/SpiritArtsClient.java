@@ -59,6 +59,9 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.OpenDollPayload.ID, (payload, context) ->
                 context.client().setScreen(new dev.spiritarts.client.screen.DollScreen(payload.targets(), payload.mass())));
         ClientTickEvents.END_CLIENT_TICK.register(ClientGamble::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientBlackFlash::tick);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.BlackFlashPayload.ID,
+                (payload, context) -> ClientBlackFlash.onPayload(context.client(), payload));
         WorldRenderEvents.AFTER_ENTITIES.register(DomeRenderer::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(SpiritKeybinds::tick);
@@ -73,6 +76,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
             ClientGamble.reset();
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
+        HudRenderCallback.EVENT.register(ClientBlackFlash::renderHud);
         HudRenderCallback.EVENT.register(ClientDomes::renderHud);
         HudRenderCallback.EVENT.register(ClientGamble::renderHud);
         HudRenderCallback.EVENT.register(AlertOverlay::render);

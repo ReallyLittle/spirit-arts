@@ -89,8 +89,8 @@
       }
     ]
   },
-  "soul_strike": {
-    "subtitle": "subtitles.spiritarts.soul_strike",
+  "black_flash": {
+    "subtitle": "subtitles.spiritarts.black_flash",
     "sounds": [
       {
         "name": "minecraft:entity.lightning_bolt.thunder",

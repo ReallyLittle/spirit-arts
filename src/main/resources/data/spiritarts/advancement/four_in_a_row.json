@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:black_flash",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.four_in_a_row.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.four_in_a_row.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "four_in_a_row": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "four_in_a_row"
+      }
+    }
+  }
+}

@@ -112,6 +112,7 @@ public final class SpiritArts implements ModInitializer {
             DomeProtection.restoreAll(server);
         });
         ServerTickEvents.END_SERVER_TICK.register(InfinityField::tick);
+        ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.combat.BlackFlash::tick);
         ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.adapt.Adaptation::tick);
         ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.ability.spatial.PurpleBehavior::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
