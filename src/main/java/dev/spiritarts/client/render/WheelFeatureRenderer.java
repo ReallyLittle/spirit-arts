@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
-/** Mahoraga's wheel floating above the head of a player who has it, turned 45° per notch. */
+/** Mahoraga's wheel lying flat above the head of a player who has it, turned 45° per notch. */
 public class WheelFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
     private final ItemRenderer items;
     private final ItemStack wheel = new ItemStack(ModItems.WHEEL);
@@ -34,8 +34,10 @@ public class WheelFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEn
         matrices.push();
         // Feature space: y points down, origin at the neck; the head's top is at y = -0.5.
         float bob = MathHelper.sin(animationProgress * 0.08f) * 0.03f;
-        matrices.translate(0, -1.5f + bob + (player.isInSneakingPose() ? 0.25f : 0f), 0);
+        // Lies flat like a halo, just above the head; it turns around its upright axis.
+        matrices.translate(0, -0.78f + bob + (player.isInSneakingPose() ? 0.25f : 0f), 0);
         matrices.scale(0.9f, 0.9f, 0.9f);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(angle));
         if (ClientWheels.adapting(player.getId())) { // a slight shiver while it works on something
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(animationProgress * 0.9f) * 1.2f));
