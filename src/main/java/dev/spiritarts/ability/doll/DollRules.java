@@ -13,7 +13,7 @@ public final class DollRules {
     /** A piece of the enemy links them for 3 minutes. */
     public static final int FRESH_TICKS = 3 * 60 * 20;
     /** Time to choose a part on the doll. */
-    public static final int PICK_TICKS = 4 * 20;
+    public static final int PICK_TICKS = 8 * 20;
 
     private DollRules() {}
 

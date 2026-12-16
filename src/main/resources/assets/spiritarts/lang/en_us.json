@@ -128,7 +128,7 @@
   "ability.spiritarts.doll.hammer_flick.desc": "Hold a Nail and use it: you throw it and hammer it in flight for {damage} damage. If it hits, the enemy's Blood-Stained Nail drops at your feet. It stays fresh for {fresh} minutes, and they're Cursed for as long, so they know you have a piece of them.",
   "ability.spiritarts.doll.resonance": "Resonance",
   "ability.spiritarts.doll.resonance.summary": "Nail the doll; the enemy feels it, anywhere.",
-  "ability.spiritarts.doll.resonance.desc": "Hold a Nail and use Resonance. If nothing fresh is pinned to your doll, it pins the freshest Blood-Stained Nail you carry. You freeze, the world goes dark and your doll comes forward: drive the nail in anywhere within {window} seconds, and the enemy feels it in the same place, wherever they are. Head: {head} damage, blinded {blind} s and dizzy {nausea} s. Body: {torso} damage and {drain}% of their SE drained. Arms: {arm} damage and Disarmed {disarm} s (can't attack or use items). Legs: {leg} damage and Stunned {stun} s (can't move). It goes through armour. SE and the cooldown are only spent once the nail goes in; getting hit while choosing breaks your focus.",
+  "ability.spiritarts.doll.resonance.desc": "Hold a Nail and use Resonance. If nothing fresh is pinned to your doll, it pins the freshest Blood-Stained Nail you carry. You freeze, the world goes dark and your doll comes forward: turn it any way you like and drive the nail in anywhere within {window} seconds, and the enemy feels it in the same place, wherever they are. Head: {head} damage, blinded {blind} s and dizzy {nausea} s. Body: {torso} damage and {drain}% of their SE drained. Arms: {arm} damage and Disarmed {disarm} s (can't attack or use items). Legs: {leg} damage and Stunned {stun} s (can't move). It goes through armour. SE and the cooldown are only spent once the nail goes in; getting hit while choosing breaks your focus.",
   "ability.spiritarts.doll.mass_resonance": "Mass Resonance",
   "ability.spiritarts.doll.mass_resonance.summary": "Every piece you carry resonates at once.",
   "ability.spiritarts.doll.mass_resonance.desc": "Your ultimate. Every fresh Blood-Stained Nail in your inventory resonates at once: one pick on the doll hits every enemy you hold a piece of, using the same parts as Resonance (head {head}, torso {torso}, arm {arm}, leg {leg} damage). The nails are used up. Costs {percent}% of your max SE; any shortfall is paid in health, half a heart per {backlash}% missing. Afterwards your technique burns out.",
@@ -155,5 +155,5 @@
   "message.spiritarts.doll.interrupted": "Your focus broke.",
   "message.spiritarts.doll.pinned": "%s is pinned to your doll.",
   "alert.spiritarts.resonates": "Resonates",
-  "screen.spiritarts.doll.hint": "Drive the nail in anywhere"
+  "screen.spiritarts.doll.hint": "Drag to turn it · Scroll to zoom · Click to drive the nail in"
 }

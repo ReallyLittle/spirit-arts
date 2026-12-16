@@ -17,7 +17,7 @@ class PendingPickTest {
 
     @Test void rejectsOthersAndLatePicks() {
         assertFalse(new PendingPick(owner, 100).accept(UUID.randomUUID(), 150));
-        assertFalse(new PendingPick(owner, 100).accept(owner, 180));
-        assertTrue(new PendingPick(owner, 100).expired(180));
+        assertFalse(new PendingPick(owner, 100).accept(owner, 260));
+        assertTrue(new PendingPick(owner, 100).expired(260));
     }
 }

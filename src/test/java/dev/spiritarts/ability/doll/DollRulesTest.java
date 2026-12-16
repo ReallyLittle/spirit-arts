@@ -18,7 +18,7 @@ class DollRulesTest {
     @Test void bloodStaysFreshThreeMinutes() {
         assertTrue(DollRules.fresh(0, 3599));
         assertFalse(DollRules.fresh(0, 3600));
-        assertEquals(80, DollRules.PICK_TICKS);
+        assertEquals(160, DollRules.PICK_TICKS);
     }
 
     @Test void checkReportsTheFirstProblem() {
