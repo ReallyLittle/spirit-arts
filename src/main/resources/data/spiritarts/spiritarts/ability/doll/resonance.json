@@ -2,5 +2,6 @@
   "type": "spiritarts:resonance",
   "se_cost": 80,
   "cooldown_ticks": 240,
-  "icon": "spiritarts:icon/ability/resonance"
+  "icon": "spiritarts:icon/ability/resonance",
+  "requires_offhand": "spiritarts:straw_doll"
 }

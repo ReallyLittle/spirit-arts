@@ -12,7 +12,11 @@ public final class ClientInfo {
     private ClientInfo() {}
 
     public record Ability(Identifier id, Identifier icon, float seCost, int cooldownTicks, float drainPerTick,
-                          boolean toggle, Map<String, String> placeholders) {
+                          boolean toggle, Map<String, String> placeholders, String requiresOffhand) {
+        public Ability(Identifier id, Identifier icon, float seCost, int cooldownTicks, float drainPerTick,
+                       boolean toggle, Map<String, String> placeholders) {
+            this(id, icon, seCost, cooldownTicks, drainPerTick, toggle, placeholders, "");
+        }
         public static final Codec<Ability> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.fieldOf("id").forGetter(Ability::id),
                 Identifier.CODEC.fieldOf("icon").forGetter(Ability::icon),
@@ -20,7 +24,8 @@ public final class ClientInfo {
                 Codec.INT.fieldOf("cooldown_ticks").forGetter(Ability::cooldownTicks),
                 Codec.FLOAT.fieldOf("drain_per_tick").forGetter(Ability::drainPerTick),
                 Codec.BOOL.fieldOf("toggle").forGetter(Ability::toggle),
-                Codec.unboundedMap(Codec.STRING, Codec.STRING).fieldOf("placeholders").forGetter(Ability::placeholders)
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).fieldOf("placeholders").forGetter(Ability::placeholders),
+                Codec.STRING.optionalFieldOf("requires_offhand", "").forGetter(Ability::requiresOffhand)
         ).apply(i, Ability::new));
     }
 

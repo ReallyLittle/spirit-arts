@@ -24,6 +24,20 @@ public final class DollParams {
         }
     }
 
+    /** A fan of nails hammered out at once: damage only, no blood. */
+    public record NailBurst(int nails, float damage, float speed, float spreadDegrees) {
+        public static final MapCodec<NailBurst> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.INT.optionalFieldOf("nails", 5).forGetter(NailBurst::nails),
+                Codec.FLOAT.optionalFieldOf("damage", 3f).forGetter(NailBurst::damage),
+                Codec.FLOAT.optionalFieldOf("speed", 2.2f).forGetter(NailBurst::speed),
+                Codec.FLOAT.optionalFieldOf("spread_degrees", 30f).forGetter(NailBurst::spreadDegrees)
+        ).apply(i, NailBurst::new));
+
+        public static Map<String, String> placeholders(NailBurst p) {
+            return Map.of("nails", NumberText.of(p.nails), "damage", NumberText.of(p.damage));
+        }
+    }
+
     public record Resonance() {
         public static final MapCodec<Resonance> CODEC = MapCodec.unit(new Resonance());
     }

@@ -1,0 +1,13 @@
+{
+  "type": "spiritarts:nail_burst",
+  "se_cost": 25,
+  "cooldown_ticks": 60,
+  "icon": "spiritarts:icon/ability/nail_burst",
+  "requires_offhand": "spiritarts:hammer",
+  "params": {
+    "nails": 5,
+    "damage": 3.0,
+    "speed": 2.2,
+    "spread_degrees": 30.0
+  }
+}

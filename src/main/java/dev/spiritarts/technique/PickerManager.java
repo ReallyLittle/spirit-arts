@@ -57,6 +57,7 @@ public final class PickerManager {
         if (technique.hasDrawback(dev.spiritarts.ability.doll.OffhandLock.DRAWBACK)) { // Straw Doll starts with nails
             net.minecraft.item.ItemStack nails = new net.minecraft.item.ItemStack(dev.spiritarts.registry.ModItems.NAIL, 32);
             if (!player.getInventory().insertStack(nails)) player.dropItem(nails, false);
+            dev.spiritarts.energy.SpiritEnergy.get(player).setHammerOut(true); // OffhandLock puts the hammer in the off hand
         }
         clear(player);
         AwakeningCeremony.start(player, technique);

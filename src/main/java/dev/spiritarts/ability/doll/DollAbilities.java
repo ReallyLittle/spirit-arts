@@ -22,7 +22,7 @@ public final class DollAbilities {
                     return false;
                 }
                 if (!caster.isCreative()) caster.getMainHandStack().decrement(1);
-                NailEntity nail = new NailEntity(caster.getWorld(), caster, a.params().damage());
+                NailEntity nail = new NailEntity(caster.getWorld(), caster, a.params().damage(), true);
                 nail.setVelocity(caster, caster.getPitch(), caster.getYaw(), 0f, a.params().speed(), 0.5f);
                 caster.getWorld().spawnEntity(nail);
                 caster.getWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLOCK_ANVIL_PLACE,
@@ -30,6 +30,32 @@ public final class DollAbilities {
                 caster.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
                 return true;
             }, DollParams.HammerFlick::placeholders));
+
+    /** Hammer out a fan of nails at once: damage only, no blood. Uses up to {@code nails} nails. */
+    public static final AbilityType<DollParams.NailBurst> NAIL_BURST = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("nail_burst"), DollParams.NailBurst.CODEC, (caster, data, a) -> {
+                var held = caster.getMainHandStack();
+                if (!caster.isCreative() && !held.isOf(ModItems.NAIL)) {
+                    caster.sendMessage(Text.translatable("message.spiritarts.doll.no_nail").formatted(Formatting.RED), true);
+                    return false;
+                }
+                int n = caster.isCreative() ? a.params().nails() : Math.min(a.params().nails(), held.getCount());
+                if (!caster.isCreative()) held.decrement(n);
+                float spread = a.params().spreadDegrees();
+                for (int i = 0; i < n; i++) {
+                    float off = n == 1 ? 0f : -spread / 2f + spread * i / (n - 1);
+                    NailEntity nail = new NailEntity(caster.getWorld(), caster, a.params().damage(), false);
+                    nail.setVelocity(caster, caster.getPitch() + (i % 2 == 0 ? -1.5f : 1.5f), caster.getYaw() + off, 0f,
+                            a.params().speed(), 1.0f);
+                    caster.getWorld().spawnEntity(nail);
+                }
+                caster.getWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLOCK_ANVIL_LAND,
+                        SoundCategory.PLAYERS, 0.4f, 1.9f);
+                caster.getWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.ENTITY_ARROW_SHOOT,
+                        SoundCategory.PLAYERS, 0.8f, 1.3f);
+                caster.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+                return true;
+            }, DollParams.NailBurst::placeholders));
 
     /** The doll screen: nail the linked enemy where you choose. */
     public static final AbilityType<DollParams.Resonance> RESONANCE = AbilityTypes.register(new AbilityType<>(

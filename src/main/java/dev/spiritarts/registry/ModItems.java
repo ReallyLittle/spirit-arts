@@ -17,6 +17,8 @@ public final class ModItems {
     /** Only drawn above a Mahoraga's Wheel user's head; never in a creative tab. */
     public static final Item WHEEL = register("wheel", new Item(new Item.Settings().maxCount(1)));
     public static final Item WHEEL_SEAL = register("wheel_seal", new dev.spiritarts.item.WheelSealItem(new Item.Settings().maxCount(16)));
+    /** Nobara's hammer: Straw Doll's other locked off-hand item. A focus, not a weapon. */
+    public static final Item HAMMER = register("hammer", new Item(new Item.Settings().maxCount(1)));
     public static final Item BLOOD_NAIL = register("blood_nail", new BloodNailItem(new Item.Settings().maxCount(16)));
 
     private static Item register(String name, Item item) {

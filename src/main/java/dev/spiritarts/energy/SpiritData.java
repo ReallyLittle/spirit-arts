@@ -41,8 +41,10 @@ public final class SpiritData {
             Codec.INT.optionalFieldOf("wheel_turns", 0).forGetter(d -> d.wheel.turns()),
             Codec.STRING.listOf().optionalFieldOf("wheel_mastered", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.wheel.mastered())),
             Codec.STRING.listOf().optionalFieldOf("hints_seen", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.hintsSeen)),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("goal_counts", Map.of()).forGetter(d -> Map.copyOf(d.goalCounts))
-    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns, mastered, hints, counts) -> {
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("goal_counts", Map.of()).forGetter(d -> Map.copyOf(d.goalCounts)),
+            Codec.BOOL.optionalFieldOf("hammer_out", true).forGetter(SpiritData::hammerOut),
+            dev.spiritarts.registry.ModComponents.Blood.CODEC.optionalFieldOf("stashed_pin").forGetter(d -> java.util.Optional.ofNullable(d.stashedPin))
+    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns, mastered, hints, counts, hammer, pin) -> {
         SpiritData d = new SpiritData(se, max, tech, sel, cds, dome, burn);
         d.setStrain(new StrainRules.State(strain, 0, strained));
         for (AdaptationSave a : adaptations) d.wheel.restore(a.key(), a.notches(), a.locked());
@@ -50,6 +52,8 @@ public final class SpiritData {
         mastered.forEach(d.wheel::markMastered);
         d.hintsSeen.addAll(hints);
         d.goalCounts.putAll(counts);
+        d.hammerOut = hammer;
+        d.stashedPin = pin.orElse(null);
         return d;
     }));
 
@@ -71,6 +75,15 @@ public final class SpiritData {
     private final Map<String, Integer> goalCounts = new java.util.HashMap<>();
 
     public java.util.Set<String> hintsSeen() { return hintsSeen; }
+
+    /** Straw Doll: which of the two locked off-hand items is out (the hammer, or the doll). */
+    private boolean hammerOut = true;
+    /** Straw Doll: the doll's pinned link while the doll is stashed. */
+    private dev.spiritarts.registry.ModComponents.Blood stashedPin;
+    public boolean hammerOut() { return hammerOut; }
+    public void setHammerOut(boolean v) { hammerOut = v; }
+    public dev.spiritarts.registry.ModComponents.Blood stashedPin() { return stashedPin; }
+    public void setStashedPin(dev.spiritarts.registry.ModComponents.Blood v) { stashedPin = v; }
     public Map<String, Integer> goalCounts() { return goalCounts; }
 
     /** A saved adaptation. */

@@ -42,6 +42,9 @@ public final class Resonance {
 
     private Resonance() {}
 
+    /** The doll screen is open for this player. */
+    public static boolean picking(ServerPlayerEntity p) { return PENDING.containsKey(p.getUuid()); }
+
     /** Opens the doll screen if everything is in place. Always returns false: costs are paid on the pick. */
     public static boolean start(ServerPlayerEntity caster, ResolvedAbility<?> ability, boolean mass) {
         if (PENDING.containsKey(caster.getUuid())) return false;

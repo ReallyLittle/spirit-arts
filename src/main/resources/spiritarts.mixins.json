@@ -10,7 +10,8 @@
     "PistonHandlerMixin",
     "ProjectileEntityMixin",
     "PlayerEntityMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "ServerPlayNetworkHandlerMixin"
   ],
   "client": [
     "client.CameraMixin"

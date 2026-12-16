@@ -736,6 +736,71 @@ public class ArtGenerator {
         return cv;
     }
 
+    // ---- Project 12: 3D nail and hammer model sheets (16x16, 1 model unit = 1 pixel) and the Nail Burst icon.
+    // Regions: x0-3 shaft columns (light -> dark, one per face), x4-7 head, x8-11 point, x12-15 spare.
+    static final int[] STEEL = {c(0xDDE1E8), c(0xB9BDC6), c(0x9296A0), c(0x6E727C)};
+
+    static Canvas nailModelSheet(boolean blood) {
+        Canvas cv = new Canvas(blood ? "nail_model_blood" : "nail_model", 16, 16);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 4; x++) {
+            int shade = STEEL[x];
+            if ((y * 7 + x * 3) % 11 == 0) shade = STEEL[Math.min(3, x + 1)]; // faint draw marks along the shaft
+            cv.set(x, y, shade);
+        }
+        for (int y = 0; y < 4; y++) for (int x = 4; x < 8; x++) { // flat head: worn rim, struck centre
+            boolean rim = x == 4 || x == 7 || y == 0 || y == 3;
+            cv.set(x, y, rim ? STEEL[2] : STEEL[1]);
+        }
+        cv.set(5, 1, STEEL[0]); cv.set(6, 2, STEEL[3]);
+        for (int y = 4; y < 8; y++) for (int x = 4; x < 8; x++) cv.set(x, y, STEEL[2]); // head edge
+        for (int y = 0; y < 4; y++) for (int x = 8; x < 12; x++) cv.set(x, y, y == 0 ? c(0xF2F4F8) : STEEL[1 + Math.min(2, y - 1 + (x % 2))]);
+        if (blood) {
+            int[] red = {c(0x8E1018), c(0xB01822), c(0x6A0A10)};
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 4; x++) // blood thick near the point (top rows), drying toward the head
+                if (y < 7 && (y < 4 || (x + y) % 3 != 0)) cv.set(x, y, red[(x + y) % 3]);
+            for (int y = 0; y < 4; y++) for (int x = 8; x < 12; x++) if (y > 0) cv.set(x, y, red[(x + y) % 3]);
+        }
+        return cv;
+    }
+
+    static Canvas hammerModelSheet() {
+        Canvas cv = new Canvas("hammer_model", 16, 16);
+        int[] wood = {c(0xB07A44), c(0x96643A), c(0x7E5230), c(0x643F24)};
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 4; x++) { // handle: grain runs along it
+            int g = (y * 5 + x * 11) % 9 == 0 ? Math.min(3, x + 1) : x;
+            cv.set(x, y, wood[g]);
+        }
+        int[] wrap = {c(0x4A3226), c(0x3A261C), c(0x2C1C14), c(0x22150F)};
+        for (int y = 0; y < 8; y++) for (int x = 4; x < 8; x++) cv.set(x, y, y % 3 == 2 ? c(0x5E4434) : wrap[x - 4]); // grip binding
+        int[] iron = {c(0x8A8F99), c(0x70757F), c(0x5A5F69), c(0x464A53)};
+        for (int y = 0; y < 8; y++) for (int x = 8; x < 16; x++) { // head: dark forged iron, lit top edge
+            int i = y == 0 ? 0 : y == 7 ? 3 : 1 + ((x + y) % 5 == 0 ? 1 : 0);
+            cv.set(x, y, iron[i]);
+        }
+        for (int y = 8; y < 12; y++) for (int x = 8; x < 12; x++) cv.set(x, y, (x + y) % 2 == 0 ? c(0xD4D8E0) : c(0xBCC0C9)); // struck face
+        for (int y = 8; y < 12; y++) for (int x = 12; x < 16; x++) cv.set(x, y, iron[2 + (y % 2)]); // claw
+        cv.set(9, 9, c(0x9A9EA8));
+        return cv;
+    }
+
+    static Canvas iconNailBurst() {
+        Canvas cv = new Canvas("nail_burst", 16, 16);
+        int k = c(0x6A6E78), w = c(0xC8CCD6), h = c(0x8A8E98);
+        int[][] tips = {{14, 1}, {14, 7}, {9, 1}};
+        for (int[] t : tips) { // three nails fanning up and right from the lower left
+            int x0 = 2, y0 = 13, x1 = t[0], y1 = t[1];
+            int n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+            for (int i = 3; i <= n; i++) {
+                int x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+                cv.set(x, y, i == n ? c(0xF2F4F8) : (i % 2 == 0 ? w : k));
+            }
+            int hx = x0 + (x1 - x0) * 3 / n, hy = y0 + (y1 - y0) * 3 / n;
+            cv.set(hx - 1, hy, h); cv.set(hx, hy + 1, h); cv.set(hx - 1, hy + 1, h);
+        }
+        cv.set(1, 14, c(0xD02030)); cv.set(2, 14, c(0x801018)); cv.set(1, 13, c(0x801018)); // the hammer's strike
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas dollItem() {
         Canvas cv = new Canvas("straw_doll_item", 16, 16);
         cv.map(1, 1, new String[]{
@@ -1088,6 +1153,10 @@ public class ArtGenerator {
         save(bloodNailItem(), TEXTURES.resolve("item/blood_nail.png"));
         save(dollItem(), TEXTURES.resolve("item/straw_doll.png"));
         save(dollModelSheet(), TEXTURES.resolve("item/straw_doll_model.png"));
+        save(nailModelSheet(false), TEXTURES.resolve("item/nail_model.png"));
+        save(nailModelSheet(true), TEXTURES.resolve("item/nail_model_blood.png"));
+        save(hammerModelSheet(), TEXTURES.resolve("item/hammer_model.png"));
+        sprite("icon/ability/nail_burst", iconNailBurst());
 
         // Particles
         Path particles = TEXTURES.resolve("particle");

@@ -29,7 +29,9 @@ public final class SpiritArtsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.GRAVITY_ORB, GravityOrbRenderer::new);
         EntityRendererRegistry.register(ModEntities.RED_SHOT, ctx -> new dev.spiritarts.client.render.TintedOrbRenderer<>(ctx, 0xFFFF3020, 0.8f));
         EntityRendererRegistry.register(ModEntities.HOLLOW_PURPLE, ctx -> new dev.spiritarts.client.render.TintedOrbRenderer<>(ctx, 0xFFB040FF, 3.0f));
-        EntityRendererRegistry.register(ModEntities.NAIL, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.NAIL, dev.spiritarts.client.render.NailRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.NailStuckPayload.ID, (payload, context) -> ClientNails.accept(payload));
+        WorldRenderEvents.AFTER_ENTITIES.register(ClientNails::render);
         // The 3D doll shows a nail through its chest while someone is pinned to it.
         net.minecraft.client.item.ModelPredicateProviderRegistry.register(dev.spiritarts.registry.ModItems.STRAW_DOLL,
                 dev.spiritarts.SpiritArts.id("pinned"), (stack, world, entity, seed) ->

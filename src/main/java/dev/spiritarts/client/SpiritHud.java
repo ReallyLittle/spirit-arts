@@ -103,12 +103,17 @@ public final class SpiritHud {
     }
 
     private static void drawSlots(DrawContext ctx, HudLayout.Layout l, ClientInfo.Technique technique, int age) {
-        for (int i = 0; i < 3 && i < technique.abilities().size(); i++) {
+        var player = MinecraftClient.getInstance().player;
+        String offhand = player == null ? "" : net.minecraft.registry.Registries.ITEM.getId(player.getOffHandStack().getItem()).toString();
+        int shown = 0;
+        for (int i = 0; i < technique.abilities().size() && shown < 3; i++) {
+            ClientInfo.Ability ability = ClientDefinitions.ability(technique.abilities().get(i));
+            // Straw Doll: only what the off-hand item (hammer or doll) can do.
+            if (ability != null && !dev.spiritarts.ability.doll.OffhandLock.usable(ability.requiresOffhand(), offhand)) continue;
             boolean selected = i == ClientSpiritState.selectedAbility;
-            int x = l.slotsX() + i * HudLayout.SLOT;
+            int x = l.slotsX() + shown++ * HudLayout.SLOT;
             int y = l.slotsY() - (selected ? 2 : 0);
             ctx.drawGuiTexture(selected ? SLOT_SELECTED : SLOT, x, y, HudLayout.SLOT, HudLayout.SLOT);
-            ClientInfo.Ability ability = ClientDefinitions.ability(technique.abilities().get(i));
             if (ability == null) continue;
             ctx.drawGuiTexture(ability.icon(), x + 3, y + 3, 16, 16);
 

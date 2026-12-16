@@ -3,5 +3,9 @@
   "se_cost": 30,
   "cooldown_ticks": 30,
   "icon": "spiritarts:icon/ability/hammer_flick",
-  "params": { "damage": 4.0, "speed": 2.5 }
+  "params": {
+    "damage": 4.0,
+    "speed": 2.5
+  },
+  "requires_offhand": "spiritarts:hammer"
 }

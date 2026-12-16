@@ -41,7 +41,8 @@ public record DefinitionsSyncPayload(List<ClientInfo.Technique> techniques, List
 
     private static ClientInfo.Ability info(ResolvedAbility<?> a) {
         return new ClientInfo.Ability(a.id(), a.definition().icon(), a.definition().seCost(),
-                a.definition().cooldownTicks(), a.definition().drainPerTick(), a.isToggle(), a.placeholders());
+                a.definition().cooldownTicks(), a.definition().drainPerTick(), a.isToggle(), a.placeholders(),
+                a.definition().requiresOffhand());
     }
 
     @Override

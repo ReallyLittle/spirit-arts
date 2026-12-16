@@ -45,21 +45,33 @@ public final class TechniqueManager {
         SpiritData data = SpiritEnergy.get(player);
         switch (input) {
             case CYCLE -> {
-                data.setSelectedAbility(Math.floorMod(data.selectedAbility() + 1, technique.abilities().size()));
+                data.setSelectedAbility(dev.spiritarts.ability.doll.OffhandLock.nextUsable(data.selectedAbility(), usableAbilities(player, technique)));
                 player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.4f, 1.6f);
             }
             case ACTIVATE -> {
                 if (data.burnoutTicks() > 0 || data.strained()) deny(player); // Burnout / Strained // Burnout: the technique is overheated
+                else if (!usable(player, technique.ability(data.selectedAbility()))) deny(player); // needs the other off-hand item
                 else activate(player, data, technique.ability(data.selectedAbility()));
             }
             case ULTIMATE -> {
                 if (data.strained()) deny(player);
                 else if (technique.dome() != null) DomeCasting.press(player);
                 else if (!data.domeUnlocked() || data.burnoutTicks() > 0) deny(player);
+                else if (!usable(player, technique.ultimateAbility())) deny(player);
                 else activate(player, data, technique.ultimateAbility());
             }
         }
         SpiritEnergy.sync(player);
+    }
+
+    /** Can this ability be used with what's in the off hand right now ({@code requires_offhand})? */
+    public static boolean usable(ServerPlayerEntity player, ResolvedAbility<?> ability) {
+        return ability == null || dev.spiritarts.ability.doll.OffhandLock.usable(ability.definition().requiresOffhand(),
+                dev.spiritarts.ability.doll.OffhandLock.offhandId(player));
+    }
+
+    public static java.util.List<Boolean> usableAbilities(ServerPlayerEntity player, ResolvedTechnique technique) {
+        return technique.abilities().stream().map(a -> usable(player, a)).toList();
     }
 
     private static void activate(ServerPlayerEntity player, SpiritData data, ResolvedAbility<?> ability) {

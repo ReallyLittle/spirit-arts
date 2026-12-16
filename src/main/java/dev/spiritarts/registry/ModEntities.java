@@ -34,8 +34,7 @@ public final class ModEntities {
             EntityType.Builder.<dev.spiritarts.entity.NailEntity>create(dev.spiritarts.entity.NailEntity::new, SpawnGroup.MISC)
                     .dimensions(0.25f, 0.25f)
                     .maxTrackingRange(4)
-                    .trackingTickInterval(10)
-                    .disableSaving() // a thrown nail never outlives a save
+                    .trackingTickInterval(20) // like arrows: nails stuck in blocks are saved
                     .build(SpiritArts.id("nail").toString()));
 
     public static void init() {}

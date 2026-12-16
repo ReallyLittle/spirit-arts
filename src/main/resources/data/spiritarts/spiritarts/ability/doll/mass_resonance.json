@@ -3,5 +3,9 @@
   "se_cost": 0,
   "cooldown_ticks": 0,
   "icon": "spiritarts:icon/ability/mass_resonance",
-  "params": { "se_cost_fraction": 0.8, "backlash_pct_per_hp": 4 }
+  "params": {
+    "se_cost_fraction": 0.8,
+    "backlash_pct_per_hp": 4
+  },
+  "requires_offhand": "spiritarts:straw_doll"
 }
