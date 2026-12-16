@@ -49,11 +49,12 @@ public final class TechniqueManager {
                 player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.4f, 1.6f);
             }
             case ACTIVATE -> {
-                if (data.burnoutTicks() > 0) deny(player); // Burnout: the technique is overheated
+                if (data.burnoutTicks() > 0 || data.strained()) deny(player); // Burnout / Strained // Burnout: the technique is overheated
                 else activate(player, data, technique.ability(data.selectedAbility()));
             }
             case ULTIMATE -> {
-                if (technique.dome() != null) DomeCasting.press(player);
+                if (data.strained()) deny(player);
+                else if (technique.dome() != null) DomeCasting.press(player);
                 else if (!data.domeUnlocked() || data.burnoutTicks() > 0) deny(player);
                 else activate(player, data, technique.ultimateAbility());
             }
@@ -71,7 +72,8 @@ public final class TechniqueManager {
             deny(player);
             return;
         }
-        float cost = ability.definition().seCost();
+        float cost = seCost(ability, player);
+        float strain = strainGain(ability, player);
         boolean free = player.isCreative();
         if (!free && data.currentSe() < cost) { // the HUD pips show the shortfall
             deny(player);
@@ -80,6 +82,7 @@ public final class TechniqueManager {
         if (!fire(ability, player, data)) return;
 
         if (!free) data.setCurrentSe(data.currentSe() - cost);
+        if (strain > 0) dev.spiritarts.ability.spatial.Strain.add(player, strain);
         if (ability.isToggle()) {
             SpiritToggles.set(data, ability.id(), true);
             data.rememberToggle(ability);
@@ -93,6 +96,7 @@ public final class TechniqueManager {
     public static void tickPlayer(ServerPlayerEntity player, SpiritData data) {
         data.tickCooldowns();
         data.tickBurnout();
+        dev.spiritarts.ability.spatial.Strain.tick(player, data);
         if (data.activeToggles().isEmpty()) return;
         reconcileToggles(player, data, SpiritDefinitions.current());
 
@@ -164,6 +168,14 @@ public final class TechniqueManager {
     }
 
     // ---- generic capture helpers ----
+    private static <P> float seCost(ResolvedAbility<P> a, ServerPlayerEntity player) {
+        return a.type().behavior().seCost(player, a);
+    }
+
+    private static <P> float strainGain(ResolvedAbility<P> a, ServerPlayerEntity player) {
+        return a.type().behavior().strainGain(player, a);
+    }
+
     private static <P> boolean fire(ResolvedAbility<P> a, ServerPlayerEntity player, SpiritData data) {
         return a.type().behavior().activate(player, data, a);
     }

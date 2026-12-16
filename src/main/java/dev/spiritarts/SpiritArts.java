@@ -1,6 +1,6 @@
 package dev.spiritarts;
 
-import dev.spiritarts.ability.spatial.InfinityBarrierBehavior;
+import dev.spiritarts.ability.spatial.InfinityField;
 import dev.spiritarts.ability.spatial.SpatialAbilities;
 import dev.spiritarts.command.SpiritCommand;
 import dev.spiritarts.config.SpiritServerConfig;
@@ -110,6 +110,7 @@ public final class SpiritArts implements ModInitializer {
             DomeManager.closeAll(server, CloseReason.SERVER_STOP);
             DomeProtection.restoreAll(server);
         });
+        ServerTickEvents.END_SERVER_TICK.register(InfinityField::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeViews::tick);
@@ -149,6 +150,7 @@ public final class SpiritArts implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             dev.spiritarts.ability.doll.Resonance.forget(handler.player.getUuid());
+            InfinityField.releaseAll(handler.player);
             DomeManager.closeFor(handler.player, CloseReason.Event.DISCONNECTED); // Burnout is kept for when they return
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);
@@ -161,10 +163,13 @@ public final class SpiritArts implements ModInitializer {
             PickerManager.openIfNeeded(newPlayer);
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (entity instanceof ServerPlayerEntity player) TechniqueManager.disableAllToggles(player, true);
+            if (entity instanceof ServerPlayerEntity player) {
+                TechniqueManager.disableAllToggles(player, true);
+                InfinityField.releaseAll(player);
+            }
         });
 
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityBarrierBehavior::allowDamage);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityField::allowDamage);
         registerPickerLocks();
 
         CommandRegistrationCallback.EVENT.register(SpiritCommand::register);

@@ -76,6 +76,7 @@ public final class SpiritEnergy {
                 d.reinforcementActive(), zone == null ? 0 : zone.getDuration(), cooldowns, activeMask,
                 (byte) dome.ordinal(), d.burnoutTicks(), SpiritServerConfig.current().burnoutTicks(),
                 active.map(ActiveDome::ticksLeft).orElse(0),
-                active.map(a -> a.definition().maxDurationTicks()).orElse(1)));
+                active.map(a -> a.definition().maxDurationTicks()).orElse(1),
+                d.strain().strain(), d.strain().strainedTicks()));
     }
 }

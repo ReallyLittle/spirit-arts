@@ -1,5 +1,7 @@
 package dev.spiritarts.energy;
 
+import dev.spiritarts.ability.spatial.StrainRules;
+
 import org.jetbrains.annotations.Nullable;
 import dev.spiritarts.ability.ResolvedAbility;
 import dev.spiritarts.data.SpiritDefinitions;
@@ -31,8 +33,14 @@ public final class SpiritData {
             Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("cooldowns", Map.of())
                     .forGetter(d -> d.cooldowns),
             Codec.BOOL.optionalFieldOf("dome_unlocked", false).forGetter(SpiritData::domeUnlocked),
-            Codec.INT.optionalFieldOf("burnout_ticks", 0).forGetter(SpiritData::burnoutTicks)
-    ).apply(i, SpiritData::new));
+            Codec.INT.optionalFieldOf("burnout_ticks", 0).forGetter(SpiritData::burnoutTicks),
+            Codec.FLOAT.optionalFieldOf("strain", 0f).forGetter(d -> d.strain.strain()),
+            Codec.INT.optionalFieldOf("strained_ticks", 0).forGetter(d -> d.strain.strainedTicks())
+    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained) -> {
+        SpiritData d = new SpiritData(se, max, tech, sel, cds, dome, burn);
+        d.setStrain(new StrainRules.State(strain, 0, strained));
+        return d;
+    }));
 
     private float currentSe;
     private float maxSe;
@@ -43,6 +51,8 @@ public final class SpiritData {
     private boolean domeUnlocked;
     /** Ticks left before the technique works again after a dome. Persisted, so relogging doesn't clear it. */
     private int burnoutTicks;
+    /** Spatial Manipulation's Strain meter. Persisted, so relogging doesn't clear being Strained. */
+    private StrainRules.State strain = new StrainRules.State(0f, 0, 0);
 
     // ---- runtime-only state ----
     private boolean reinforceRequested;
@@ -113,6 +123,10 @@ public final class SpiritData {
     public int burnoutTicks() { return burnoutTicks; }
     public void setBurnoutTicks(int ticks) { this.burnoutTicks = Math.max(0, ticks); }
     public void tickBurnout() { if (burnoutTicks > 0) burnoutTicks--; }
+
+    public StrainRules.State strain() { return strain; }
+    public void setStrain(StrainRules.State s) { this.strain = s; }
+    public boolean strained() { return StrainRules.strained(strain); }
 
     public boolean isToggleActive(Identifier abilityId) { return activeToggles.contains(abilityId); }
     public Set<Identifier> activeToggles() { return Collections.unmodifiableSet(activeToggles); }

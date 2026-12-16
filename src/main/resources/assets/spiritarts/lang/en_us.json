@@ -155,5 +155,12 @@
   "message.spiritarts.doll.interrupted": "Your focus broke.",
   "message.spiritarts.doll.pinned": "%s is pinned to your doll.",
   "alert.spiritarts.resonates": "Resonates",
-  "screen.spiritarts.doll.hint": "Drag to turn it · Scroll to zoom · Click to drive the nail in"
+  "screen.spiritarts.doll.hint": "Drag to turn it · Scroll to zoom · Click to drive the nail in",
+  "subtitles.spiritarts.strain_crack": "Mind strains",
+  "subtitles.spiritarts.infinity_thud": "Infinity stops a blow",
+  "subtitles.spiritarts.red_fire": "Red fires",
+  "subtitles.spiritarts.red_burst": "Red bursts",
+  "subtitles.spiritarts.purple_charge": "Hollow Purple charges",
+  "subtitles.spiritarts.purple_fire": "Hollow Purple fires",
+  "subtitles.spiritarts.blue_dash": "Blue pulls"
 }

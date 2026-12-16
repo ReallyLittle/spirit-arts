@@ -12,10 +12,6 @@ public final class SpatialAbilities {
             SpiritArts.id("repulse"), RepulseParams.CODEC, new RepulseBehavior(), RepulseParams::placeholders));
     public static final AbilityType<AttractParams> ATTRACT = AbilityTypes.register(new AbilityType<>(
             SpiritArts.id("attract"), AttractParams.CODEC, new AttractBehavior(), AttractParams::placeholders));
-    public static final AbilityType<InfinityBarrierParams> INFINITY_BARRIER = AbilityTypes.register(new AbilityType<>(
-            SpiritArts.id("infinity_barrier"), InfinityBarrierParams.CODEC, new InfinityBarrierBehavior(),
-            InfinityBarrierParams::placeholders));
-
     /** Forces class loading (idempotent). */
     public static void init() {}
 }

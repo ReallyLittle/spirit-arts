@@ -42,6 +42,9 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(DomeViewPayload.ID, (payload, context) -> ClientDomes.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(GambleSpinPayload.ID, (payload, context) -> ClientGamble.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.InfinityHoldersPayload.ID, (payload, context) ->
+                ClientInfinity.set(payload.entityIds()));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ClientInfinity::tick);
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.OpenDollPayload.ID, (payload, context) ->
                 context.client().setScreen(new dev.spiritarts.client.screen.DollScreen(payload.targets(), payload.mass())));
         ClientTickEvents.END_CLIENT_TICK.register(ClientGamble::tick);

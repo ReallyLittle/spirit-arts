@@ -18,6 +18,13 @@ public final class ModSounds {
     public static final SoundEvent GAMBLE_SPIN = register("gamble_spin");
     public static final SoundEvent GAMBLE_REACH = register("gamble_reach");
     public static final SoundEvent JACKPOT = register("jackpot");
+    public static final SoundEvent STRAIN_CRACK = register("strain_crack");
+    public static final SoundEvent INFINITY_THUD = register("infinity_thud");
+    public static final SoundEvent RED_FIRE = register("red_fire");
+    public static final SoundEvent RED_BURST = register("red_burst");
+    public static final SoundEvent PURPLE_CHARGE = register("purple_charge");
+    public static final SoundEvent PURPLE_FIRE = register("purple_fire");
+    public static final SoundEvent BLUE_DASH = register("blue_dash");
     public static final SoundEvent FEVER_MUSIC = register("fever_music");
     public static final SoundEvent SHUTTER_SLAM = register("shutter_slam");
     public static final SoundEvent TRAIN_RUSH = register("train_rush");

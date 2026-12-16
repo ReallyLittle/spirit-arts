@@ -295,5 +295,100 @@
         "type": "event"
       }
     ]
+  },
+  "strain_crack": {
+    "subtitle": "subtitles.spiritarts.strain_crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "infinity_thud": {
+    "subtitle": "subtitles.spiritarts.infinity_thud",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "type": "event",
+        "pitch": 1.8
+      }
+    ]
+  },
+  "red_fire": {
+    "subtitle": "subtitles.spiritarts.red_fire",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "red_burst": {
+    "subtitle": "subtitles.spiritarts.red_burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:entity.wither.break_block",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "purple_charge": {
+    "subtitle": "subtitles.spiritarts.purple_charge",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.portal.trigger",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "purple_fire": {
+    "subtitle": "subtitles.spiritarts.purple_fire",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "blue_dash": {
+    "subtitle": "subtitles.spiritarts.blue_dash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
   }
 }

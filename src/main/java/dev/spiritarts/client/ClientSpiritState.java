@@ -17,6 +17,8 @@ public final class ClientSpiritState {
     public static boolean reinforcing;
     public static int zoneTicks;
     public static int[] cooldowns = new int[3];
+    public static float strain;
+    public static int strainedTicks;
     public static int activeMask;
 
     /** What the HUD dome slot shows. */
@@ -41,6 +43,8 @@ public final class ClientSpiritState {
         burnoutTotal = Math.max(1, p.burnoutTotal());
         domeTicksLeft = p.domeTicksLeft();
         domeTotal = Math.max(1, p.domeTotal());
+        strain = p.strain();
+        strainedTicks = p.strainedTicks();
     }
 
     public static int cooldown(int index) {

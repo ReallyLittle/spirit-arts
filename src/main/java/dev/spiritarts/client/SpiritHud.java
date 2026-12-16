@@ -54,6 +54,7 @@ public final class SpiritHud {
                 air, mountRows, !statusBars || mountRows > 0);
 
         drawPips(ctx, l, player.age);
+        dev.spiritarts.client.hud.StrainBar.draw(ctx, l.pipsX(), l.pipsY() - 3, HudLayout.PIPS_W, player.age); // in the 4 px gap above the pips
         ClientInfo.Technique technique = ClientDefinitions.technique(ClientSpiritState.techniqueId);
         if (technique == null) return;
         drawSlots(ctx, l, technique, player.age);

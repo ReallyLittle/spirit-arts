@@ -10,15 +10,21 @@ import net.minecraft.util.Identifier;
  * ability type's own params codec.
  */
 public record AbilityDefinition(Identifier type, float seCost, int cooldownTicks, float drainPerTick, Identifier icon,
-                                JsonObject params) {
+                                JsonObject params, float strain) {
     public static final Codec<AbilityDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Identifier.CODEC.fieldOf("type").forGetter(AbilityDefinition::type),
             Codec.floatRange(0f, Float.MAX_VALUE).fieldOf("se_cost").forGetter(AbilityDefinition::seCost),
             Codec.intRange(0, Integer.MAX_VALUE).fieldOf("cooldown_ticks").forGetter(AbilityDefinition::cooldownTicks),
             Codec.floatRange(0f, Float.MAX_VALUE).optionalFieldOf("drain_per_tick", 0f).forGetter(AbilityDefinition::drainPerTick),
             Identifier.CODEC.fieldOf("icon").forGetter(AbilityDefinition::icon),
-            JsonCodecs.JSON_OBJECT.optionalFieldOf("params", new JsonObject()).forGetter(AbilityDefinition::params)
+            JsonCodecs.JSON_OBJECT.optionalFieldOf("params", new JsonObject()).forGetter(AbilityDefinition::params),
+            Codec.floatRange(0f, Float.MAX_VALUE).optionalFieldOf("strain", 0f).forGetter(AbilityDefinition::strain)
     ).apply(i, AbilityDefinition::new));
+
+    /** Without Strain (most techniques). */
+    public AbilityDefinition(Identifier type, float seCost, int cooldownTicks, float drainPerTick, Identifier icon, JsonObject params) {
+        this(type, seCost, cooldownTicks, drainPerTick, icon, params, 0f);
+    }
 
     public boolean isToggle() {
         return drainPerTick > 0f;
