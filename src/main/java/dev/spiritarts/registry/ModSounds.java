@@ -18,6 +18,9 @@ public final class ModSounds {
     public static final SoundEvent GAMBLE_SPIN = register("gamble_spin");
     public static final SoundEvent GAMBLE_REACH = register("gamble_reach");
     public static final SoundEvent JACKPOT = register("jackpot");
+    public static final SoundEvent WHEEL_TURN = register("wheel_turn");
+    public static final SoundEvent MANIFEST = register("manifest");
+    public static final SoundEvent SWORD_SLASH = register("sword_slash");
     public static final SoundEvent STRAIN_CRACK = register("strain_crack");
     public static final SoundEvent INFINITY_THUD = register("infinity_thud");
     public static final SoundEvent RED_FIRE = register("red_fire");

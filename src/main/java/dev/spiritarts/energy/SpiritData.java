@@ -1,6 +1,7 @@
 package dev.spiritarts.energy;
 
 import dev.spiritarts.ability.spatial.StrainRules;
+import dev.spiritarts.adapt.AdaptationRules;
 
 import org.jetbrains.annotations.Nullable;
 import dev.spiritarts.ability.ResolvedAbility;
@@ -35,10 +36,14 @@ public final class SpiritData {
             Codec.BOOL.optionalFieldOf("dome_unlocked", false).forGetter(SpiritData::domeUnlocked),
             Codec.INT.optionalFieldOf("burnout_ticks", 0).forGetter(SpiritData::burnoutTicks),
             Codec.FLOAT.optionalFieldOf("strain", 0f).forGetter(d -> d.strain.strain()),
-            Codec.INT.optionalFieldOf("strained_ticks", 0).forGetter(d -> d.strain.strainedTicks())
-    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained) -> {
+            Codec.INT.optionalFieldOf("strained_ticks", 0).forGetter(d -> d.strain.strainedTicks()),
+            AdaptationSave.CODEC.listOf().optionalFieldOf("adaptations", java.util.List.of()).forGetter(d -> AdaptationSave.of(d.wheel)),
+            Codec.INT.optionalFieldOf("wheel_turns", 0).forGetter(d -> d.wheel.turns())
+    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns) -> {
         SpiritData d = new SpiritData(se, max, tech, sel, cds, dome, burn);
         d.setStrain(new StrainRules.State(strain, 0, strained));
+        for (AdaptationSave a : adaptations) d.wheel.restore(a.key(), a.notches(), a.locked());
+        d.wheel.setTurns(turns);
         return d;
     }));
 
@@ -53,6 +58,23 @@ public final class SpiritData {
     private int burnoutTicks;
     /** Spatial Manipulation's Strain meter. Persisted, so relogging doesn't clear being Strained. */
     private StrainRules.State strain = new StrainRules.State(0f, 0, 0);
+    /** Mahoraga's wheel: adaptations, persisted. */
+    private final AdaptationRules.Wheel wheel = new AdaptationRules.Wheel();
+
+    /** A saved adaptation. */
+    public record AdaptationSave(String key, int notches, boolean locked) {
+        static final Codec<AdaptationSave> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("key").forGetter(AdaptationSave::key),
+                Codec.INT.fieldOf("notches").forGetter(AdaptationSave::notches),
+                Codec.BOOL.optionalFieldOf("locked", false).forGetter(AdaptationSave::locked)
+        ).apply(i, AdaptationSave::new));
+
+        static java.util.List<AdaptationSave> of(AdaptationRules.Wheel w) {
+            java.util.List<AdaptationSave> out = new java.util.ArrayList<>();
+            w.entries().forEach((k, e) -> out.add(new AdaptationSave(k, e.notches(), e.locked())));
+            return out;
+        }
+    }
 
     // ---- runtime-only state ----
     private boolean reinforceRequested;
@@ -124,6 +146,7 @@ public final class SpiritData {
     public void setBurnoutTicks(int ticks) { this.burnoutTicks = Math.max(0, ticks); }
     public void tickBurnout() { if (burnoutTicks > 0) burnoutTicks--; }
 
+    public AdaptationRules.Wheel wheel() { return wheel; }
     public StrainRules.State strain() { return strain; }
     public void setStrain(StrainRules.State s) { this.strain = s; }
     public boolean strained() { return StrainRules.strained(strain); }

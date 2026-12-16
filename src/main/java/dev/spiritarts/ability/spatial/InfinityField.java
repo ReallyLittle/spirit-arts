@@ -89,6 +89,9 @@ public final class InfinityField {
                 boolean approaching = v.dotProduct(center.subtract(p.getPos())) > 0;
                 boolean entering = d <= FIELD || center.distanceTo(p.getPos().add(v)) <= FIELD;
                 if (!approaching || !entering) continue;
+                if (p.getOwner() instanceof ServerPlayerEntity shooter) {
+                    dev.spiritarts.adapt.Adaptation.expose(shooter, dev.spiritarts.adapt.AdaptationRules.INFINITY);
+                }
                 h = new Held(p.hasNoGravity(), v);
                 held.put(p, h);
                 p.setNoGravity(true);
@@ -134,6 +137,8 @@ public final class InfinityField {
     /** Whether this attacker gets through Infinity: Simple Domain up, or it owns a dome whose sure-hit reaches us. */
     static boolean pierces(Entity attacker, ServerPlayerEntity holder) {
         if (attacker instanceof ServerPlayerEntity sp) {
+            // Mahoraga's wheel, fully adapted to Infinity, cuts straight through it.
+            if (dev.spiritarts.adapt.Adaptation.adapted(sp, dev.spiritarts.adapt.AdaptationRules.INFINITY)) return true;
             if (SimpleDomain.isRaised(sp)) return true;
             for (ActiveDome d : DomeManager.all()) {
                 if (d.owner().equals(sp.getUuid()) && DomeManager.sureHitReaches(d, holder)) return true;
@@ -160,6 +165,9 @@ public final class InfinityField {
         if (!InfinityRules.blocks(kind, simple, data.strained(), se, amount)) return true;
 
         if (!holder.isCreative()) data.setCurrentSe(data.currentSe() - InfinityRules.stopCost(amount));
+        if (attacker instanceof ServerPlayerEntity sp) {
+            dev.spiritarts.adapt.Adaptation.expose(sp, dev.spiritarts.adapt.AdaptationRules.INFINITY);
+        }
         Strain.add(holder, StrainRules.INFINITY_STOP);
         Entity from = source.getSource() != null ? source.getSource() : attacker;
         Vec3d c = center(holder);

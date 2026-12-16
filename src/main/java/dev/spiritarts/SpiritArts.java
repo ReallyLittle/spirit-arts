@@ -111,6 +111,7 @@ public final class SpiritArts implements ModInitializer {
             DomeProtection.restoreAll(server);
         });
         ServerTickEvents.END_SERVER_TICK.register(InfinityField::tick);
+        ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.adapt.Adaptation::tick);
         ServerTickEvents.END_SERVER_TICK.register(dev.spiritarts.ability.spatial.PurpleBehavior::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeManager::tick);
         ServerTickEvents.END_SERVER_TICK.register(DomeCasting::tick);
@@ -152,6 +153,7 @@ public final class SpiritArts implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             dev.spiritarts.ability.doll.Resonance.forget(handler.player.getUuid());
             InfinityField.releaseAll(handler.player);
+            dev.spiritarts.adapt.Adaptation.forget(handler.player);
             dev.spiritarts.ability.spatial.PurpleBehavior.forget(handler.player);
             DomeManager.closeFor(handler.player, CloseReason.Event.DISCONNECTED); // Burnout is kept for when they return
             TechniqueManager.disableAllToggles(handler.player, false);
@@ -168,9 +170,11 @@ public final class SpiritArts implements ModInitializer {
             if (entity instanceof ServerPlayerEntity player) {
                 TechniqueManager.disableAllToggles(player, true);
                 InfinityField.releaseAll(player);
+                dev.spiritarts.adapt.Adaptation.onDeath(player);
             }
         });
 
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(dev.spiritarts.adapt.Adaptation::allowDamage);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(InfinityField::allowDamage);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(dev.spiritarts.ability.spatial.AttractBehavior::allowFall);
         registerPickerLocks();
@@ -186,6 +190,7 @@ public final class SpiritArts implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             dev.spiritarts.ability.doll.Resonance.onDamaged(entity);
             dev.spiritarts.ability.spatial.PurpleBehavior.onDamaged(entity);
+            dev.spiritarts.adapt.Adaptation.afterDamage(entity, source, taken);
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> lock(player));
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> lock(player));

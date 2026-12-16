@@ -162,5 +162,8 @@
   "ability.spiritarts.spatial.red.desc": "Fires a red point of repulsion where you're looking. It flies up to {range} blocks and bursts on the first thing it hits, dealing {damage} damage to everyone within {burst_radius} blocks and blasting them away. Every projectile your Infinity has frozen is flung straight back the way it came.",
   "ability.spiritarts.spatial.red.summary": "Blast them away, and send their arrows back.",
   "ability.spiritarts.spatial.hollow_purple.desc": "Bring Blue and Red together for {charge} seconds — you're slowed, and any hit breaks it with the cost already spent. Then release imaginary mass: a {width}-block-wide sphere that travels {length} blocks in a straight line, erasing blocks and dealing {damage} damage to everything it touches. Nothing stops it, not even Infinity. It never erases bedrock or containers; a dome's wall takes the damage instead.",
-  "ability.spiritarts.spatial.hollow_purple.summary": "Erase everything in a straight line."
+  "ability.spiritarts.spatial.hollow_purple.summary": "Erase everything in a straight line.",
+  "subtitles.spiritarts.wheel_turn": "Wheel turns",
+  "subtitles.spiritarts.manifest": "Wheel manifests",
+  "subtitles.spiritarts.sword_slash": "Blade sweeps"
 }

@@ -390,5 +390,50 @@
         "pitch": 0.7
       }
     ]
+  },
+  "wheel_turn": {
+    "subtitle": "subtitles.spiritarts.wheel_turn",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "manifest": {
+    "subtitle": "subtitles.spiritarts.manifest",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity.warden.emerge",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "sword_slash": {
+    "subtitle": "subtitles.spiritarts.sword_slash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item.trident.riptide_1",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
   }
 }

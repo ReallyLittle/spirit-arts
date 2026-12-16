@@ -16,4 +16,11 @@ public abstract class LivingEntityMixin {
         if (self.getWorld().isClient) return;
         cir.setReturnValue(CombatHooks.modifyIncomingDamage(self, source, cir.getReturnValueF()));
     }
+
+    /** Mahoraga's wheel: harmful effects you're fully adapted to can't be applied. */
+    @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
+    private void spiritarts$adapted(net.minecraft.entity.effect.StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!self.getWorld().isClient && !dev.spiritarts.adapt.Adaptation.canHaveEffect(self, effect)) cir.setReturnValue(false);
+    }
 }

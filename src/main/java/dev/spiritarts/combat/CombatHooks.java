@@ -26,6 +26,7 @@ public final class CombatHooks {
         if (victim instanceof PlayerEntity target && SpiritEnergy.get(target).reinforcementActive()) {
             result = Reinforcement.reduceIncoming(result);
         }
+        result = dev.spiritarts.adapt.Adaptation.modifyIncoming(victim, source, result);
         return result;
     }
 }
