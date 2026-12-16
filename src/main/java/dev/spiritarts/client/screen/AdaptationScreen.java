@@ -30,7 +30,9 @@ public class AdaptationScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
         int x = left(), y = top();
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, y - 24, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, y - 36, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.spiritarts.adaptations.mastery",
+                list.mastery(), AdaptationRules.MASTERY_MAX), width / 2, y - 24, 0xF2C744);
         Text hint = Text.translatable(list.lockMode() ? "screen.spiritarts.adaptations.lock_hint" : "screen.spiritarts.adaptations.hint");
         ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, y - 12, 0xA0A0A0);
         if (list.rows().isEmpty()) {

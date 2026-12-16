@@ -4,6 +4,7 @@ import dev.spiritarts.SpiritArts;
 import dev.spiritarts.ability.AbilityType;
 import dev.spiritarts.ability.AbilityTypes;
 import dev.spiritarts.adapt.Adaptation;
+import dev.spiritarts.adapt.AdaptationRules;
 import dev.spiritarts.combat.Targeting;
 import dev.spiritarts.config.SpiritServerConfig;
 import dev.spiritarts.dome.DomeCost;
@@ -39,9 +40,13 @@ public final class WheelAbilities {
     public static final AbilityType<WheelParams.Strength> STRENGTH = AbilityTypes.register(new AbilityType<>(
             SpiritArts.id("mahoraga_strength"), WheelParams.Strength.CODEC, (caster, data, a) -> {
                 WheelParams.Strength p = a.params();
-                caster.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, p.durationTicks(), p.haste() - 1, false, true, true));
-                caster.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, p.durationTicks(), p.strength() - 1, false, true, true));
-                Adaptation.startStrength(caster, p.durationTicks(), p.reach());
+                int m = Adaptation.mastery(caster);
+                float g = AdaptationRules.growth(m);
+                int ticks = Math.round(AdaptationRules.scaled(p.durationTicks(), 1f / 3, m));
+                int haste = 1 + Math.round((p.haste() - 1) * g), strength = 1 + Math.round((p.strength() - 1) * g);
+                caster.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, ticks, haste - 1, false, true, true));
+                caster.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, ticks, strength - 1, false, true, true));
+                Adaptation.startStrength(caster, ticks, p.reach() * g);
                 caster.getServerWorld().playSound(null, caster.getBlockPos(), ModSounds.WHEEL_TURN, SoundCategory.PLAYERS, 1f, 0.7f);
                 return true;
             }, WheelParams.Strength::placeholders));
@@ -60,7 +65,9 @@ public final class WheelAbilities {
                     data.setCurrentSe(cost.seAfter());
                     if (cost.healthLoss() > 0) caster.damage(caster.getServerWorld().getDamageSources().magic(), cost.healthLoss());
                 }
-                Adaptation.startManifestation(caster, p.durationTicks());
+                int m = Adaptation.mastery(caster);
+                Adaptation.startManifestation(caster, Math.round(AdaptationRules.scaled(p.durationTicks(), 1f / 3, m)),
+                        AdaptationRules.scaled(1f - p.damageTaken(), 0.25f, m));
                 ServerWorld w = caster.getServerWorld();
                 w.playSound(null, caster.getBlockPos(), ModSounds.MANIFEST, SoundCategory.PLAYERS, 1.5f, 1f);
                 w.spawnParticles(ParticleTypes.END_ROD, caster.getX(), caster.getY() + caster.getHeight() + 0.6, caster.getZ(), 40, 0.6, 0.6, 0.6, 0.08);
@@ -77,6 +84,9 @@ public final class WheelAbilities {
 
     static void slash(ServerPlayerEntity caster, WheelParams.Sword p) {
         ServerWorld w = caster.getServerWorld();
+        int mastery = Adaptation.mastery(caster);
+        float damage = AdaptationRules.scaled(p.damage(), 0.25f, mastery);
+        int maxBlocks = Math.round(AdaptationRules.scaled(p.maxBlocks(), 0.1f, mastery));
         Vec3d eye = caster.getPos();
         Vec3d look = caster.getRotationVector().multiply(1, 0, 1);
         look = look.lengthSquared() < 1e-6 ? new Vec3d(0, 0, 1) : look.normalize();
@@ -91,14 +101,14 @@ public final class WheelAbilities {
         Box box = caster.getBoundingBox().expand(p.range(), 1.5, p.range());
         for (Entity e : w.getOtherEntities(caster, box, e -> Targeting.isValidTarget(caster, e))) {
             if (!(e instanceof LivingEntity le) || !inArc(look, eye, e.getPos(), p.range() + e.getWidth() / 2, cosHalf)) continue;
-            float dmg = le.getType().isIn(EntityTypeTags.UNDEAD) ? p.damage() * p.undeadMultiplier() : p.damage();
+            float dmg = le.getType().isIn(EntityTypeTags.UNDEAD) ? damage * p.undeadMultiplier() : damage;
             le.damage(w.getDamageSources().playerAttack(caster), dmg);
         }
         if (!SpiritServerConfig.current().abilitiesBreakBlocks()) return;
         int r = (int) Math.ceil(p.range()), broken = 0;
         BlockPos base = caster.getBlockPos();
         for (BlockPos pos : BlockPos.iterate(base.add(-r, 0, -r), base.add(r, 3, r))) {
-            if (broken >= p.maxBlocks()) break;
+            if (broken >= maxBlocks) break;
             if (!inArc(look, eye, Vec3d.ofBottomCenter(pos), p.range(), cosHalf)) continue;
             BlockState s = w.getBlockState(pos);
             if (s.isAir() || !cuttable(s)) continue;

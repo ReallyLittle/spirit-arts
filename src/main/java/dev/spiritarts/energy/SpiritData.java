@@ -38,12 +38,14 @@ public final class SpiritData {
             Codec.FLOAT.optionalFieldOf("strain", 0f).forGetter(d -> d.strain.strain()),
             Codec.INT.optionalFieldOf("strained_ticks", 0).forGetter(d -> d.strain.strainedTicks()),
             AdaptationSave.CODEC.listOf().optionalFieldOf("adaptations", java.util.List.of()).forGetter(d -> AdaptationSave.of(d.wheel)),
-            Codec.INT.optionalFieldOf("wheel_turns", 0).forGetter(d -> d.wheel.turns())
-    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns) -> {
+            Codec.INT.optionalFieldOf("wheel_turns", 0).forGetter(d -> d.wheel.turns()),
+            Codec.STRING.listOf().optionalFieldOf("wheel_mastered", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.wheel.mastered()))
+    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns, mastered) -> {
         SpiritData d = new SpiritData(se, max, tech, sel, cds, dome, burn);
         d.setStrain(new StrainRules.State(strain, 0, strained));
         for (AdaptationSave a : adaptations) d.wheel.restore(a.key(), a.notches(), a.locked());
         d.wheel.setTurns(turns);
+        mastered.forEach(d.wheel::markMastered);
         return d;
     }));
 

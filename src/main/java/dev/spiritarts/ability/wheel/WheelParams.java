@@ -29,7 +29,7 @@ public final class WheelParams {
         ).apply(i, Strength::new));
 
         public static Map<String, String> placeholders(Strength p) {
-            return Map.of("seconds", NumberText.of(p.durationTicks / 20.0), "haste", NumberText.of(p.haste),
+            return Map.of("seconds", NumberText.of(p.durationTicks / 20.0), "early_seconds", NumberText.of(Math.round(p.durationTicks / 60.0)), "haste", NumberText.of(p.haste),
                     "strength", NumberText.of(p.strength), "reach", NumberText.of(p.reach));
         }
     }
@@ -45,7 +45,7 @@ public final class WheelParams {
 
         public static Map<String, String> placeholders(Sword p) {
             return Map.of("range", NumberText.of(p.range), "arc", NumberText.of(p.arcDegrees),
-                    "damage", NumberText.of(p.damage), "undead", NumberText.of(p.undeadMultiplier));
+                    "damage", NumberText.of(p.damage), "early_damage", NumberText.of(p.damage * 0.25f), "undead", NumberText.of(p.undeadMultiplier));
         }
     }
 
@@ -59,8 +59,8 @@ public final class WheelParams {
 
         public static Map<String, String> placeholders(Manifestation p) {
             return Map.of("seconds", NumberText.of(p.durationTicks / 20.0),
-                    "turn", NumberText.of(AdaptationRules.FAST_INTERVAL / 20.0),
-                    "normal_turn", NumberText.of(AdaptationRules.INTERVAL / 20.0),
+                    "early_seconds", NumberText.of(Math.round(p.durationTicks / 20.0 / 3)),
+                    "early_less", NumberText.of(Math.round((1 - p.damageTaken) * 25)),
                     "less", NumberText.of(Math.round((1 - p.damageTaken) * 100)),
                     "percent", NumberText.of(p.seCostFraction * 100), "backlash", NumberText.of(p.backlashPctPerHp));
         }

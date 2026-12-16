@@ -40,6 +40,8 @@ public final class Adaptation {
     /** Server tick at which Full Manifestation ends, per player. */
     private static final Map<UUID, Integer> MANIFEST_UNTIL = new HashMap<>();
     private static final Map<UUID, Integer> SENT_TURNS = new HashMap<>();
+    /** Share of damage Full Manifestation takes off, fixed when it starts. */
+    private static final Map<UUID, Float> MANIFEST_SHIELD = new HashMap<>();
 
     public static boolean has(ServerPlayerEntity p) { return TECHNIQUE.equals(SpiritEnergy.get(p).techniqueId()); }
 
@@ -71,15 +73,18 @@ public final class Adaptation {
         return until != null && p.getServer().getTicks() < until;
     }
 
-    public static void startManifestation(ServerPlayerEntity p, int ticks) {
+    public static void startManifestation(ServerPlayerEntity p, int ticks, float shield) {
         MANIFEST_UNTIL.put(p.getUuid(), p.getServer().getTicks() + ticks);
+        MANIFEST_SHIELD.put(p.getUuid(), shield);
     }
 
     /** CombatHooks: less damage per notch, and less during Full Manifestation. */
     public static float modifyIncoming(LivingEntity victim, DamageSource source, float amount) {
         if (!(victim instanceof ServerPlayerEntity p) || !has(p)) return amount;
-        float m = AdaptationRules.multiplier(wheel(p).notches(keyOf(source)));
-        if (manifesting(p)) m *= 0.6f;
+        Wheel w = wheel(p);
+        float m = AdaptationRules.multiplier(w.notches(keyOf(source)), w.mastery());
+        Float shield = MANIFEST_SHIELD.get(p.getUuid());
+        if (shield != null && manifesting(p)) m *= 1f - shield;
         return amount * m;
     }
 
@@ -138,8 +143,9 @@ public final class Adaptation {
                 d.setBurnoutTicks(SpiritServerConfig.current().burnoutTicks());
                 SpiritEnergy.sync(p);
             }
-            int interval = manifesting(p) ? AdaptationRules.FAST_INTERVAL : AdaptationRules.INTERVAL;
-            if (w.tick(now, interval)) turned(p);
+            int masteryBefore = w.mastery();
+            if (w.tick(now, manifesting(p))) turned(p);
+            if (w.mastery() > masteryBefore) mastered(p, w.mastery());
             if (now % 20 == 0 || !Integer.valueOf(w.turns()).equals(SENT_TURNS.get(p.getUuid()))) sync(p, true);
         }
     }
@@ -157,9 +163,24 @@ public final class Adaptation {
 
     /** Force a Turn. */
     public static boolean force(ServerPlayerEntity p) {
-        if (!wheel(p).force(p.getServer().getTicks())) return false;
+        Wheel w = wheel(p);
+        int masteryBefore = w.mastery();
+        if (!w.force(p.getServer().getTicks())) return false;
         turned(p);
+        if (w.mastery() > masteryBefore) mastered(p, w.mastery());
         return true;
+    }
+
+    /** The wheel's mastery: different things ever fully adapted to. */
+    public static int mastery(ServerPlayerEntity p) { return wheel(p).mastery(); }
+
+    /** A brand-new full adaptation: the wheel itself gets better. */
+    private static void mastered(ServerPlayerEntity p, int mastery) {
+        p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                SoundCategory.PLAYERS, 0.6f, 0.8f);
+        p.sendMessage(net.minecraft.text.Text.translatable(mastery >= AdaptationRules.MASTERY_MAX
+                ? "message.spiritarts.wheel.mastered_max" : "message.spiritarts.wheel.mastered",
+                mastery, AdaptationRules.MASTERY_MAX).formatted(net.minecraft.util.Formatting.GOLD), false);
     }
 
     private static void turned(ServerPlayerEntity p) {
@@ -180,7 +201,7 @@ public final class Adaptation {
         java.util.List<dev.spiritarts.network.AdaptationListPayload.Row> rows = new java.util.ArrayList<>();
         for (String k : w.recent()) rows.add(new dev.spiritarts.network.AdaptationListPayload.Row(k, w.notches(k), w.locked(k)));
         String cur = w.current() == null ? "" : w.current();
-        ServerPlayNetworking.send(p, new dev.spiritarts.network.AdaptationListPayload(rows, cur, lockMode));
+        ServerPlayNetworking.send(p, new dev.spiritarts.network.AdaptationListPayload(rows, cur, lockMode, w.mastery()));
     }
 
     /** From the list: open it, or lock a key with a Wheel Seal held in either hand. */
