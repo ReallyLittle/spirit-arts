@@ -27,7 +27,7 @@ class DomeTextTest {
         assertFalse(filled.contains("{"), filled);
         assertTrue(filled.contains("18"));
         assertTrue(filled.contains("30 s"));
-        assertTrue(filled.contains("2.5 min"));
+        assertTrue(filled.contains("1.3 min"), "Sensory Void burns out for half the usual 2.5 min");
     }
 
     @Test void metaHasNoLeftoverPlaceholders() throws Exception {

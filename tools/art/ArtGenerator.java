@@ -36,6 +36,7 @@ public class ArtGenerator {
     static final int[] VIOLET = { c(0x24164F), c(0x40308F), c(0x6A5ACD), c(0xB9ADFF) };
     // Void black-purple
     static final int[] VOID = { c(0x0B0614), c(0x1D0F33), c(0x3A2066), c(0x8A4FFF) };
+    static final int[] PURPLE = { c(0x2A0A40), c(0x5A1C8A), c(0xA040E8), c(0xE6C2FF) };
     static final int[] CYAN = { c(0x0F3E52), c(0x1F7FA6), c(0x5CCDF0), c(0xD6F7FF) };
     static final int[] GREY = { c(0x262626), c(0x4A4A4A), c(0x767676), c(0xA8A8A8) };
 
@@ -434,43 +435,42 @@ public class ArtGenerator {
     }
 
     static Canvas iconRepulse() {
-        Canvas cv = new Canvas("repulse", 16, 16);
+        Canvas cv = new Canvas("red", 16, 16);
         for (int k = 0; k < 8; k++) {
             double ang = Math.PI / 4 * k;
             double from = k % 2 == 0 ? 4.0 : 4.2, to = k % 2 == 0 ? 7.0 : 6.0;
             for (double t = from; t <= to; t += 0.25) {
                 int x = (int) Math.floor(8 + Math.cos(ang) * t), y = (int) Math.floor(8 + Math.sin(ang) * t);
-                cv.set(x, y, t > to - 1 ? BLUE[1] : BLUE[2]);
+                cv.set(x, y, t > to - 1 ? RED[1] : RED[2]);
             }
         }
-        sphere(cv, 8, 8, 2.8, CYAN);
+        sphere(cv, 8, 8, 2.8, RED);
         cv.set(7, 7, c(0xFFFFFF));
         return cv.outline(OUTLINE);
     }
 
     static Canvas iconAttract() {
-        Canvas cv = new Canvas("attract", 16, 16);
+        Canvas cv = new Canvas("blue", 16, 16);
         for (int arm = 0; arm < 3; arm++) {
             for (double t = 0; t <= 1; t += 0.02) {
                 double ang = arm * 2 * Math.PI / 3 + t * 2.0;
                 double r = 5.9 - t * 2.4;
                 int x = (int) Math.floor(8 + Math.cos(ang) * r), y = (int) Math.floor(8 + Math.sin(ang) * r);
-                cv.set(x, y, t < 0.4 ? VOID[2] : VOID[3]);
+                cv.set(x, y, t < 0.4 ? BLUE[1] : BLUE[2]);
             }
         }
-        sphere(cv, 8, 8, 3.7, VOID);
-        cv.set(6, 6, c(0xC9A8FF));
+        sphere(cv, 8, 8, 3.7, BLUE);
+        cv.set(6, 6, c(0xFFFFFF));
         return cv.outline(OUTLINE);
     }
 
-    static Canvas iconInfinity() {
-        Canvas cv = new Canvas("infinity_barrier", 16, 16);
-        Shape outer = hex(8, 8, 7.2);
-        bevel(cv, outer, CYAN[0], CYAN[1], CYAN[3]);
-        Shape inner = hex(8, 8, 4.0);
-        bevel(cv, inner, CYAN[1], CYAN[2], CYAN[3]);
-        cv.set(7, 6, c(0xFFFFFF));
-        cv.set(8, 6, CYAN[3]);
+    /** Hollow Purple: a big purple sphere with a small blue and red orb fusing into it. */
+    static Canvas iconHollowPurple() {
+        Canvas cv = new Canvas("hollow_purple", 16, 16);
+        sphere(cv, 9, 9, 5.6, PURPLE);
+        sphere(cv, 3, 4, 2.2, BLUE);
+        sphere(cv, 13, 3, 2.2, RED);
+        cv.set(7, 7, c(0xFFFFFF));
         return cv.outline(OUTLINE);
     }
 
@@ -874,9 +874,9 @@ public class ArtGenerator {
 
         // Icons
         sprite("icon/technique/spatial_manipulation", iconSpatial());
-        sprite("icon/ability/repulse", iconRepulse());
-        sprite("icon/ability/attract", iconAttract());
-        sprite("icon/ability/infinity_barrier", iconInfinity());
+        sprite("icon/ability/red", iconRepulse());
+        sprite("icon/ability/blue", iconAttract());
+        sprite("icon/ability/hollow_purple", iconHollowPurple());
         sprite("icon/dome/sensory_void", iconSensoryVoid());
         sprite("icon/technique/fever_jackpot", iconFeverJackpot());
         sprite("icon/ability/shutter_strike", iconShutterStrike());

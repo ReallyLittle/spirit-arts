@@ -88,6 +88,9 @@ public final class DomeCasting {
                     dev.spiritarts.dome.gamble.GlassCannon.domeCost(t.dome().seCostFraction(), dev.spiritarts.dome.gamble.Fever.active(p)),
                     t.dome().backlashPctPerHp());
             data.setCurrentSe(cost.seAfter());
+            if (dev.spiritarts.ability.spatial.InfinityField.TECHNIQUE.equals(data.techniqueId())) {
+                dev.spiritarts.ability.spatial.Strain.add(p, dev.spiritarts.ability.spatial.StrainRules.DOME);
+            }
             if (cost.healthLoss() > 0) {
                 // Backlash: the missing energy is torn out of the body.
                 p.damage(p.getServerWorld().getDamageSources().magic(), cost.healthLoss());

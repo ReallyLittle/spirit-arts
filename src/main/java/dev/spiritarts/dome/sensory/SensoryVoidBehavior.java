@@ -19,6 +19,10 @@ import java.util.UUID;
  * fight — and it lingers after the dome ends, one second for every three spent inside.
  */
 public class SensoryVoidBehavior implements DomeBehavior<SensoryVoidParams> {
+    /** The technique repairs itself (canon: reverse cursed technique on the burnt-out brain): half the usual burnout. */
+    @Override
+    public int burnoutTicks(dev.spiritarts.dome.CloseReason reason, int base) { return base / 2; }
+
     @Override
     public void applySureHit(ActiveDome dome, LivingEntity victim, SensoryVoidParams p) {
         // Refreshed every tick; 3 ticks so it never flickers off between refreshes.

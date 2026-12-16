@@ -20,7 +20,9 @@ public final class DomeText {
         v.put("wall", NumberText.of(d.wallHp()));
         v.put("backlash", NumberText.of(d.backlashPctPerHp()));
         v.put("linger", duration(Linger.MAX_TICKS));
-        v.put("burnout", duration(burnoutTicks));
+        // Sensory Void repairs itself: half the usual burnout (SensoryVoidBehavior.burnoutTicks).
+        boolean halved = d.id().getPath().equals("sensory_void");
+        v.put("burnout", duration(halved ? burnoutTicks / 2 : burnoutTicks));
         v.put("key", key);
         return v;
     }

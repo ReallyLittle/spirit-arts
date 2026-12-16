@@ -7,10 +7,10 @@
   "max_duration_ticks": 600,
   "windup_ticks": 20,
   "wall_hp": 200,
-  "refinement": 1.0,
+  "refinement": 1.6,
   "params": {
     "spare_radius": 1.0,
-    "linger_max_ticks": 200,
-    "linger_divisor": 3
+    "linger_max_ticks": 400,
+    "linger_divisor": 1.5
   }
 }
