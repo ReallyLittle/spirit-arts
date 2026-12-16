@@ -55,3 +55,38 @@ Today it works like this:
 - No text popup saying "BLACK FLASH" on screen. The flash and warp carry the moment, as in the show.
 
 Left to the builder: the exact vignette colour, how strong the shake and ripple are, and the sound mix.
+
+---
+
+# Revision 2 (after the first playtest, 2026-12-16)
+
+The owner's verdict: "pretty impressed… with the black flash itself, just not the experience of doing it". The impact frames are kept. Two complaints:
+- "The timing indicator feels really bad."
+- "There should be some kind of barrier of entry before you can just do a really strong attack for little to no cost."
+
+The owner picked **A: build-up in the fight** over spending SE (B) or a one-time unlock (C).
+
+## Focus (the barrier)
+- A hidden focus, from 0 to 4. Each **fully charged** melee hit on a living enemy adds 1. Weaker hits add nothing.
+- It drains to 0 after **5 s** with no clean hit.
+- At 4 you're **primed**:
+  - black-red sparks crackle on your fist, which everyone can see, with a faint crackle sound;
+  - priming lasts **8 s** with no swing before it fades.
+- Only a primed hit can be a Black Flash:
+  - inside the window, it's a Black Flash;
+  - outside the window, it fizzles: a small puff and a sound, and focus goes back to 0.
+
+## In the Zone (chaining)
+- After a Black Flash you **stay primed** for the zone (10 s, reset by each one).
+- Each one in a row widens the window, by the same rules as before.
+- A mistimed hit while in the zone ends both the zone and the chain.
+
+## Timing cue (replaces the crosshair sparks and the zone corners)
+- This uses vanilla's attack indicator (the crosshair mode, or the hotbar mode if the player chose it).
+- While primed, a small **black-and-red line** sits at the bar's right end, marking "click here".
+- When the bar fills, the line **lights up red** for the whole window. Vanilla hides a full bar, so the full bar is drawn by us until the window closes.
+- When you're not primed, nothing extra is drawn.
+- The small ×N counter by the crosshair stays while In the Zone.
+
+## Unchanged
+Damage, 20% SE back, all impact effects, hit-pause, shake, sounds, and the Four in a Row goal. The hint text becomes "Your fist crackles: hit right as your swing recharges."
