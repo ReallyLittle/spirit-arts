@@ -21,8 +21,8 @@ import java.util.Map;
 final class ScreenPages {
     private ScreenPages() {}
 
-    static final int META = 0x8AB4F8;
-    static final int LOCKED = 0xD16A6A;
+    static final int META = 0x1F4E8C;
+    static final int LOCKED = 0x9A1E1E;
 
     static ScreenPage technique(Text title, ClientInfo.Technique t) {
         List<ScreenPage.Entry> entries = new ArrayList<>();

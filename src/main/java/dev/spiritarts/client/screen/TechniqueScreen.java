@@ -31,7 +31,7 @@ public class TechniqueScreen extends Screen {
     private static final Identifier SCROLL_SLOT = SpiritArts.id("screen/scroll_slot");
     private static final Identifier SCROLL_THUMB = SpiritArts.id("screen/scroll_thumb");
     private static final Identifier SCROLL_THUMB_PRESSED = SpiritArts.id("screen/scroll_thumb_pressed");
-    private static final int BODY = 0xCCCCCC, HEADING = 0xFFFFFF, LINE = 12, ENTRY_GAP = 8;
+    private static final int BODY = 0x4A3828, HEADING = 0x2A170E, HINT = 0x8A7658, PLATE_TEXT = 0xF6E7BF, LINE = 12, ENTRY_GAP = 8;
     private static final int CLOSE_DELAY_TICKS = 15;
 
     private final Mode mode;
@@ -83,26 +83,21 @@ public class TechniqueScreen extends Screen {
         layout = TechniqueScreenLayout.compute(width, height);
         int left = layout.left(), top = layout.top();
         if (pageCount() > 1) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> turn(-1))
-                    .dimensions(left - 40, height / 2 - 10, 20, 20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> turn(1))
-                    .dimensions(left + W + 20, height / 2 - 10, 20, 20).build());
+            addDrawableChild(new TalismanButton(left - 40, height / 2 - 10, 20, 20, Text.literal("<"), b -> turn(-1)));
+            addDrawableChild(new TalismanButton(left + W + 20, height / 2 - 10, 20, 20, Text.literal(">"), b -> turn(1)));
         }
         if (mode == Mode.PICKER) {
-            mainButton = ButtonWidget.builder(Text.translatable("screen.spiritarts.awaken"), b -> awaken())
-                    .dimensions(left + 14, layout.buttonY(), 96, 20).build();
+            mainButton = new TalismanButton(left + 14, layout.buttonY(), 96, 20, Text.translatable("screen.spiritarts.awaken"), b -> awaken());
             mainButton.active = closeIn < 0 && pickedTechnique() != null;
         } else {
-            mainButton = ButtonWidget.builder(Text.translatable("gui.done"), b -> close())
-                    .dimensions(left + 14, layout.buttonY(), 96, 20).build();
+            mainButton = new TalismanButton(left + 14, layout.buttonY(), 96, 20, Text.translatable("gui.done"), b -> close());
         }
         addDrawableChild(mainButton);
-        moreButton = ButtonWidget.builder(Text.translatable(expanded ? "screen.spiritarts.less" : "screen.spiritarts.more"), b -> {
+        moreButton = new TalismanButton(left + 114, layout.buttonY(), 48, 20, Text.translatable(expanded ? "screen.spiritarts.less" : "screen.spiritarts.more"), b -> {
                     expanded = !expanded;
                     scroll = 0;
                     b.setMessage(Text.translatable(expanded ? "screen.spiritarts.less" : "screen.spiritarts.more"));
-                })
-                .dimensions(left + 114, layout.buttonY(), 48, 20).build();
+                });
         addDrawableChild(moreButton);
     }
 
@@ -144,7 +139,7 @@ public class TechniqueScreen extends Screen {
         drawContent(ctx, page, left, top);
         ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
         ctx.drawGuiTexture(page.icon(), left + 15, top + 15, 16, 16);
-        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 118), left + 36, top + 19, HEADING);
+        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
 
         ctx.drawGuiTexture(SCROLL_SLOT, left + SLOT_X, top + SLOT_Y, 8, SLOT_H);
@@ -161,27 +156,27 @@ public class TechniqueScreen extends Screen {
         ctx.enableScissor(left + 6, top + VIEW_TOP, left + SLOT_X - 2, top + VIEW_BOTTOM);
         boolean full = full();
         for (OrderedText line : textRenderer.wrapLines(Text.literal(full ? page.intro() : page.hook()), WRAP)) {
-            ctx.drawTextWithShadow(textRenderer, line, x + 2, y, full ? BODY : HEADING);
+            ctx.drawText(textRenderer, line, x + 2, y, full ? BODY : HEADING, false);
             y += LINE;
         }
         if (!full) {
-            ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.spiritarts.more_hint"), x + 2, y, 0x808080);
+            ctx.drawText(textRenderer, Text.translatable("screen.spiritarts.more_hint"), x + 2, y, HINT, false);
             y += LINE;
         }
         y += ENTRY_GAP;
         for (ScreenPage.Entry e : page.entries()) {
             for (OrderedText line : textRenderer.wrapLines(e.heading().copy().formatted(Formatting.UNDERLINE), WRAP)) {
-                ctx.drawTextWithShadow(textRenderer, line, x, y, HEADING);
+                ctx.drawText(textRenderer, line, x, y, HEADING, false);
                 y += LINE;
             }
             if (e.meta() != null) {
                 for (OrderedText line : textRenderer.wrapLines(Text.literal(e.meta()), WRAP)) {
-                    ctx.drawTextWithShadow(textRenderer, line, x + 2, y, e.metaColor());
+                    ctx.drawText(textRenderer, line, x + 2, y, e.metaColor(), false);
                     y += LINE;
                 }
             }
             for (OrderedText line : textRenderer.wrapLines(Text.literal(full ? e.body() : e.summary()), WRAP)) {
-                ctx.drawTextWithShadow(textRenderer, line, x + 2, y, BODY);
+                ctx.drawText(textRenderer, line, x + 2, y, BODY, false);
                 y += LINE;
             }
             y += ENTRY_GAP;

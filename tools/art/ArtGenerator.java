@@ -152,15 +152,15 @@ public class ArtGenerator {
 
     // ---------------------------------------------------------------- HUD
     static final String[] PIP = {
-            "....o....",
-            "...oLo...",
-            "..oLmmo..",
-            ".oLmmmdo.",
-            "oLmmmmmdo",
-            ".ommmmdo.",
-            "..ommdo..",
-            "...odo...",
-            "....o....",
+            "..o..o...",
+            ".oLooLo..",
+            ".oLmoLmo.",
+            "..oLmmdo.",
+            ".oLmmmmdo",
+            ".oLmLLmdo",
+            ".oLmLLmdo",
+            "..ommmdo.",
+            "...oooo..",
     };
 
     static Canvas pip(String name, int[] tones, boolean half) {
@@ -182,24 +182,112 @@ public class ArtGenerator {
         return cv;
     }
 
-    static Canvas slot(String name, boolean selected) {
-        Canvas cv = new Canvas(name, 22, 22);
-        cv.rect(0, 0, 22, 22, c(0x000000, 0xB0));
-        cv.rect(1, 1, 20, 20, c(0x101018, 0x80));
-        if (selected) {
-            for (int i = 0; i < 22; i++) {
-                for (int[] p : new int[][]{{i, 0}, {i, 21}, {0, i}, {21, i}}) cv.set(p[0], p[1], c(0xFFFFFF));
-                for (int[] p : new int[][]{{i, 1}, {i, 20}, {1, i}, {20, i}}) {
-                    if (p[0] > 0 && p[0] < 21 && p[1] > 0 && p[1] < 21) cv.set(p[0], p[1], c(0xA0A0A0));
+    // ---------------------------------------------------------------- cursed talisman UI
+    static final int LACQ_D = c(0x0E0707), LACQ = c(0x24120F), LACQ_L = c(0x3E1F19);
+    static final int TGOLD_D = c(0x7A5418), TGOLD = c(0xC8962E), TGOLD_L = c(0xF0CC6A);
+    static final int PAPER = c(0xE6D8B2), PAPER_D = c(0xD8C79C), PAPER_L = c(0xF2E8CC), PAPER_EDGE = c(0xB59F72);
+    static final int SEAL_D = c(0x5E100C), SEAL = c(0xA2221B), SEAL_L = c(0xCC4535);
+
+    static int paper(int x, int y) {
+        int h = x * 374761393 + y * 668265263; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; int n = h & 31;
+        return n == 0 ? PAPER_D : n == 1 ? PAPER_L : PAPER;
+    }
+
+    /** Lacquer frame with a gold trim line, a parchment page inside, gold brackets on the corners. */
+    static Canvas talismanWindow(String name, int w, int h) {
+        Canvas cv = new Canvas(name, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+            boolean tl = x < w - 1 - x ? x <= y && x <= h - 1 - y : false;
+            int col;
+            if (d == 0) col = LACQ_D;
+            else if (d == 1) col = (x == 1 || y == 1) && x < w - 2 && y < h - 2 ? LACQ_L : LACQ_D;
+            else if (d < 6) col = LACQ;
+            else if (d == 6) col = TGOLD;
+            else if (d == 7) col = TGOLD_D;
+            else if (d == 8) col = PAPER_EDGE;
+            else col = paper(x, y);
+            cv.set(x, y, col);
+        }
+        // corner brackets: an L of gold over the frame and a rivet
+        for (int[] k : new int[][]{{0, 0, 1, 1}, {w - 1, 0, -1, 1}, {0, h - 1, 1, -1}, {w - 1, h - 1, -1, -1}}) {
+            int ox = k[0], oy = k[1], sx = k[2], sy = k[3];
+            for (int i = 1; i < 14; i++) {
+                for (int t = 2; t < 5; t++) {
+                    int col = t == 2 ? TGOLD_L : t == 3 ? TGOLD : TGOLD_D;
+                    cv.set(ox + sx * i, oy + sy * t, col);
+                    cv.set(ox + sx * t, oy + sy * i, col);
                 }
             }
-        } else {
-            for (int i = 1; i < 21; i++) {
-                cv.set(i, 1, c(0x8B8B8B, 0xC0));
-                cv.set(1, i, c(0x8B8B8B, 0xC0));
-                cv.set(i, 20, c(0x2A2A2A, 0xC0));
-                cv.set(20, i, c(0x2A2A2A, 0xC0));
-            }
+            for (int i = 1; i < 14; i++) { cv.set(ox + sx * i, oy + sy, LACQ_D); cv.set(ox + sx, oy + sy * i, LACQ_D); }
+            cv.set(ox + sx * 7, oy + sy * 7, TGOLD_L);
+            cv.set(ox + sx * 8, oy + sy * 7, TGOLD);
+            cv.set(ox + sx * 7, oy + sy * 8, TGOLD);
+            cv.set(ox + sx * 8, oy + sy * 8, TGOLD_D);
+        }
+        return cv;
+    }
+
+    /** Red seal banner for the technique name: dark icon well on the left, gold inner line. */
+    static Canvas namePlate() {
+        int w = 150, h = 26;
+        Canvas cv = new Canvas("name_plate", w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+            if (d == 0 && (x == 0 || x == w - 1) && (y == 0 || y == h - 1)) continue;
+            int col = d == 0 ? SEAL_D : d == 1 ? (y == 1 ? SEAL_L : SEAL) : d == 2 ? TGOLD : SEAL;
+            if (d > 2 && y == h - 4) col = c(0x8E1C16);
+            cv.set(x, y, col);
+        }
+        for (int y = 3; y < 23; y++) for (int x = 3; x < 23; x++) {
+            boolean edge = x == 3 || y == 3 || x == 22 || y == 22;
+            cv.set(x, y, edge ? TGOLD_D : LACQ);
+        }
+        for (int y = 3; y < 23; y++) cv.set(23, y, TGOLD);
+        return cv;
+    }
+
+    /** A talisman button, drawn nine-sliced (border 3). */
+    static Canvas talismanButton(String name, int fill, int fillL, int edge, int edgeL) {
+        int w = 200, h = 20;
+        Canvas cv = new Canvas(name, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int d = Math.min(Math.min(x, w - 1 - x), Math.min(y, h - 1 - y));
+            int col = d == 0 ? LACQ_D : d == 1 ? (x == 1 || y == 1 ? edgeL : edge) : (y <= 3 ? fillL : fill);
+            cv.set(x, y, col);
+        }
+        return cv;
+    }
+
+    /** The dome icon set in an octagonal seal. */
+    static Canvas sealed(String name, Canvas inner) {
+        Canvas cv = new Canvas(name, 16, 16);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double dx = Math.abs(x + .5 - 8), dy = Math.abs(y + .5 - 8);
+            double r = Math.max(Math.max(dx, dy), (dx + dy) / 1.35);
+            if (r > 8) continue;
+            cv.set(x, y, r > 7 ? LACQ_D : r > 6 ? (y < 8 ? TGOLD_L : TGOLD) : LACQ);
+        }
+        for (int y = 0; y < inner.h; y++) for (int x = 0; x < inner.w; x++) {
+            if (inner.opaque(x, y)) cv.set(x + 2, y + 2, inner.get(x, y));
+        }
+        return cv;
+    }
+
+    static Canvas slot(String name, boolean selected) {
+        Canvas cv = new Canvas(name, 22, 22);
+        int lit = selected ? TGOLD_L : TGOLD, shade = selected ? TGOLD : TGOLD_D;
+        for (int y = 0; y < 22; y++) for (int x = 0; x < 22; x++) {
+            int d = Math.min(Math.min(x, 21 - x), Math.min(y, 21 - y));
+            int col;
+            if (d == 0) col = c(0x0E0707, 0xD0);
+            else if (d == 1) col = (x == 1 || y == 1) && x < 20 && y < 20 ? lit : shade;
+            else col = c(0x24120F, selected ? 0xC8 : 0xA8);
+            cv.set(x, y, col);
+        }
+        if (selected) for (int[] p : new int[][]{{0, 0}, {21, 0}, {0, 21}, {21, 21}}) {
+            int sx = p[0] == 0 ? 1 : -1, sy = p[1] == 0 ? 1 : -1;
+            for (int i = 0; i < 4; i++) { cv.set(p[0] + sx * i, p[1], SEAL_L); cv.set(p[0], p[1] + sy * i, SEAL_L); }
         }
         return cv;
     }
@@ -949,19 +1037,22 @@ public class ArtGenerator {
         sprite("hud/ability_slot", slot("ability_slot", false));
         sprite("hud/ability_slot_selected", slot("ability_slot_selected", true));
         for (int f = 0; f < 4; f++) sprite("hud/ability_toggle_frame_" + f, toggleFrame(f));
-        sprite("hud/dome_ready", dome("dome_ready", VIOLET, 16).outline(OUTLINE));
-        Canvas backlash = dome("dome_backlash", RED, 16);
-        backlash.map(6, 5, new String[]{".k..", "k...", ".kk.", "..k.", ".k.."}, 'k', c(0x1A0004));
-        sprite("hud/dome_backlash", backlash.outline(OUTLINE));
-        Canvas burnout = dome("dome_burnout", GREY, 16);
-        sprite("hud/dome_burnout", burnout.outline(OUTLINE));
+        sprite("hud/dome_ready", sealed("dome_ready", dome("dome_ready", VIOLET, 12).outline(OUTLINE)));
+        Canvas backlash = dome("dome_backlash", RED, 12);
+        backlash.map(4, 3, new String[]{".k..", "k...", ".kk.", "..k.", ".k.."}, 'k', c(0x1A0004));
+        sprite("hud/dome_backlash", sealed("dome_backlash", backlash.outline(OUTLINE)));
+        Canvas burnout = dome("dome_burnout", GREY, 12);
+        sprite("hud/dome_burnout", sealed("dome_burnout", burnout.outline(OUTLINE)));
 
         // Screen
-        sprite("screen/window", window());
-        sprite("screen/name_plate", darkInset("name_plate", 150, 26, c(0x1C1C22), c(0x3A3A46), c(0x050507)));
-        sprite("screen/scroll_slot", darkInset("scroll_slot", 8, 134, c(0x0B0B0E), c(0x34343E), c(0x020203)));
-        sprite("screen/scroll_thumb", darkRaised("scroll_thumb", 6, 27, c(0x5A5A68), c(0x8E8E9E), c(0x30303A)));
-        sprite("screen/scroll_thumb_pressed", darkRaised("scroll_thumb_pressed", 6, 27, c(0x74748A), c(0xB0B0C4), c(0x40404C)));
+        sprite("screen/window", talismanWindow("window", 176, 182));
+        sprite("screen/name_plate", namePlate());
+        sprite("screen/scroll_slot", darkInset("scroll_slot", 8, 134, PAPER_EDGE, PAPER_L, TGOLD_D));
+        sprite("screen/scroll_thumb", darkRaised("scroll_thumb", 6, 27, LACQ, TGOLD, TGOLD_D));
+        sprite("screen/scroll_thumb_pressed", darkRaised("scroll_thumb_pressed", 6, 27, LACQ_L, TGOLD_L, TGOLD));
+        sprite("screen/button", talismanButton("button", LACQ, LACQ_L, TGOLD_D, TGOLD));
+        sprite("screen/button_highlighted", talismanButton("button_highlighted", SEAL, SEAL_L, TGOLD, TGOLD_L));
+        sprite("screen/button_disabled", talismanButton("button_disabled", c(0x2A2220), c(0x332A27), c(0x4A403A), c(0x5A4E46)));
 
         // Icons
         sprite("icon/technique/spatial_manipulation", iconSpatial());
