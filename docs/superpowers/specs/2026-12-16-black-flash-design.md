@@ -67,9 +67,9 @@ The owner's verdict: "pretty impressed… with the black flash itself, just not 
 The owner picked **A: build-up in the fight** over spending SE (B) or a one-time unlock (C).
 
 ## Focus (the barrier)
-- A hidden focus, from 0 to 4. Each **fully charged** melee hit on a living enemy adds 1. Weaker hits add nothing.
+- A hidden focus, from 0 to 2 (first 4; the owner found 4 "takes way too long"). Each **fully charged** melee hit on a living enemy adds 1. Weaker hits add nothing.
 - It drains to 0 after **5 s** with no clean hit.
-- At 4 you're **primed**:
+- At 2 you're **primed**:
   - black-red sparks crackle on your fist, which everyone can see, with a faint crackle sound;
   - priming lasts **8 s** with no swing before it fades.
 - Only a primed hit can be a Black Flash:

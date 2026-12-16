@@ -34,7 +34,7 @@ public record BasicsDefinition(Energy energy, Reinforcement reinforcement, Black
     public record BlackFlash(float baseWindowTicks, float windowPerChain, int chainCap, float exponent,
                              float floorMultiplier, float seRestoreFraction, int zoneDurationTicks,
                              int focusHits, int focusDrainTicks, int primedTicks) {
-        public static final BlackFlash DEFAULT = new BlackFlash(5.0f, 2.0f, 4, 1.6f, 2.5f, 0.20f, 200, 4, 100, 160);
+        public static final BlackFlash DEFAULT = new BlackFlash(5.0f, 2.0f, 4, 1.6f, 2.5f, 0.20f, 200, 2, 100, 160);
         public static final Codec<BlackFlash> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("base_window_ticks", DEFAULT.baseWindowTicks).forGetter(BlackFlash::baseWindowTicks),
                 Codec.FLOAT.optionalFieldOf("window_per_chain", DEFAULT.windowPerChain).forGetter(BlackFlash::windowPerChain),
