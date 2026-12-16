@@ -21,7 +21,7 @@ public final class ClientInfinity {
 
     public static void tick(MinecraftClient client) {
         ClientPlayerEntity me = client.player;
-        if (me == null || client.world == null || holders.length == 0) return;
+        if (me == null || client.world == null || holders.length == 0 || me.isCreative() || me.isSpectator()) return;
         if (System.currentTimeMillis() - updated > 2000) { holders = new int[0]; return; }
         for (int id : holders) {
             Entity h = client.world.getEntityById(id);

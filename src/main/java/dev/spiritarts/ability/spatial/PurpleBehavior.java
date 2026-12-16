@@ -35,15 +35,19 @@ public class PurpleBehavior implements AbilityBehavior<PurpleParams> {
     private static final DustParticleEffect RED = new DustParticleEffect(new Vector3f(1f, 0.15f, 0.12f), 1.5f);
     private static final DustParticleEffect PURPLE = new DustParticleEffect(new Vector3f(0.65f, 0.2f, 1f), 2f);
 
-    private record Charge(PurpleParams params, int total, int left) {}
+    private record Charge(PurpleParams params, int total, int left, float strain) {}
 
     private static final Map<UUID, Charge> CHARGING = new HashMap<>();
+
+    /** Strain is added on release, not at the start, so a charge begun just short of cracking still fires. */
+    @Override
+    public float strainGain(ServerPlayerEntity caster, ResolvedAbility<PurpleParams> ability) { return 0f; }
 
     @Override
     public boolean activate(ServerPlayerEntity caster, SpiritData data, ResolvedAbility<PurpleParams> ability) {
         if (CHARGING.containsKey(caster.getUuid())) return false;
         PurpleParams p = ability.params();
-        CHARGING.put(caster.getUuid(), new Charge(p, p.chargeTicks(), p.chargeTicks()));
+        CHARGING.put(caster.getUuid(), new Charge(p, p.chargeTicks(), p.chargeTicks(), ability.definition().strain()));
         EntityAttributeInstance speed = caster.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
         if (speed != null && !speed.hasModifier(SLOW_ID)) {
             speed.addTemporaryModifier(new EntityAttributeModifier(SLOW_ID, -0.6, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -77,9 +81,10 @@ public class PurpleBehavior implements AbilityBehavior<PurpleParams> {
                 it.remove();
                 w.spawnParticles(PURPLE, front.x, front.y, front.z, 40, 0.3, 0.3, 0.3, 0.05);
                 HollowPurpleEntity.spawn(p, front, look, c.params());
+                Strain.add(p, c.strain());
                 w.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.PURPLE_FIRE, SoundCategory.PLAYERS, 2f, 1f);
             } else {
-                e.setValue(new Charge(c.params(), c.total(), c.left() - 1));
+                e.setValue(new Charge(c.params(), c.total(), c.left() - 1, c.strain()));
             }
         }
     }

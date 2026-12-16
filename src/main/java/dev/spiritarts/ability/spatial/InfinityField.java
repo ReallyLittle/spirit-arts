@@ -22,7 +22,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
@@ -120,7 +119,7 @@ public final class InfinityField {
 
         // --- bodies: can't cross the shell ---
         for (LivingEntity body : world.getEntitiesByClass(LivingEntity.class, box.contract(3.5),
-                e -> e != holder && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStandEntity))) {
+                e -> dev.spiritarts.combat.Targeting.isValidTarget(holder, e))) { // not allies, pets or creative players
             if (pierces(body, holder)) continue;
             Vec3d v = InfinityRules.bodyVelocity(holder.getPos(), body.getPos(), body.getWidth() * 0.5,
                     holder.getY(), holder.getY() + holder.getHeight(), body.getY(), body.getY() + body.getHeight(),
