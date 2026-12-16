@@ -115,6 +115,8 @@ public final class Adaptation {
     public static void tick(MinecraftServer server) {
         int now = server.getTicks();
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            Integer strengthUntil = STRENGTH_UNTIL.get(p.getUuid());
+            if (strengthUntil != null && (now >= strengthUntil || !p.isAlive())) endStrength(p);
             if (!has(p) || !p.isAlive()) {
                 MANIFEST_UNTIL.remove(p.getUuid());
                 if (SENT_TURNS.remove(p.getUuid()) != null) sync(p, false);
@@ -168,13 +170,66 @@ public final class Adaptation {
 
     public static void onDeath(ServerPlayerEntity p) {
         wheel(p).onDeath();
+        endStrength(p);
         MANIFEST_UNTIL.remove(p.getUuid());
     }
 
-    /** Fully adapted keys can be locked with a Wheel Seal. */
-    public static boolean lock(ServerPlayerEntity p, String key) { return has(p) && wheel(p).lock(key); }
+    /** Sends the adaptation list; lockMode lets the player pick one to seal. */
+    public static void sendList(ServerPlayerEntity p, boolean lockMode) {
+        Wheel w = wheel(p);
+        java.util.List<dev.spiritarts.network.AdaptationListPayload.Row> rows = new java.util.ArrayList<>();
+        for (String k : w.recent()) rows.add(new dev.spiritarts.network.AdaptationListPayload.Row(k, w.notches(k), w.locked(k)));
+        String cur = w.current() == null ? "" : w.current();
+        ServerPlayNetworking.send(p, new dev.spiritarts.network.AdaptationListPayload(rows, cur, lockMode));
+    }
+
+    /** From the list: open it, or lock a key with a Wheel Seal held in either hand. */
+    public static void request(ServerPlayerEntity p, String lockKey) {
+        if (!has(p)) {
+            p.sendMessage(net.minecraft.text.Text.translatable("message.spiritarts.wheel.not_yours").formatted(net.minecraft.util.Formatting.RED), true);
+            return;
+        }
+        if (lockKey.isEmpty()) { sendList(p, false); return; }
+        net.minecraft.util.Hand hand = p.getMainHandStack().isOf(dev.spiritarts.registry.ModItems.WHEEL_SEAL) ? net.minecraft.util.Hand.MAIN_HAND
+                : p.getOffHandStack().isOf(dev.spiritarts.registry.ModItems.WHEEL_SEAL) ? net.minecraft.util.Hand.OFF_HAND : null;
+        if (hand == null) return;
+        if (!wheel(p).lock(lockKey)) {
+            p.sendMessage(net.minecraft.text.Text.translatable("message.spiritarts.wheel.not_full").formatted(net.minecraft.util.Formatting.RED), true);
+            return;
+        }
+        if (!p.isCreative()) p.getStackInHand(hand).decrement(1);
+        p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, SoundCategory.PLAYERS, 1f, 0.8f);
+        p.sendMessage(net.minecraft.text.Text.translatable("message.spiritarts.wheel.locked"), true);
+        sendList(p, false);
+    }
+
+    // ---- Mahoraga's Strength ----
+    private static final Map<UUID, Integer> STRENGTH_UNTIL = new HashMap<>();
+    private static final Identifier REACH_ID = SpiritArts.id("mahoraga_reach");
+
+    public static void startStrength(ServerPlayerEntity p, int ticks, float reach) {
+        STRENGTH_UNTIL.put(p.getUuid(), p.getServer().getTicks() + ticks);
+        for (var attr : java.util.List.of(net.minecraft.entity.attribute.EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE,
+                net.minecraft.entity.attribute.EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)) {
+            var inst = p.getAttributeInstance(attr);
+            if (inst == null) continue;
+            inst.removeModifier(REACH_ID);
+            inst.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(REACH_ID, reach,
+                    net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    private static void endStrength(ServerPlayerEntity p) {
+        STRENGTH_UNTIL.remove(p.getUuid());
+        for (var attr : java.util.List.of(net.minecraft.entity.attribute.EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE,
+                net.minecraft.entity.attribute.EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)) {
+            var inst = p.getAttributeInstance(attr);
+            if (inst != null) inst.removeModifier(REACH_ID);
+        }
+    }
 
     public static void forget(ServerPlayerEntity p) {
+        endStrength(p);
         MANIFEST_UNTIL.remove(p.getUuid());
         SENT_TURNS.remove(p.getUuid());
     }

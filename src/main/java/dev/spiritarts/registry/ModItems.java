@@ -14,6 +14,9 @@ public final class ModItems {
 
     public static final Item NAIL = register("nail", new Item(new Item.Settings()));
     public static final Item STRAW_DOLL = register("straw_doll", new StrawDollItem(new Item.Settings().maxCount(1)));
+    /** Only drawn above a Mahoraga's Wheel user's head; never in a creative tab. */
+    public static final Item WHEEL = register("wheel", new Item(new Item.Settings().maxCount(1)));
+    public static final Item WHEEL_SEAL = register("wheel_seal", new dev.spiritarts.item.WheelSealItem(new Item.Settings().maxCount(16)));
     public static final Item BLOOD_NAIL = register("blood_nail", new BloodNailItem(new Item.Settings().maxCount(16)));
 
     private static Item register(String name, Item item) {

@@ -25,6 +25,10 @@ public final class SpiritNetworking {
         PayloadTypeRegistry.playS2C().register(OpenDollPayload.ID, OpenDollPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(InfinityHoldersPayload.ID, InfinityHoldersPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WheelPayload.ID, WheelPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AdaptationListPayload.ID, AdaptationListPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(AdaptationRequestPayload.ID, AdaptationRequestPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AdaptationRequestPayload.ID, (payload, context) ->
+                dev.spiritarts.adapt.Adaptation.request(context.player(), payload.lockKey()));
         PayloadTypeRegistry.playC2S().register(DollPickPayload.ID, DollPickPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(DollPickPayload.ID, (payload, context) ->
                 dev.spiritarts.ability.doll.Resonance.pick(context.player(), payload.part()));

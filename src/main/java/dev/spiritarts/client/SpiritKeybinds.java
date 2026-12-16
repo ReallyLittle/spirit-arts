@@ -19,6 +19,7 @@ public final class SpiritKeybinds {
     public static KeyBinding ACTIVATE_ABILITY;
     public static KeyBinding ULTIMATE;
     public static KeyBinding TECHNIQUE_SCREEN;
+    public static KeyBinding ADAPTATIONS;
 
     private static boolean lastSentReinforce;
 
@@ -28,6 +29,7 @@ public final class SpiritKeybinds {
         ACTIVATE_ABILITY = register("activate_ability", GLFW.GLFW_KEY_V);
         ULTIMATE = register("ultimate", GLFW.GLFW_KEY_G);
         TECHNIQUE_SCREEN = register("technique_screen", GLFW.GLFW_KEY_J);
+        ADAPTATIONS = register("adaptations", GLFW.GLFW_KEY_K);
     }
 
     private static KeyBinding register(String name, int key) {
@@ -46,6 +48,7 @@ public final class SpiritKeybinds {
         while (CYCLE_ABILITY.wasPressed()) send(AbilityInput.CYCLE);
         while (ACTIVATE_ABILITY.wasPressed()) send(AbilityInput.ACTIVATE);
         while (ULTIMATE.wasPressed()) send(AbilityInput.ULTIMATE);
+        while (ADAPTATIONS.wasPressed()) ClientPlayNetworking.send(new dev.spiritarts.network.AdaptationRequestPayload(""));
     }
 
     private static void send(AbilityInput input) {
