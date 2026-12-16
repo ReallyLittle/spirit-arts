@@ -10,5 +10,8 @@ public final class ModCriteria {
     public static final AwakenedCriterion AWAKENED =
             Registry.register(Registries.CRITERION, SpiritArts.id("awakened"), new AwakenedCriterion());
 
+    public static final GoalCriterion GOAL =
+            Registry.register(Registries.CRITERION, SpiritArts.id("goal"), new GoalCriterion());
+
     public static void init() {}
 }

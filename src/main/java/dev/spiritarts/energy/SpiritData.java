@@ -39,13 +39,17 @@ public final class SpiritData {
             Codec.INT.optionalFieldOf("strained_ticks", 0).forGetter(d -> d.strain.strainedTicks()),
             AdaptationSave.CODEC.listOf().optionalFieldOf("adaptations", java.util.List.of()).forGetter(d -> AdaptationSave.of(d.wheel)),
             Codec.INT.optionalFieldOf("wheel_turns", 0).forGetter(d -> d.wheel.turns()),
-            Codec.STRING.listOf().optionalFieldOf("wheel_mastered", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.wheel.mastered()))
-    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns, mastered) -> {
+            Codec.STRING.listOf().optionalFieldOf("wheel_mastered", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.wheel.mastered())),
+            Codec.STRING.listOf().optionalFieldOf("hints_seen", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.hintsSeen)),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("goal_counts", Map.of()).forGetter(d -> Map.copyOf(d.goalCounts))
+    ).apply(i, (se, max, tech, sel, cds, dome, burn, strain, strained, adaptations, turns, mastered, hints, counts) -> {
         SpiritData d = new SpiritData(se, max, tech, sel, cds, dome, burn);
         d.setStrain(new StrainRules.State(strain, 0, strained));
         for (AdaptationSave a : adaptations) d.wheel.restore(a.key(), a.notches(), a.locked());
         d.wheel.setTurns(turns);
         mastered.forEach(d.wheel::markMastered);
+        d.hintsSeen.addAll(hints);
+        d.goalCounts.putAll(counts);
         return d;
     }));
 
@@ -62,6 +66,12 @@ public final class SpiritData {
     private StrainRules.State strain = new StrainRules.State(0f, 0, 0);
     /** Mahoraga's wheel: adaptations, persisted. */
     private final AdaptationRules.Wheel wheel = new AdaptationRules.Wheel();
+    /** Learn by playing: hints already shown, and goal counters. Kept forever (copied on death). */
+    private final java.util.Set<String> hintsSeen = new java.util.HashSet<>();
+    private final Map<String, Integer> goalCounts = new java.util.HashMap<>();
+
+    public java.util.Set<String> hintsSeen() { return hintsSeen; }
+    public Map<String, Integer> goalCounts() { return goalCounts; }
 
     /** A saved adaptation. */
     public record AdaptationSave(String key, int notches, boolean locked) {

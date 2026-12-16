@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:return_to_sender",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.erased.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.erased.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "erased": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "erased"
+      }
+    }
+  }
+}

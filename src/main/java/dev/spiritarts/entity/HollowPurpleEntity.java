@@ -86,6 +86,7 @@ public class HollowPurpleEntity extends Entity implements InfinityPiercing {
             if (e instanceof LivingEntity living) {
                 if (Targeting.isValidTarget(owner, living) && hit.add(living.getUuid())) {
                     living.damage(owner.getDamageSources().indirectMagic(this, owner), (float) p.damage());
+                    if (owner instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.spiritarts.progression.Guide.goal(sp, "erased");
                 }
             } else if (e instanceof ItemEntity || e instanceof ProjectileEntity) {
                 e.discard(); // erased

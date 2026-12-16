@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:the_wheel_turns",
+  "display": {
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.lava_swimmer.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.lava_swimmer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "lava_swimmer": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "lava_swimmer"
+      }
+    }
+  }
+}

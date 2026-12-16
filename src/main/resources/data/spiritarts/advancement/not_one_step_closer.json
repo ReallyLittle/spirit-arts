@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:awakened",
+  "display": {
+    "icon": {
+      "id": "minecraft:spectral_arrow"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.not_one_step_closer.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.not_one_step_closer.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "not_one_step_closer": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "not_one_step_closer"
+      }
+    }
+  }
+}

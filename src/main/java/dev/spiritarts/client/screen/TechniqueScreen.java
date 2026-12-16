@@ -42,6 +42,11 @@ public class TechniqueScreen extends Screen {
     private Layout layout;
     @Nullable private ButtonWidget mainButton;
     private int closeIn = -1;
+    /** Full text with every number (More button), or the short lines. Holding Shift also shows it all. */
+    private boolean expanded;
+    @Nullable private ButtonWidget moreButton;
+
+    private boolean full() { return expanded || hasShiftDown(); }
 
     public TechniqueScreen(Mode mode) {
         super(Text.translatable(mode == Mode.PICKER ? "screen.spiritarts.picker_title" : "screen.spiritarts.viewer_title"));
@@ -76,7 +81,7 @@ public class TechniqueScreen extends Screen {
     @Override
     protected void init() {
         layout = TechniqueScreenLayout.compute(width, height);
-        int left = layout.left();
+        int left = layout.left(), top = layout.top();
         if (pageCount() > 1) {
             addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> turn(-1))
                     .dimensions(left - 40, height / 2 - 10, 20, 20).build());
@@ -85,13 +90,20 @@ public class TechniqueScreen extends Screen {
         }
         if (mode == Mode.PICKER) {
             mainButton = ButtonWidget.builder(Text.translatable("screen.spiritarts.awaken"), b -> awaken())
-                    .dimensions(left + 38, layout.buttonY(), 100, 20).build();
+                    .dimensions(left + 14, layout.buttonY(), 96, 20).build();
             mainButton.active = closeIn < 0 && pickedTechnique() != null;
         } else {
             mainButton = ButtonWidget.builder(Text.translatable("gui.done"), b -> close())
-                    .dimensions(left + 38, layout.buttonY(), 100, 20).build();
+                    .dimensions(left + 14, layout.buttonY(), 96, 20).build();
         }
         addDrawableChild(mainButton);
+        moreButton = ButtonWidget.builder(Text.translatable(expanded ? "screen.spiritarts.less" : "screen.spiritarts.more"), b -> {
+                    expanded = !expanded;
+                    scroll = 0;
+                    b.setMessage(Text.translatable(expanded ? "screen.spiritarts.less" : "screen.spiritarts.more"));
+                })
+                .dimensions(left + 114, layout.buttonY(), 48, 20).build();
+        addDrawableChild(moreButton);
     }
 
     private void turn(int by) {
@@ -147,8 +159,13 @@ public class TechniqueScreen extends Screen {
         int y0 = top + CONTENT_TOP;
         int y = y0 - Math.round(scroll);
         ctx.enableScissor(left + 6, top + VIEW_TOP, left + SLOT_X - 2, top + VIEW_BOTTOM);
-        for (OrderedText line : textRenderer.wrapLines(Text.literal(page.intro()), WRAP)) {
-            ctx.drawTextWithShadow(textRenderer, line, x + 2, y, BODY);
+        boolean full = full();
+        for (OrderedText line : textRenderer.wrapLines(Text.literal(full ? page.intro() : page.hook()), WRAP)) {
+            ctx.drawTextWithShadow(textRenderer, line, x + 2, y, full ? BODY : HEADING);
+            y += LINE;
+        }
+        if (!full) {
+            ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.spiritarts.more_hint"), x + 2, y, 0x808080);
             y += LINE;
         }
         y += ENTRY_GAP;
@@ -163,7 +180,7 @@ public class TechniqueScreen extends Screen {
                     y += LINE;
                 }
             }
-            for (OrderedText line : textRenderer.wrapLines(Text.literal(e.body()), WRAP)) {
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(full ? e.body() : e.summary()), WRAP)) {
                 ctx.drawTextWithShadow(textRenderer, line, x + 2, y, BODY);
                 y += LINE;
             }

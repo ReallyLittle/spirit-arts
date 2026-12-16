@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:awakened",
+  "display": {
+    "icon": {
+      "id": "spiritarts:wheel"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.the_wheel_turns.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.the_wheel_turns.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "the_wheel_turns": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "the_wheel_turns"
+      }
+    }
+  }
+}

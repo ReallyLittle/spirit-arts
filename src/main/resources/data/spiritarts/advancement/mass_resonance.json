@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:long_distance_curse",
+  "display": {
+    "icon": {
+      "id": "spiritarts:nail"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.mass_resonance.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.mass_resonance.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mass_resonance": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "mass_resonance"
+      }
+    }
+  }
+}

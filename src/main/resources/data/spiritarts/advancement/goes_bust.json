@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:fever_pitch",
+  "display": {
+    "icon": {
+      "id": "minecraft:coal"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.goes_bust.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.goes_bust.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "goes_bust": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "goes_bust"
+      }
+    }
+  }
+}

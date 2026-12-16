@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:soul_strike",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.expansion.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.expansion.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "expansion": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "expansion"
+      }
+    }
+  }
+}

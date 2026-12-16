@@ -30,6 +30,7 @@ public final class Fever {
     private Fever() {}
 
     public static void jackpot(ServerPlayerEntity player, int digit) {
+        dev.spiritarts.progression.Guide.goal(player, "jackpot");
         player.addStatusEffect(new StatusEffectInstance(ModEffects.JACKPOT, FeverRules.JACKPOT_TICKS, 0, false, true, true));
         NEXT_MODE.put(player.getUuid(), FeverRules.after(digit));
         SpiritData data = SpiritEnergy.get(player);

@@ -22,7 +22,12 @@ public final class Strain {
         SpiritData data = SpiritEnergy.get(player);
         boolean was = data.strained();
         data.setStrain(StrainRules.add(data.strain(), amount));
-        if (!was && data.strained()) crack(player);
+        if (!was && data.strained()) {
+            crack(player);
+            dev.spiritarts.progression.Guide.hint(player, "strained");
+        } else if (!data.strained() && data.strain().strain() >= 50) {
+            dev.spiritarts.progression.Guide.hint(player, "strain");
+        }
     }
 
     public static boolean strained(SpiritData data) { return data.strained(); }

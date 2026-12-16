@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:awakened",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.soul_strike.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.soul_strike.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "soul_strike": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "soul_strike"
+      }
+    }
+  }
+}

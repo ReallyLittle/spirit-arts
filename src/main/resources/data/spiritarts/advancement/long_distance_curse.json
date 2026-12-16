@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:first_blood",
+  "display": {
+    "icon": {
+      "id": "spiritarts:straw_doll"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.long_distance_curse.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.long_distance_curse.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "long_distance_curse": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "long_distance_curse"
+      }
+    }
+  }
+}

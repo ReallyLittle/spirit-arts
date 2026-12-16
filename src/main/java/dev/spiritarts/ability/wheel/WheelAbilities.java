@@ -66,6 +66,7 @@ public final class WheelAbilities {
                     if (cost.healthLoss() > 0) caster.damage(caster.getServerWorld().getDamageSources().magic(), cost.healthLoss());
                 }
                 int m = Adaptation.mastery(caster);
+                dev.spiritarts.progression.Guide.goal(caster, "expansion");
                 Adaptation.startManifestation(caster, Math.round(AdaptationRules.scaled(p.durationTicks(), 1f / 3, m)),
                         AdaptationRules.scaled(1f - p.damageTaken(), 0.25f, m));
                 ServerWorld w = caster.getServerWorld();

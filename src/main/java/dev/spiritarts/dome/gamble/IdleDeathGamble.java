@@ -83,6 +83,7 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
             owner.getServerWorld().playSound(null, owner.getX(), owner.getY(), owner.getZ(), ModSounds.GAMBLE_BUST,
                     SoundCategory.PLAYERS, 2f, 1f);
             dev.spiritarts.alert.Alerts.broadcast(owner, "alert.spiritarts.bust", null);
+            dev.spiritarts.progression.Guide.goal(owner, "goes_bust");
         }
         Fever.clearStacks(dome.owner());
         GambleFx.forgetBoard(dome.id(), 20);

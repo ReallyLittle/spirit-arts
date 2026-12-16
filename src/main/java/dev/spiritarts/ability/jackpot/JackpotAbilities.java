@@ -54,6 +54,8 @@ public final class JackpotAbilities {
                             1f + 0.25f * hit.size());
                     hit.add(next);
                     Fever.addStack(caster.getUuid());
+                    dev.spiritarts.progression.Guide.hint(caster, "fever_stack");
+                    if (Fever.stacks(caster.getUuid()) >= 5) dev.spiritarts.progression.Guide.goal(caster, "fever_pitch");
                     from = to;
                     LivingEntity prev = next;
                     next = Targeting.livingAround(caster, to, p.bounceRange()).stream()

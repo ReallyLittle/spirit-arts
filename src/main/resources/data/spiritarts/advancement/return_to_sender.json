@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:not_one_step_closer",
+  "display": {
+    "icon": {
+      "id": "minecraft:fire_charge"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.return_to_sender.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.return_to_sender.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "return_to_sender": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "return_to_sender"
+      }
+    }
+  }
+}

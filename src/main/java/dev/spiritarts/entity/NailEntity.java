@@ -48,6 +48,10 @@ public class NailEntity extends ThrownItemEntity {
             drop.setPickupDelay(0);
             world.spawnEntity(drop);
             target.addStatusEffect(new StatusEffectInstance(ModEffects.CURSED, DollRules.FRESH_TICKS, 0, false, false, true));
+            if (owner instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+                dev.spiritarts.progression.Guide.hint(sp, "blood");
+                dev.spiritarts.progression.Guide.goal(sp, "first_blood");
+            }
         }
     }
 

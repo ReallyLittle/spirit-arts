@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:awakened",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.fever_pitch.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.fever_pitch.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fever_pitch": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "fever_pitch"
+      }
+    }
+  }
+}

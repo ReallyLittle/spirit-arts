@@ -93,6 +93,8 @@ public final class InfinityField {
                     dev.spiritarts.adapt.Adaptation.expose(shooter, dev.spiritarts.adapt.AdaptationRules.INFINITY);
                 }
                 h = new Held(p.hasNoGravity(), v);
+                dev.spiritarts.progression.Guide.hint(holder, "infinity");
+                dev.spiritarts.progression.Guide.count(holder, "not_one_step_closer", dev.spiritarts.progression.GuideRules.FREEZE_TARGET);
                 held.put(p, h);
                 p.setNoGravity(true);
             }
@@ -165,7 +167,13 @@ public final class InfinityField {
         boolean simple = attacker instanceof ServerPlayerEntity sp && SimpleDomain.isRaised(sp);
         SpiritData data = SpiritEnergy.get(holder);
         float se = holder.isCreative() ? Float.MAX_VALUE : data.currentSe();
-        if (!InfinityRules.blocks(kind, simple, data.strained(), se, amount)) return true;
+        if (!InfinityRules.blocks(kind, simple, data.strained(), se, amount)) {
+            if (kind == Kind.SURE_HIT && attacker instanceof ServerPlayerEntity sp
+                    && dev.spiritarts.adapt.Adaptation.adapted(sp, dev.spiritarts.adapt.AdaptationRules.INFINITY)) {
+                dev.spiritarts.progression.Guide.goal(sp, "pierce_the_infinite");
+            }
+            return true;
+        }
 
         if (!holder.isCreative()) data.setCurrentSe(data.currentSe() - InfinityRules.stopCost(amount));
         if (attacker instanceof ServerPlayerEntity sp) {

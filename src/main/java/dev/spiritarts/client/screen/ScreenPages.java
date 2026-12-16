@@ -31,7 +31,7 @@ final class ScreenPages {
             if (a == null) continue;
             String key = AbilityText.key("ability", a.id());
             String meta = fill(a.toggle() ? "screen.spiritarts.stats.toggle" : "screen.spiritarts.stats.cost", a.placeholders());
-            entries.add(new ScreenPage.Entry(AbilityText.ability(a.id()), meta, META, fill(key + ".desc", a.placeholders())));
+            entries.add(new ScreenPage.Entry(AbilityText.ability(a.id()), meta, META, summary(key, a.placeholders()), fill(key + ".desc", a.placeholders())));
         }
         ClientInfo.Dome d = ClientDefinitions.dome(t.domeId());
         if (d != null) {
@@ -43,16 +43,17 @@ final class ScreenPages {
             String stats = fill("screen.spiritarts.stats.dome", values);
             String meta = locked ? tr("screen.spiritarts.locked") + " · " + stats : stats;
             entries.add(new ScreenPage.Entry(AbilityText.dome(d.id()), meta, locked ? LOCKED : META,
-                    fill(AbilityText.key("dome", d.id()) + ".desc", values)));        } else if (ClientDefinitions.ability(t.domeId()) instanceof ClientInfo.Ability u) {
+                    summary(AbilityText.key("dome", d.id()), values), fill(AbilityText.key("dome", d.id()) + ".desc", values)));        } else if (ClientDefinitions.ability(t.domeId()) instanceof ClientInfo.Ability u) {
             // An ultimate ability instead of a dome (Straw Doll's Mass Resonance).
             boolean locked = !t.id().equals(ClientSpiritState.techniqueId)
                     || ClientSpiritState.domeState == DomeAccess.State.LOCKED;
             String stats = tr("screen.spiritarts.stats.ultimate");
             entries.add(new ScreenPage.Entry(AbilityText.ability(u.id()), locked ? tr("screen.spiritarts.locked") + " · " + stats : stats,
-                    locked ? LOCKED : META, fill(AbilityText.key("ability", u.id()) + ".desc", u.placeholders())));
+                    locked ? LOCKED : META, summary(AbilityText.key("ability", u.id()), u.placeholders()),
+                    fill(AbilityText.key("ability", u.id()) + ".desc", u.placeholders())));
         }
         return new ScreenPage(title, AbilityText.technique(t.id()), t.icon(),
-                tr(AbilityText.key("technique", t.id()) + ".desc"), entries);
+                summary(AbilityText.key("technique", t.id()), Map.of()), tr(AbilityText.key("technique", t.id()) + ".desc"), entries);
     }
 
     static ScreenPage basics() {
@@ -80,17 +81,23 @@ final class ScreenPages {
                         "hold", NumberText.of(b.simpleDomain().holdTicks() / 20.0))));
         return new ScreenPage(Text.translatable("screen.spiritarts.basics_title"),
                 Text.translatable("screen.spiritarts.basics_name"), SpiritArts.id("icon/basics/reinforcement"),
-                tr("screen.spiritarts.basics_desc"), entries);
+                tr("screen.spiritarts.basics_hook"), tr("screen.spiritarts.basics_desc"), entries);
     }
 
     static ScreenPage empty(Text title) {
         return new ScreenPage(title, Text.translatable("screen.spiritarts.none_name"),
-                SpiritArts.id("icon/dome/sensory_void"), tr("screen.spiritarts.none_available"), List.of());
+                SpiritArts.id("icon/dome/sensory_void"), tr("screen.spiritarts.none_available"), tr("screen.spiritarts.none_available"), List.of());
     }
 
     private static ScreenPage.Entry entry(String name, Map<String, String> values) {
         String key = "basics.spiritarts." + name;
-        return new ScreenPage.Entry(Text.translatable(key), fill(key + ".stats", values), META, fill(key + ".desc", values));
+        return new ScreenPage.Entry(Text.translatable(key), fill(key + ".stats", values), META, summary(key, values), fill(key + ".desc", values));
+    }
+
+    /** The one-line summary, or the full text if there is none. */
+    private static String summary(String key, Map<String, String> values) {
+        return net.minecraft.client.resource.language.I18n.hasTranslation(key + ".summary")
+                ? fill(key + ".summary", values) : fill(key + ".desc", values);
     }
 
     private static String fill(String key, Map<String, String> values) {

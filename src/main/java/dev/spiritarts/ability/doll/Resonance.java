@@ -124,6 +124,7 @@ public final class Resonance {
                 ModComponents.Blood b = s.get(ModComponents.BLOOD);
                 if (b != null && used.contains(b.target())) s.setCount(0);
             }
+            dev.spiritarts.progression.Guide.goal(caster, "expansion");
             Alerts.broadcast(caster, RESONATES, AbilityText.key("ability", p.ability().id()));
         } else if (!caster.isCreative()) {
             data.setCurrentSe(data.currentSe() - p.ability().definition().seCost());
@@ -134,9 +135,17 @@ public final class Resonance {
         DollRules.PartEffect fx = DollRules.effect(bp);
         ServerWorld cw = caster.getServerWorld();
         cw.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.7f, 1.7f);
+        int landed = 0;
         for (UUID id : p.targets()) {
-            if (find(caster.getServer(), id) instanceof LivingEntity t) hit(caster, t, fx);
+            if (find(caster.getServer(), id) instanceof LivingEntity t) {
+                hit(caster, t, fx);
+                landed++;
+                if (t.getWorld() != caster.getWorld() || t.distanceTo(caster) >= dev.spiritarts.progression.GuideRules.CURSE_DISTANCE) {
+                    dev.spiritarts.progression.Guide.goal(caster, "long_distance_curse");
+                }
+            }
         }
+        if (p.mass() && landed >= dev.spiritarts.progression.GuideRules.MASS_TARGETS) dev.spiritarts.progression.Guide.goal(caster, "mass_resonance");
     }
 
     private static void hit(ServerPlayerEntity caster, LivingEntity t, DollRules.PartEffect fx) {

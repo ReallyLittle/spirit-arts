@@ -307,6 +307,7 @@ public final class DomeManager {
         if (owner != null && d.dome().burnoutAfter(reason)) {
             SpiritData data = SpiritEnergy.get(owner);
             data.setBurnoutTicks(d.dome().burnoutTicks(reason, SpiritServerConfig.current().burnoutTicks()));
+            dev.spiritarts.progression.Guide.hint(owner, "burnout");
             TechniqueManager.disableAllToggles(owner, false);
             SpiritEnergy.sync(owner);
         }

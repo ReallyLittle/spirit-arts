@@ -50,6 +50,8 @@ public final class SoulStrike {
                 (float) Math.pow(damage, SpiritDefinitions.current().basics().soulStrike().exponent()));
 
         SpiritEnergy.restore(attacker, SpiritEnergy.get(attacker).maxSe() * SpiritDefinitions.current().basics().soulStrike().seRestoreFraction());
+        dev.spiritarts.progression.Guide.hint(attacker, "soul_strike");
+        dev.spiritarts.progression.Guide.goal(attacker, "soul_strike");
         attacker.addStatusEffect(new StatusEffectInstance(ModEffects.IN_THE_ZONE,
                 SpiritDefinitions.current().basics().soulStrike().zoneDurationTicks(), 0, false, true, true));
 

@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:goes_bust",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_block"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.jackpot.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.jackpot.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "jackpot": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "jackpot"
+      }
+    }
+  }
+}

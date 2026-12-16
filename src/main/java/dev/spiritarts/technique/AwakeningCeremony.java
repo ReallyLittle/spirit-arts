@@ -28,6 +28,7 @@ public final class AwakeningCeremony {
         // Rewards come first: leaving or dying mid-ceremony must not lose them for good.
         player.addExperience(SpiritServerConfig.current().awakeningXp());
         ModCriteria.AWAKENED.trigger(player);
+        dev.spiritarts.progression.Guide.hint(player, "start");
         WorldEffectManager.add(player.getServerWorld(), new Effect(player, technique));
     }
 

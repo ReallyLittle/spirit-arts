@@ -35,6 +35,7 @@ public class RedBehavior implements AbilityBehavior<RedParams> {
             p.setOwner(caster);
             p.setVelocity(RedRules.flingBack(e.getValue(), FLING_MIN_SPEED));
             p.velocityModified = true;
+            dev.spiritarts.progression.Guide.goal(caster, "return_to_sender");
         }
         caster.getServerWorld().playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.RED_FIRE,
                 SoundCategory.PLAYERS, 1.2f, 1f);

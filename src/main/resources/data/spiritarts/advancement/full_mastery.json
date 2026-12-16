@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:pierce_the_infinite",
+  "display": {
+    "icon": {
+      "id": "spiritarts:wheel_seal"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.full_mastery.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.full_mastery.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "full_mastery": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "full_mastery"
+      }
+    }
+  }
+}

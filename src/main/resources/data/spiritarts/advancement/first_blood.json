@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:awakened",
+  "display": {
+    "icon": {
+      "id": "spiritarts:blood_nail"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.first_blood.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.first_blood.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "first_blood": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "first_blood"
+      }
+    }
+  }
+}

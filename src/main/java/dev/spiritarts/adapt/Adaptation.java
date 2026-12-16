@@ -153,6 +153,7 @@ public final class Adaptation {
     private static void perks(ServerPlayerEntity p, Wheel w) {
         if (w.notches("damage:minecraft:drown") >= AdaptationRules.FULL) p.setAir(p.getMaxAir());
         if (w.notches("fire") >= AdaptationRules.FULL && p.isOnFire()) p.extinguish();
+        if (w.notches("fire") >= AdaptationRules.FULL && p.isInLava()) dev.spiritarts.progression.Guide.goal(p, "lava_swimmer");
         if (w.notches("damage:minecraft:freeze") >= AdaptationRules.FULL) p.setFrozenTicks(0);
         boolean seesInDark = w.notches(effectKey(StatusEffects.DARKNESS)) >= AdaptationRules.FULL
                 || w.notches(effectKey(StatusEffects.BLINDNESS)) >= AdaptationRules.FULL;
@@ -176,6 +177,8 @@ public final class Adaptation {
 
     /** A brand-new full adaptation: the wheel itself gets better. */
     private static void mastered(ServerPlayerEntity p, int mastery) {
+        dev.spiritarts.progression.Guide.hint(p, "wheel_full");
+        if (mastery >= AdaptationRules.MASTERY_MAX) dev.spiritarts.progression.Guide.goal(p, "full_mastery");
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundCategory.PLAYERS, 0.6f, 0.8f);
         p.sendMessage(net.minecraft.text.Text.translatable(mastery >= AdaptationRules.MASTERY_MAX
@@ -184,6 +187,8 @@ public final class Adaptation {
     }
 
     private static void turned(ServerPlayerEntity p) {
+        dev.spiritarts.progression.Guide.hint(p, "wheel_turn");
+        dev.spiritarts.progression.Guide.goal(p, "the_wheel_turns");
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.WHEEL_TURN, SoundCategory.PLAYERS, 1.2f, 1f);
         p.getServerWorld().spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + p.getHeight() + 0.6, p.getZ(), 8, 0.35, 0.35, 0.1, 0.02);
         sync(p, true);

@@ -1,0 +1,23 @@
+{
+  "parent": "spiritarts:lava_swimmer",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.spiritarts.pierce_the_infinite.title"
+    },
+    "description": {
+      "translate": "advancements.spiritarts.pierce_the_infinite.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "pierce_the_infinite": {
+      "trigger": "spiritarts:goal",
+      "conditions": {
+        "goal": "pierce_the_infinite"
+      }
+    }
+  }
+}

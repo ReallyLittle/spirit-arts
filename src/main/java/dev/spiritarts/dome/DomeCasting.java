@@ -98,6 +98,8 @@ public final class DomeCasting {
             }
         }
         DomeManager.open(p, dome);
+        dev.spiritarts.progression.Guide.goal(p, "expansion");
+        if (t.domeId().getPath().equals("idle_death_gamble")) dev.spiritarts.progression.Guide.hint(p, "gamble");
         Alerts.broadcast(p, EXPANDS, AbilityText.key("dome", t.domeId()));
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.DOME_EXPAND,
                 SoundCategory.PLAYERS, 4.0f, 1.0f);
