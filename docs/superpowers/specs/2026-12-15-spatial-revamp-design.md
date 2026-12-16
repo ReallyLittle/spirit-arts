@@ -9,7 +9,7 @@ Spatial Manipulation is modelled on Gojo (never named in game). The owner said i
 - **It has a real price that comes from canon (owner chose option A): Strain.** Heavy use wears out your brain. When Strain fills up, Infinity drops and the technique stops working for a while. That is the opening others can punish.
 
 ## Owner's rule: no Minecraft workarounds
-"This is a full mod, and I want you to act like it. There is nothing you can't do here." Every effect behaves the way it does in the show, never as a vanilla stand-in (an effect like Slowness pretending to be Infinity, say). Custom entities, physics, Veil shaders and particles, poses and sounds are all on the table. Libraries are allowed when they help and their licence allows it (record them in THIRD_PARTY_NOTICES.md).
+"This is a full mod, and I want you to act like it. There is nothing you can't do here." Every effect behaves the way it does in the show, never as a vanilla stand-in (an effect like Slowness pretending to be Infinity, say). Custom entities, physics, Veil shaders and particles and sounds are all on the table. **Not** body animations, poses, hand signs or dances: the owner calls those a waste of time and tokens. Libraries are allowed when they help and their licence allows it (record them in THIRD_PARTY_NOTICES.md).
 
 ## Non-goals
 - No Domain Amplification (owner said no).
@@ -23,7 +23,7 @@ Spatial Manipulation is modelled on Gojo (never named in game). The owner said i
 ## Approaches considered
 1. **Rework the existing abilities in place (chosen).** Keep the data-driven ability, dome and HUD systems and change the behaviours and data. This is the cheapest path and reuses everything that already works.
 2. Make a new technique next to the old one. Rejected: it duplicates code and leaves a weak "Gojo" in the picker.
-3. A full player-animation and particle overhaul. Folded in where an effect needs it (owner's rule): Veil render types and particles for Red, Purple and the Infinity ripple, and a hand-sign pose for the domain and Purple (a small player-pose mixin, or PlayerAnimator if a mixin isn't enough).
+3. A full player-animation and particle overhaul. Folded in where an effect needs it (owner's rule): Veil render types and particles for Red, Purple and the Infinity ripple.
 
 ## The kit
 Technique `spatial_manipulation`: three ability slots plus the domain. New branch `project-7-spatial-revamp` off `project-6-straw-doll`.
@@ -69,7 +69,6 @@ Every ability gets an in-game description with `{placeholders}` from data, as us
 - New icons for Blue, Red, Hollow Purple, Six Eyes and Strain from `ArtGenerator`.
 - Red shot and Purple sphere are real entities with glowing Veil render types and particle trails. Purple carves a trench and leaves a fading purple glow.
 - Infinity has a Veil ripple shader at the point of contact.
-- Hand-sign pose for the domain cast and the Purple charge.
 - Sounds: custom where vanilla has nothing fitting (Purple charge and release, the Infinity hum and thud); otherwise vanilla sounds with pitch shifts.
 
 ## Left to the builder
