@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The client side of Black Flash: the black-red line on the attack bar while primed, the zone's chain counter,
+ * The client side of Black Flash: the red tip on the attack-indicator sword while primed, the zone's chain counter,
  * and the impact (a few warped black-red frames, a black-red flash at the screen edges, a camera shake).
  */
 public final class ClientBlackFlash {
@@ -105,9 +105,9 @@ public final class ClientBlackFlash {
     private static final Identifier HOTBAR_FILL = Identifier.ofVanilla("hud/hotbar_attack_indicator_progress");
 
     /**
-     * While the fist is primed, vanilla's attack bar gets a black-red line at its end: "click here". When the bar
-     * fills, the line lights up for the whole window (and the full bar stays drawn until it closes, since vanilla
-     * hides a full bar). The chain count sits above the crosshair while In the Zone.
+     * While the fist is primed, the tip of vanilla's attack-indicator sword turns dark red: "click here". It fills red
+     * as the swing charges into it, and glows for the whole window (the full sword stays drawn until it closes,
+     * since vanilla hides a full bar). The chain count sits above the crosshair while In the Zone.
      */
     private static void drawCue(DrawContext ctx, MinecraftClient client, ClientPlayerEntity player, float delta) {
         int cx = ctx.getScaledWindowWidth() / 2, cy = ctx.getScaledWindowHeight() / 2;
@@ -128,36 +128,54 @@ public final class ClientBlackFlash {
         boolean open = BlackFlashRules.inWindow(since, window);
         if (since > window) return; // too late: vanilla's bar is gone, and so is the moment
         float glow = open ? 0.75f + 0.25f * MathHelper.sin((player.age + delta) * 1.3f) : 0f;
-        int red = open ? (0xFF << 24) | lerpRed(glow) : 0xFF6A0A12;
+        float progress = player.getAttackCooldownProgress(0f);
 
         switch (client.options.getAttackIndicator().getValue()) {
-            case CROSSHAIR -> {
+            case CROSSHAIR -> { // a little sword, hilt left, tip right: the tip is the last 4 pixels
                 int x = cx - 8, y = cy - 7 + 16;
                 if (open) {
                     ctx.drawGuiTexture(CROSS_BG, x, y, 16, 4);
                     ctx.drawGuiTexture(CROSS_FILL, x, y, 16, 4);
-                    ctx.fill(x + 14, y - 3, x + 19, y + 7, (0x50 << 24) | 0xFF1A2A);
                 }
-                ctx.fill(x + 15, y - 2, x + 18, y + 6, 0xE0000000);
-                ctx.fill(x + 16, y - 1, x + 17, y + 5, red);
+                int filled = open ? 16 : (int) (progress * 17f);
+                tint(ctx, CROSS_BG, x, y, 16, 4, x + 12, y, x + 16, y + 4, 0.42f, 0.03f, 0.06f);
+                if (filled > 12) {
+                    float[] c = tipColour(open, glow);
+                    tint(ctx, CROSS_FILL, x, y, 16, 4, x + 12, y, x + Math.min(filled, 16), y + 4, c[0], c[1], c[2]);
+                }
             }
-            case HOTBAR -> {
+            case HOTBAR -> { // a diagonal sword filling from the bottom: the tip is the top-right corner
                 boolean right = client.options.getMainArm().getValue() == net.minecraft.util.Arm.RIGHT;
                 int x = right ? cx + 91 + 6 : cx - 91 - 22, y = ctx.getScaledWindowHeight() - 20;
                 if (open) {
                     ctx.drawGuiTexture(HOTBAR_BG, x, y, 18, 18);
                     ctx.drawGuiTexture(HOTBAR_FILL, x, y, 18, 18);
-                    ctx.fill(x - 1, y - 4, x + 19, y + 1, (0x50 << 24) | 0xFF1A2A);
                 }
-                ctx.fill(x - 1, y - 3, x + 19, y, 0xE0000000);
-                ctx.fill(x, y - 2, x + 18, y - 1, red);
+                int filled = open ? 18 : (int) (progress * 19f);
+                tint(ctx, HOTBAR_BG, x, y, 18, 18, x + 11, y, x + 18, y + 7, 0.42f, 0.03f, 0.06f);
+                int top = y + 18 - filled;
+                if (top < y + 7) {
+                    float[] c = tipColour(open, glow);
+                    tint(ctx, HOTBAR_FILL, x, y, 18, 18, x + 11, Math.max(top, y), x + 18, y + 7, c[0], c[1], c[2]);
+                }
             }
             default -> {}
         }
     }
 
-    private static int lerpRed(float t) {
-        int r = (int) MathHelper.lerp(t, 0xC0, 0xFF), g = (int) MathHelper.lerp(t, 0x10, 0x50), b = (int) MathHelper.lerp(t, 0x20, 0x60);
-        return (r << 16) | (g << 8) | b;
+    /** Charging into the tip: deep red. The window: a bright, pulsing red. */
+    private static float[] tipColour(boolean open, float glow) {
+        return open ? new float[]{1f, 0.12f + 0.25f * glow, 0.18f + 0.2f * glow} : new float[]{0.85f, 0.08f, 0.12f};
+    }
+
+    /** Redraws a vanilla sprite tinted, clipped to one part of it. */
+    private static void tint(DrawContext ctx, Identifier sprite, int x, int y, int w, int h,
+                             int x0, int y0, int x1, int y1, float r, float g, float b) {
+        if (x1 <= x0 || y1 <= y0) return;
+        ctx.enableScissor(x0, y0, x1, y1);
+        ctx.setShaderColor(r, g, b, 1f);
+        ctx.drawGuiTexture(sprite, x, y, w, h);
+        ctx.setShaderColor(1f, 1f, 1f, 1f);
+        ctx.disableScissor();
     }
 }
