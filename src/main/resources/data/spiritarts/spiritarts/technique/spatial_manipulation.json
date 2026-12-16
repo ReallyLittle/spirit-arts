@@ -1,8 +1,8 @@
 {
   "abilities": [
-    "spiritarts:spatial/repulse",
-    "spiritarts:spatial/attract",
-    "spiritarts:spatial/infinity_barrier"
+    "spiritarts:spatial/blue",
+    "spiritarts:spatial/red",
+    "spiritarts:spatial/hollow_purple"
   ],
   "ultimate": "spiritarts:sensory_void",
   "icon": "spiritarts:icon/technique/spatial_manipulation"

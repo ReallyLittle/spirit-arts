@@ -1,0 +1,19 @@
+{
+  "type": "spiritarts:blue",
+  "se_cost": 110,
+  "cooldown_ticks": 200,
+  "strain": 10,
+  "icon": "spiritarts:icon/ability/blue",
+  "params": {
+    "range": 16.0,
+    "default_distance": 9.0,
+    "lifetime_ticks": 70,
+    "pull_radius": 11.0,
+    "crush_radius": 2.5,
+    "crush_damage": 3.5,
+    "implode_damage": 10.0,
+    "dash_se_cost": 60,
+    "dash_strain": 6,
+    "dash_speed": 2.4
+  }
+}

@@ -8,10 +8,13 @@ import dev.spiritarts.ability.AbilityTypes;
 public final class SpatialAbilities {
     private SpatialAbilities() {}
 
-    public static final AbilityType<RepulseParams> REPULSE = AbilityTypes.register(new AbilityType<>(
-            SpiritArts.id("repulse"), RepulseParams.CODEC, new RepulseBehavior(), RepulseParams::placeholders));
-    public static final AbilityType<AttractParams> ATTRACT = AbilityTypes.register(new AbilityType<>(
-            SpiritArts.id("attract"), AttractParams.CODEC, new AttractBehavior(), AttractParams::placeholders));
+    public static final AbilityType<AttractParams> BLUE = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("blue"), AttractParams.CODEC, new AttractBehavior(), AttractParams::placeholders));
+    public static final AbilityType<RedParams> RED = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("red"), RedParams.CODEC, new RedBehavior(), RedParams::placeholders));
+    public static final AbilityType<PurpleParams> HOLLOW_PURPLE = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("hollow_purple"), PurpleParams.CODEC, new PurpleBehavior(), PurpleParams::placeholders));
+
     /** Forces class loading (idempotent). */
     public static void init() {}
 }

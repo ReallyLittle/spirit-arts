@@ -18,7 +18,7 @@ class DefinitionCodecTest {
     @Test
     void abilityDecodesWithDefaults() {
         AbilityDefinition def = decode(AbilityDefinition.CODEC,
-                "{\"type\":\"spiritarts:repulse\",\"se_cost\":120,\"cooldown_ticks\":160,\"icon\":\"spiritarts:icon/ability/repulse\"}")
+                "{\"type\":\"spiritarts:red\",\"se_cost\":120,\"cooldown_ticks\":160,\"icon\":\"spiritarts:icon/ability/red\"}")
                 .getOrThrow();
         assertEquals(0f, def.drainPerTick());
         assertFalse(def.isToggle());

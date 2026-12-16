@@ -15,7 +15,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
 /** An 8x8x8 void core with four 3x3x3 satellites orbiting at 7 units. Texture: entity/gravity_orb.png. */
-public class GravityOrbModel extends EntityModel<GravityOrbEntity> {
+public class GravityOrbModel extends EntityModel<net.minecraft.entity.Entity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(SpiritArts.id("gravity_orb"), "main");
     private static final int SATELLITES = 4;
     private static final float ORBIT = 7f;
@@ -44,7 +44,7 @@ public class GravityOrbModel extends EntityModel<GravityOrbEntity> {
     }
 
     @Override
-    public void setAngles(GravityOrbEntity entity, float limbAngle, float limbDistance, float animationProgress,
+    public void setAngles(net.minecraft.entity.Entity entity, float limbAngle, float limbDistance, float animationProgress,
                           float headYaw, float headPitch) {
         satellites.yaw = animationProgress * 12f * MathHelper.RADIANS_PER_DEGREE;
         core.pivotY = MathHelper.sin(animationProgress * 0.2f);

@@ -19,6 +19,16 @@ public final class ModEntities {
                     .disableSaving()
                     .build(SpiritArts.id("gravity_orb").toString()));
 
+    public static final EntityType<dev.spiritarts.entity.RedShotEntity> RED_SHOT = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("red_shot"),
+            EntityType.Builder.<dev.spiritarts.entity.RedShotEntity>create(dev.spiritarts.entity.RedShotEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.5f, 0.5f).maxTrackingRange(6).trackingTickInterval(1).disableSaving()
+                    .build(SpiritArts.id("red_shot").toString()));
+    public static final EntityType<dev.spiritarts.entity.HollowPurpleEntity> HOLLOW_PURPLE = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("hollow_purple"),
+            EntityType.Builder.<dev.spiritarts.entity.HollowPurpleEntity>create(dev.spiritarts.entity.HollowPurpleEntity::new, SpawnGroup.MISC)
+                    .dimensions(1.5f, 1.5f).maxTrackingRange(8).trackingTickInterval(1).disableSaving()
+                    .build(SpiritArts.id("hollow_purple").toString()));
     public static final EntityType<dev.spiritarts.entity.NailEntity> NAIL = Registry.register(Registries.ENTITY_TYPE,
             SpiritArts.id("nail"),
             EntityType.Builder.<dev.spiritarts.entity.NailEntity>create(dev.spiritarts.entity.NailEntity::new, SpawnGroup.MISC)

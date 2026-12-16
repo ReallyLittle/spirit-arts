@@ -1,0 +1,14 @@
+{
+  "type": "spiritarts:hollow_purple",
+  "se_cost": 300,
+  "cooldown_ticks": 800,
+  "strain": 45,
+  "icon": "spiritarts:icon/ability/hollow_purple",
+  "params": {
+    "charge_ticks": 30,
+    "length": 48.0,
+    "radius": 1.5,
+    "speed": 1.6,
+    "damage": 28.0
+  }
+}

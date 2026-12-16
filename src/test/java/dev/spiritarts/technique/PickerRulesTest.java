@@ -20,9 +20,9 @@ class PickerRulesTest {
     static void build() {
         SpatialAbilities.init();
         defs = SpiritDefinitions.build(
-                Map.of(Identifier.of("spiritarts", "a"), JsonParser.parseString("{\"type\":\"spiritarts:repulse\",\"se_cost\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}"),
-                        Identifier.of("spiritarts", "b"), JsonParser.parseString("{\"type\":\"spiritarts:attract\",\"se_cost\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}"),
-                        Identifier.of("spiritarts", "c"), JsonParser.parseString("{\"type\":\"spiritarts:infinity_barrier\",\"se_cost\":1,\"drain_per_tick\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}")),
+                Map.of(Identifier.of("spiritarts", "a"), JsonParser.parseString("{\"type\":\"spiritarts:red\",\"se_cost\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}"),
+                        Identifier.of("spiritarts", "b"), JsonParser.parseString("{\"type\":\"spiritarts:blue\",\"se_cost\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}"),
+                        Identifier.of("spiritarts", "c"), JsonParser.parseString("{\"type\":\"spiritarts:hollow_purple\",\"se_cost\":1,\"cooldown_ticks\":1,\"icon\":\"a:b\"}")),
                 Map.of(TECH, JsonParser.parseString("{\"abilities\":[\"spiritarts:a\",\"spiritarts:b\",\"spiritarts:c\"],\"ultimate\":\"spiritarts:d\",\"icon\":\"a:b\"}")),
                 Map.of(Identifier.of("spiritarts", "d"), JsonParser.parseString("{\"icon\":\"a:b\"}")),
                 null, e -> fail(e));

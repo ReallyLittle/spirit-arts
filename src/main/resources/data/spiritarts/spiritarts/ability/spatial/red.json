@@ -1,0 +1,17 @@
+{
+  "type": "spiritarts:red",
+  "se_cost": 90,
+  "cooldown_ticks": 160,
+  "strain": 10,
+  "icon": "spiritarts:icon/ability/red",
+  "params": {
+    "speed": 2.2,
+    "range": 24.0,
+    "damage": 9.0,
+    "burst_radius": 3.0,
+    "strength": 3.5,
+    "block_radius": 2,
+    "max_break_hardness": 0.35,
+    "max_blocks": 24
+  }
+}
