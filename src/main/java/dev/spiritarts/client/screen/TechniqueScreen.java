@@ -21,7 +21,7 @@ import static dev.spiritarts.client.screen.TechniqueScreenLayout.*;
 
 /**
  * The technique screen, laid out like the Origins picker. PICKER is the mandatory first-join choice (no Esc, arrows
- * between techniques, Awaken button); VIEWER shows your technique and the Basics, switched with the arrows.
+ * between techniques, Roll button); VIEWER shows your technique and the Basics, switched with the arrows.
  */
 public class TechniqueScreen extends Screen {
     public enum Mode { PICKER, VIEWER }
@@ -109,9 +109,13 @@ public class TechniqueScreen extends Screen {
 
     private boolean spinning() { return rolled && (spin < SPIN_TICKS); }
 
-    private dev.spiritarts.client.RollMascot.State mascotState() {
-        if (!rolled) return dev.spiritarts.client.RollMascot.State.IDLE;
-        return spinning() ? dev.spiritarts.client.RollMascot.State.SPIN : dev.spiritarts.client.RollMascot.State.WIN;
+    private dev.spiritarts.client.RollMascot.State leftPose() {
+        if (!rolled) return dev.spiritarts.client.RollMascot.State.SIT;
+        return spinning() ? dev.spiritarts.client.RollMascot.State.PEEK : dev.spiritarts.client.RollMascot.State.WAVE;
+    }
+
+    private dev.spiritarts.client.RollMascot.State rightPose() {
+        return rolled ? dev.spiritarts.client.RollMascot.State.STICK : dev.spiritarts.client.RollMascot.State.POINT;
     }
 
     /** The reel: free characters in screen order, ending on the result. */
@@ -217,7 +221,7 @@ public class TechniqueScreen extends Screen {
     /** The scrolling list, clipped to the window's content band. */
     private static final int MASCOT_W = 64, MASCOT_H = 80;
 
-    /** Under the window: the character's tier and odds, or who has it. Left of the window: the mascot picture. */
+    /** Above the window: the character's tier and odds, or who has it. Either side: the mascot poses. */
     private void drawRollInfo(DrawContext ctx, int left, int top) {
         ClientInfo.Technique t = pickedTechnique();
         var e = t == null ? null : dev.spiritarts.client.ClientRoll.entry(t.id());
@@ -227,10 +231,11 @@ public class TechniqueScreen extends Screen {
             Text line = !e.holder().isEmpty() ? Text.translatable("screen.spiritarts.taken", e.holder())
                     : Text.translatable("screen.spiritarts.odds", tier, String.format(java.util.Locale.ROOT, "%.1f", e.percent()));
             int c = !e.holder().isEmpty() ? 0xFF7060 : color;
-            ctx.drawCenteredTextWithShadow(textRenderer, line, left + TechniqueScreenLayout.W / 2, top + TechniqueScreenLayout.H + 6, c);
+            ctx.drawCenteredTextWithShadow(textRenderer, line, left + TechniqueScreenLayout.W / 2, layout.rollInfoY(), c);
         }
-        int mx = left - MASCOT_W - 8;
-        if (mx >= 2) dev.spiritarts.client.RollMascot.draw(ctx, mascotState(), mx, top + TechniqueScreenLayout.H - MASCOT_H, MASCOT_W, MASCOT_H);
+        int y = top + TechniqueScreenLayout.H - MASCOT_H, lx = left - MASCOT_W - 8, rx = left + TechniqueScreenLayout.W + 8;
+        if (lx >= 2) dev.spiritarts.client.RollMascot.draw(ctx, leftPose(), lx, y, MASCOT_W, MASCOT_H);
+        if (rx + MASCOT_W <= width - 2) dev.spiritarts.client.RollMascot.draw(ctx, rightPose(), rx, y, MASCOT_W, MASCOT_H);
     }
 
     private void drawContent(DrawContext ctx, ScreenPage page, int left, int top) {

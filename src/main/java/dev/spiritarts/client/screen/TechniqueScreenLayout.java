@@ -12,7 +12,9 @@ public final class TechniqueScreenLayout {
     private static final int THUMB_TRAVEL = SLOT_H - THUMB_H - 2;
 
     public record Layout(int left, int top) {
-        public int titleY() { return top - 15; }
+        public int titleY() { return top - 26; }
+        /** The roll screen's tier and odds line, between the title and the window. */
+        public int rollInfoY() { return top - 12; }
         public int buttonY() { return top + H + 5; }
 
         public int thumbY(float scroll, float maxScroll) {

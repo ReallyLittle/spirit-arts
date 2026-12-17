@@ -15,14 +15,15 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The picture beside the Roll button: idle, spinning, win. Anyone can swap them without rebuilding the mod by putting
- * {@code roll_idle.png}, {@code roll_spin.png} and {@code roll_win.png} in {@code .minecraft/config/spiritarts/images/}.
- * Otherwise the built-in placeholders are shown.
+ * The mascot poses on either side of the roll screen. Left of the window: SIT while browsing, PEEK while spinning,
+ * WAVE when it lands. Right of the window: POINT while browsing, STICK while spinning and after.
+ * Each is {@code assets/spiritarts/textures/gui/roll/roll_<pose>.png} (a resource pack, e.g. a server resource pack,
+ * can replace them for everyone), or for one player a PNG of the same name in {@code .minecraft/config/spiritarts/images/}.
  */
 public final class RollMascot {
     private RollMascot() {}
 
-    public enum State { IDLE, SPIN, WIN }
+    public enum State { SIT, POINT, PEEK, STICK, WAVE }
 
     private record Tex(Identifier id, int w, int h) {}
     private static final Map<State, Tex> CACHE = new EnumMap<>(State.class);
@@ -34,21 +35,29 @@ public final class RollMascot {
     public static void writeHelp() {
         try {
             Path dir = folder(), readme = dir.resolve("README.txt");
-            if (Files.exists(readme)) return;
+            if (Files.exists(readme) && Files.readString(readme).contains("roll_sit.png")) return; // older notes are rewritten
             Files.createDirectories(dir);
             Files.writeString(readme, """
                     Spirit Arts: pictures beside the Roll button
                     ============================================
-                    Put your own PNG images in this folder to replace the placeholders:
+                    Put your own PNG images in this folder to replace the labeled placeholders:
 
-                      roll_idle.png  shown while you browse the characters
-                      roll_spin.png  shown while the roll is spinning
-                      roll_win.png   shown when the roll lands
+                      Left of the window
+                        roll_sit.png    while you browse the characters (sitting, thinking)
+                        roll_peek.png   while the roll spins (leaning in, pointing at the reel)
+                        roll_wave.png   when the roll lands (waving)
+                      Right of the window
+                        roll_point.png  while you browse (pointing left, at the window)
+                        roll_stick.png  while it spins and after (pointer stick, pointing left)
 
-                    Any size works; tall pictures (about 4 wide by 5 tall) fit best.
-                    Restart Minecraft to see a change. Delete a file to get the placeholder back.
-                    This folder only changes your own game. To give everyone on the server the same pictures,
-                    they each copy these files into their own config/spiritarts/images folder.
+                    Transparent PNGs of any size work; they're fitted into a 4-wide by 5-tall box,
+                    standing on its bottom edge. Restart Minecraft to see a change.
+                    Delete a file to get the placeholder back.
+
+                    This folder only changes your own game. To give every player on a server the
+                    same pictures automatically, put them in a resource pack instead, at
+                      assets/spiritarts/textures/gui/roll/roll_<pose>.png
+                    and set it as the server's resource pack (resource-pack in server.properties).
                     """);
         } catch (Exception e) {
             SpiritArts.LOGGER.warn("Could not write {}: {}", folder(), e.getMessage());
