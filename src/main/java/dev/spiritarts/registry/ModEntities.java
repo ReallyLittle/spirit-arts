@@ -56,6 +56,12 @@ public final class ModEntities {
                     .dimensions(0.96f, 3.1f).eyeHeight(2.7f).maxTrackingRange(10)
                     .build(SpiritArts.id("finger_bearer").toString()));
 
+    public static final EntityType<dev.spiritarts.entity.FlameArrowEntity> FLAME_ARROW = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("flame_arrow"),
+            EntityType.Builder.<dev.spiritarts.entity.FlameArrowEntity>create(dev.spiritarts.entity.FlameArrowEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.4f, 0.4f).maxTrackingRange(8).trackingTickInterval(1).disableSaving()
+                    .build(SpiritArts.id("flame_arrow").toString()));
+
     public static void init() {
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(FINGER_BEARER,
                 net.minecraft.entity.mob.ZombieEntity.createZombieAttributes()

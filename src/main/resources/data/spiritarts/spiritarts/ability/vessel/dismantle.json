@@ -1,0 +1,9 @@
+{
+  "type": "spiritarts:dismantle",
+  "se_cost": 40,
+  "cooldown_ticks": 20,
+  "fingers": 1,
+  "icon": "minecraft:item/shears",
+  "params": { "range": 24.0, "damage": 8.0, "max_hardness": 3.0, "max_blocks": 12,
+              "cleave_fingers": 8, "cleave_range": 3.5, "cleave_base": 6.0, "cleave_fraction": 0.25, "cleave_cap": 30.0 }
+}

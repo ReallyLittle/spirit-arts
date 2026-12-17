@@ -34,4 +34,19 @@ public final class VesselRules {
 
     /** Yuji is the show's Black Flash specialist: his timing window is twice as wide. */
     public static float blackFlashWindow(float base, boolean vessel) { return vessel ? base * 2f : base; }
+
+    /** Cleave adapts to its target: a base cut plus a share of their max health, that share capped. */
+    public static float cleaveDamage(float targetMaxHealth, float base, float fraction, float bonusCap) {
+        return base + Math.min(bonusCap, targetMaxHealth * fraction);
+    }
+
+    /** Dismantle slices through blocks no harder than {@code maxHardness}; never unbreakable ones. */
+    public static boolean slices(float hardness, float maxHardness) {
+        return hardness >= 0f && hardness <= maxHardness;
+    }
+
+    /** Sukuna's healing: from 4 fingers, while hurt and with enough energy for a pulse. */
+    public static boolean heals(int fingers, float health, float maxHealth, float se, float sePerPulse) {
+        return fingers >= 4 && health < maxHealth && se >= sePerPulse;
+    }
 }

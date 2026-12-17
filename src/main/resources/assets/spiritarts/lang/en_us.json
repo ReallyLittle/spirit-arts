@@ -357,5 +357,12 @@
   "screen.spiritarts.fingers.unlock.malevolent_shrine": "Malevolent Shrine",
   "screen.spiritarts.fingers.unlock.takeover": "Sukuna takes over",
   "hint.spiritarts.vessel_start.title": "You are Sukuna's vessel",
-  "hint.spiritarts.vessel_start": "Find his fingers: Finger Bearers at night or deep underground, first boss kills, rare chests. Press K to track them."
+  "hint.spiritarts.vessel_start": "Find his fingers: Finger Bearers at night or deep underground, first boss kills, rare chests. Press K to track them.",
+  "ability.spiritarts.vessel.dismantle": "Dismantle",
+  "ability.spiritarts.vessel.dismantle.summary": "An invisible slash. Sneak: Cleave.",
+  "ability.spiritarts.vessel.dismantle.desc": "Sukuna's slashing technique, awake from 1 finger. An invisible slash flies {range} blocks the way you're facing, cutting everyone in its line for {damage} damage and slicing through softer blocks on the way.\n\nSneak while using it to Cleave instead (from {cleave_fingers} fingers): a close cut on the enemy in front of you, up to {cleave_range} blocks away. Cleave adjusts to its target: {cleave_base} damage plus {cleave_percent}% of their max health (up to {cleave_cap} extra), so the tougher they are, the deeper it cuts.",
+  "ability.spiritarts.vessel.flame_arrow": "Flame Arrow",
+  "ability.spiritarts.vessel.flame_arrow.summary": "Loose an arrow of fire that explodes.",
+  "ability.spiritarts.vessel.flame_arrow.desc": "Awake from 12 fingers. Draw fire into an arrow for {charge} seconds (you're slowed), then loose it. It flies up to {range} blocks and bursts into a fiery explosion on whatever it hits, dealing {damage} damage to a direct hit and setting the area alight.",
+  "message.spiritarts.vessel.locked_cleave": "Cleave needs %s fingers"
 }

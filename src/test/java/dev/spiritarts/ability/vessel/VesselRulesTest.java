@@ -46,4 +46,23 @@ class VesselRulesTest {
         empty.lost();
         assertEquals(0, empty.existing());
     }
+
+    @Test void cleaveCutsHarderIntoTougherTargets() {
+        assertEquals(11f, VesselRules.cleaveDamage(20f, 6f, 0.25f, 30f), 1e-5);
+        assertEquals(31f, VesselRules.cleaveDamage(100f, 6f, 0.25f, 30f), 1e-5);   // +25 of 100
+        assertEquals(36f, VesselRules.cleaveDamage(300f, 6f, 0.25f, 30f), 1e-5);   // the bonus caps at 30
+    }
+
+    @Test void dismantleSlicesSoftBlocksOnly() {
+        assertTrue(VesselRules.slices(2.0f, 3.0f));
+        assertFalse(VesselRules.slices(50f, 3.0f));   // obsidian
+        assertFalse(VesselRules.slices(-1f, 3.0f));   // bedrock
+    }
+
+    @Test void healingNeedsFourFingersAndAWound() {
+        assertTrue(VesselRules.heals(4, 10f, 20f, 50f, 10f));
+        assertFalse(VesselRules.heals(3, 10f, 20f, 50f, 10f));
+        assertFalse(VesselRules.heals(4, 20f, 20f, 50f, 10f));
+        assertFalse(VesselRules.heals(4, 10f, 20f, 5f, 10f));
+    }
 }
