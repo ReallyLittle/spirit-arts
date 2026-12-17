@@ -6,6 +6,7 @@
   "mixins": [
     "LivingEntityMixin",
     "MobEntityMixin",
+    "MobEntityAccessor",
     "ExplosionMixin",
     "PistonHandlerMixin",
     "ProjectileEntityMixin",

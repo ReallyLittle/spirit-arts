@@ -1,0 +1,11 @@
+{
+  "type": "spiritarts:soul_grab",
+  "se_cost": 40,
+  "cooldown_ticks": 60,
+  "icon": "spiritarts:icon/ability/soul_grab",
+  "params": {
+    "range": 3.0,
+    "max_health": 40.0,
+    "twist_ticks": 80
+  }
+}

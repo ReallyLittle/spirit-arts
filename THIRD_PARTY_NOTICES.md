@@ -30,3 +30,8 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 - Source: https://github.com/NucleoidMC/fantasy, version `0.6.4+1.21`, bundled in the jar (jar-in-jar).
 - License: GNU LGPL-3.0. Used unmodified as a library.
 - Used for: the temporary void world that the Idle Death Gamble standoff runs in.
+
+## All the Heads, Puzzles Lib, Forge Config API Port (Fuzss)
+- All the Heads 21.1.2 (https://github.com/Fuzss/alltheheads), Puzzles Lib 21.1.66 (https://github.com/Fuzss/puzzleslib) and Forge Config API Port 21.1.6 (https://github.com/Fuzss/forgeconfigapiport), all MPL-2.0, bundled unmodified (jar-in-jar) from Modrinth. Used by Idle Transfiguration for a head for every mob. Source is available at the links above.
+- Forge Config API Port itself bundles NightConfig 3.8.0 (https://github.com/TheElectronWill/night-config, LGPL-3.0), unmodified.
+- Side effect: All the Heads also gives mobs killed by players a small chance to drop their head.

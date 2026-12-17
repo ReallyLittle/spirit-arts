@@ -932,6 +932,81 @@ public class ArtGenerator {
         return cv.outline(OUTLINE);
     }
 
+    // --- Idle Transfiguration (Mahito) ---
+    static final String[] HAND = {
+            "..f.f.f.......",
+            "..f.f.f.f.....",
+            "..f.f.f.f.....",
+            "..fffffff.....",
+            "t.fffffff.....",
+            "ttfffffff.....",
+            ".tfffffff.....",
+            "..fffffff.....",
+            "...fffff......",
+    };
+
+    static Canvas iconSoulGrab() {
+        Canvas cv = new Canvas("soul_grab", 16, 16);
+        cv.map(3, 3, HAND, 'f', c(0xD8CFC4), 't', c(0xC4B8AC));
+        cv.set(12, 2, c(0x7FE8F0)); cv.set(13, 4, c(0x5CC8D8)); cv.set(11, 5, c(0x7FE8F0)); cv.set(13, 7, c(0x5CC8D8));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconRelease() {
+        Canvas cv = new Canvas("release", 16, 16);
+        cv.map(3, 6, new String[]{
+                "gggggggg",
+                "gwwggwwg",
+                "gwkggwkg",
+                "gggggggg",
+                "ggg..ggg",
+                "gggggggg",
+                "gggggggg",
+        }, 'g', c(0x3C8A3C), 'w', c(0xF0F0F0), 'k', c(0x101010));
+        cv.set(5, 3, c(0x7FE8F0)); cv.set(8, 1, c(0x7FE8F0)); cv.set(11, 3, c(0x5CC8D8)); cv.set(8, 4, c(0x5CC8D8));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconReshape() {
+        Canvas cv = new Canvas("reshape", 16, 16);
+        cv.map(1, 4, new String[]{
+                "pppp.........",
+                "pkpk.....bbbb",
+                "pppp..a..bkbk",
+                "pnnp.aaa.bbbb",
+                "pppp..a..brrb",
+                ".........bbbb",
+        }, 'p', c(0xF0A0A8), 'k', c(0x202020), 'n', c(0xD07080), 'a', c(0x7FE8F0), 'b', c(0x6A4A3A), 'r', c(0xB02020));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconIdleTransfiguration() {
+        Canvas cv = new Canvas("idle_transfiguration", 16, 16);
+        cv.map(2, 2, new String[]{
+                "..hhhhhhhh..",
+                ".hhhhhhhhhh.",
+                ".ssssssssss.",
+                ".sxsssssxss.",
+                ".skssxsskss.",
+                ".sssxsxssss.",
+                ".sssssxssss.",
+                ".ssmmmmmsss.",
+                "..ssssxsss..",
+                "...ssssss...",
+        }, 'h', c(0x5A6A9A), 's', c(0xC8CCD8), 'x', c(0x404050), 'k', c(0x20A0B0), 'm', c(0x803040));
+        return cv.outline(OUTLINE);
+    }
+
+    static Canvas iconSelfEmbodiment() {
+        Canvas cv = new Canvas("self_embodiment_of_perfection", 16, 16);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double dx = x - 7.5, dy = y - 7.5;
+            if (dx * dx + dy * dy <= 56) cv.set(x, y, c(0x1C1424));
+        }
+        cv.map(4, 3, HAND, 'f', c(0xD8CFC4), 't', c(0xC4B8AC));
+        return cv.outline(OUTLINE);
+    }
+
     static Canvas iconResonance() {
         Canvas cv = dollItem();
         cv.name = "resonance";
@@ -1146,6 +1221,11 @@ public class ArtGenerator {
         sprite("icon/ability/full_manifestation", iconFullManifestation());
         save(wheelSealItem(), TEXTURES.resolve("item/wheel_seal.png"));
         sprite("icon/ability/hammer_flick", iconHammerFlick());
+        sprite("icon/technique/idle_transfiguration", iconIdleTransfiguration());
+        sprite("icon/ability/soul_grab", iconSoulGrab());
+        sprite("icon/ability/release", iconRelease());
+        sprite("icon/ability/reshape", iconReshape());
+        sprite("icon/dome/self_embodiment_of_perfection", iconSelfEmbodiment());
         sprite("icon/ability/resonance", iconResonance());
         sprite("icon/ability/mass_resonance", iconMassResonance());
         save(dollScreen(), TEXTURES.resolve("gui/straw_doll.png"));

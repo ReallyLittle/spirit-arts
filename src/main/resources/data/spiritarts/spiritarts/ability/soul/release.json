@@ -1,0 +1,11 @@
+{
+  "type": "spiritarts:release",
+  "se_cost": 30,
+  "cooldown_ticks": 20,
+  "icon": "spiritarts:icon/ability/release",
+  "params": {
+    "range": 5.0,
+    "lifetime_ticks": 1200,
+    "cap": 3
+  }
+}

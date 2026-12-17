@@ -60,10 +60,10 @@ class GuideRulesTest {
 
     @Test void everyTechniqueAndDomeHasAHook() throws Exception {
         JsonObject lang = json("/assets/spiritarts/lang/en_us.json");
-        for (String t : new String[]{"spatial_manipulation", "fever_jackpot", "straw_doll", "mahoragas_wheel"}) {
+        for (String t : new String[]{"spatial_manipulation", "fever_jackpot", "straw_doll", "mahoragas_wheel", "idle_transfiguration"}) {
             assertTrue(lang.has("technique.spiritarts." + t + ".summary"), t);
         }
-        for (String d : new String[]{"sensory_void", "idle_death_gamble"}) assertTrue(lang.has("dome.spiritarts." + d + ".summary"), d);
+        for (String d : new String[]{"sensory_void", "idle_death_gamble", "self_embodiment_of_perfection"}) assertTrue(lang.has("dome.spiritarts." + d + ".summary"), d);
         assertTrue(lang.has("screen.spiritarts.basics_hook"));
     }
 }

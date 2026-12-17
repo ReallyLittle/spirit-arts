@@ -1,0 +1,18 @@
+{
+  "type": "spiritarts:self_embodiment_of_perfection",
+  "icon": "spiritarts:icon/dome/self_embodiment_of_perfection",
+  "se_cost_fraction": 0.8,
+  "backlash_pct_per_hp": 4,
+  "radius": 18,
+  "max_duration_ticks": 600,
+  "windup_ticks": 20,
+  "wall_hp": 200,
+  "refinement": 1.2,
+  "params": {
+    "interval_ticks": 20,
+    "damage": 2.0,
+    "step_ticks": 40,
+    "floor": 6.0,
+    "restore_ticks": 1200
+  }
+}

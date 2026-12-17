@@ -49,7 +49,11 @@ public final class DomeRenderer {
      */
     /** Which look the shader draws, sent in the blue channel: 0 = Sensory Void, 255 = Idle Death Gamble's arcade. */
     private static int style(Identifier type) {
-        return type.getPath().equals("idle_death_gamble") ? 255 : 0;
+        return switch (type.getPath()) {
+            case "idle_death_gamble" -> 255;
+            case "self_embodiment_of_perfection" -> 128; // hands
+            default -> 0;
+        };
     }
 
     private static void sphere(VertexConsumer buf, Matrix4f m, float r, boolean inside, float time, int blue) {

@@ -32,7 +32,7 @@ if (-not (Test-Path $cfg)) {
     "components": [
         { "uid": "net.minecraft", "version": "1.21.1", "important": true },
         { "uid": "net.fabricmc.intermediary", "version": "1.21.1", "dependencyOnly": true },
-        { "uid": "net.fabricmc.fabric-loader", "version": "0.18.4" }
+        { "uid": "net.fabricmc.fabric-loader", "version": "0.19.4" }
     ],
     "formatVersion": 1
 }

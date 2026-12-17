@@ -1,0 +1,9 @@
+{
+  "abilities": [
+    "spiritarts:soul/soul_grab",
+    "spiritarts:soul/release",
+    "spiritarts:soul/reshape"
+  ],
+  "ultimate": "spiritarts:self_embodiment_of_perfection",
+  "icon": "spiritarts:icon/technique/idle_transfiguration"
+}
