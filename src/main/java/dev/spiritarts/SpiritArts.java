@@ -80,6 +80,7 @@ public final class SpiritArts implements ModInitializer {
         ModBlocks.init();
         SensoryVoid.init();
         IdleDeathGamble.init();
+        dev.spiritarts.dome.gamble.Standoff.init();
         JackpotAbilities.init();
         dev.spiritarts.ability.doll.DollAbilities.init();
         // Jackpot: only one hit of at least your max health can kill you.
@@ -151,12 +152,15 @@ public final class SpiritArts implements ModInitializer {
             SpiritNetworking.sendDefinitions(handler.player);
             SpiritEnergy.applyBasics(handler.player);
             PickerManager.openIfNeeded(handler.player);
+            dev.spiritarts.dome.gamble.Standoff.onJoin(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             dev.spiritarts.ability.doll.Resonance.forget(handler.player.getUuid());
             InfinityField.releaseAll(handler.player);
             dev.spiritarts.adapt.Adaptation.forget(handler.player);
             dev.spiritarts.ability.spatial.PurpleBehavior.forget(handler.player);
+            java.util.UUID standoff = dev.spiritarts.dome.gamble.Standoff.domeOfTarget(handler.player.getUuid());
+            if (standoff != null && DomeManager.byId(standoff) != null) DomeManager.close(server, DomeManager.byId(standoff), CloseReason.OPPONENT_GONE);
             DomeManager.closeFor(handler.player, CloseReason.Event.DISCONNECTED); // Burnout is kept for when they return
             TechniqueManager.disableAllToggles(handler.player, false);
             PickerManager.clear(handler.player);

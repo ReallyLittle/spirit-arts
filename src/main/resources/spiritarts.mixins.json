@@ -14,7 +14,11 @@
     "ServerPlayNetworkHandlerMixin"
   ],
   "client": [
-    "client.CameraMixin"
+    "client.CameraMixin",
+    "client.KeyboardInputMixin",
+    "client.BackgroundRendererMixin",
+    "client.WorldRendererMixin",
+    "client.GameRendererMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

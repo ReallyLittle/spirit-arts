@@ -11,6 +11,7 @@ public record ResolvedDome<P>(Identifier id, DomeDefinition definition, DomeType
     void tick(ActiveDome d) { type.behavior().tick(d, params); }
     void onClose(ActiveDome d, CloseReason r) { type.behavior().onClose(d, r, params); }
     boolean spares(ActiveDome d, LivingEntity v) { return type.behavior().spares(d, v, params); }
+    boolean ownerAway(ActiveDome d) { return type.behavior().ownerAway(d, params); }
     boolean burnoutAfter(CloseReason r) { return type.behavior().burnoutAfter(r); }
     int burnoutTicks(CloseReason r, int base) { return type.behavior().burnoutTicks(r, base); }
 }

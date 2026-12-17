@@ -34,6 +34,7 @@ public final class DomeCasting {
 
     public static void press(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
+        if (dev.spiritarts.dome.gamble.Standoff.frozen(player)) { deny(player); return; } // nothing until it ends
         Optional<ActiveDome> own = DomeManager.activeOf(player);
         if (own.isPresent()) {
             DomeManager.close(server, own.get(), CloseReason.CLOSED_EARLY);
@@ -82,6 +83,15 @@ public final class DomeCasting {
             return;
         }
 
+        if (dome.type() == dev.spiritarts.dome.gamble.IdleDeathGamble.TYPE) { // a standoff needs one enemy and open ground
+            String why = DomeManager.findClashPartner(p, dome.definition().radius()).isPresent() ? "no_clash"
+                    : dev.spiritarts.dome.gamble.Standoff.findTarget(p, dome.definition().radius()) == null ? "no_target" : null;
+            if (why != null) {
+                p.sendMessage(net.minecraft.text.Text.translatable("message.spiritarts.gamble." + why), true);
+                deny(p);
+                return;
+            }
+        }
         SpiritData data = SpiritEnergy.get(p);
         if (!p.isCreative()) {
             DomeCost.Cost cost = DomeCost.of(data.currentSe(), data.maxSe(),

@@ -46,6 +46,9 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(DomeViewPayload.ID, (payload, context) -> ClientDomes.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(GambleSpinPayload.ID, (payload, context) -> ClientGamble.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.GambleArenaPayload.ID, (payload, context) -> ClientStandoff.receive(payload));
+        ClientTickEvents.END_CLIENT_TICK.register(ClientStandoff::tick);
+        WorldRenderEvents.AFTER_ENTITIES.register(ClientStandoff::render);
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.HintPayload.ID, (payload, context) -> HintToasts.show(context.client(), payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.WheelPayload.ID, (payload, context) -> ClientWheels.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.AdaptationListPayload.ID, (payload, context) ->
@@ -76,6 +79,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
             AlertOverlay.reset();
             ClientDomes.reset();
             ClientGamble.reset();
+            ClientStandoff.reset();
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
         HudRenderCallback.EVENT.register(ClientBlackFlash::renderHud);

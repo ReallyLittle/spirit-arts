@@ -33,7 +33,7 @@ public final class TechniqueManager {
 
     public static void handleInput(ServerPlayerEntity player, AbilityInput input) {
         if (!player.isAlive() || player.isSpectator() || PickerManager.isPicking(player)) return;
-        if (player.hasStatusEffect(ModEffects.OVERLOADED)) { // Sensory Void: no techniques either
+        if (player.hasStatusEffect(ModEffects.OVERLOADED) || dev.spiritarts.dome.gamble.Standoff.frozen(player)) { // Sensory Void: no techniques either
             deny(player);
             return;
         }

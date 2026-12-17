@@ -4,7 +4,7 @@ import dev.spiritarts.dome.gamble.GambleMachine.Colour;
 
 /** Jackpot chance for one spin. 1 or more means the spin is a guaranteed jackpot. */
 public final class GambleOdds {
-    public static final double BASE = 0.06, PER_SPIN = 0.025, PER_STACK = 0.03, ODD_BONUS = 0.10;
+    public static final double BASE = 0.015, PER_SPIN = 0.025, PER_STACK = 0.03, ODD_BONUS = 0.10;
     public static final int MAX_STACKS = 5, CONSECUTIVE_FOR_JACKPOT = 4;
 
     private GambleOdds() {}

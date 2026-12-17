@@ -98,7 +98,8 @@ public final class DomeManager {
 
     /** False when the cast would land on a clash already under way (only two domes can clash). */
     public static boolean canOpen(ServerPlayerEntity caster, int radius) {
-        return findClashPartner(caster, radius).map(d -> d.clashWith() == null).orElse(true);
+        return findClashPartner(caster, radius)
+                .map(d -> d.clashWith() == null && !dev.spiritarts.dome.gamble.Standoff.isStandoff(d.id())).orElse(true);
     }
 
     public static ActiveDome open(ServerPlayerEntity caster, ResolvedDome<?> dome) {
@@ -138,7 +139,7 @@ public final class DomeManager {
         return d;
     }
 
-    static boolean canTrap(MinecraftServer server, LivingEntity e) {
+    public static boolean canTrap(MinecraftServer server, LivingEntity e) {
         if (e instanceof ArmorStandEntity) return false;
         boolean player = e instanceof PlayerEntity;
         boolean exempt = e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator());
@@ -179,7 +180,8 @@ public final class DomeManager {
             ServerPlayerEntity owner = server.getPlayerManager().getPlayer(d.owner());
             if (world == null || owner == null) { close(server, d, CloseReason.CASTER_LEFT); continue; }
             if (!owner.isAlive()) { close(server, d, CloseReason.CASTER_DOWN); continue; }
-            if (owner.getServerWorld() != world) { close(server, d, CloseReason.CASTER_LEFT); continue; }
+            boolean away = d.dome().ownerAway(d);
+            if (owner.getServerWorld() != world && !away) { close(server, d, CloseReason.CASTER_LEFT); continue; }
 
             d.tickAge();
             if (d.ticks() >= d.definition().maxDurationTicks()) { close(server, d, CloseReason.TIMEOUT); continue; }
@@ -191,7 +193,7 @@ public final class DomeManager {
                         - ClashMath.wearPerTick(d.clashWith().definition().refinement(), seFraction));
                 if (d.clashStrength() <= 0f) { close(server, d, CloseReason.LOST_CLASH); continue; }
             }
-            enforceWall(world, d, owner);
+            if (!away) enforceWall(world, d, owner);
             for (UUID id : List.copyOf(d.trapped())) {
                 if (world.getEntity(id) instanceof LivingEntity v && sureHitReaches(d, v)) {
                     d.addExposure(id);
@@ -360,5 +362,5 @@ public final class DomeManager {
     }
 
     @Nullable
-    static ActiveDome byId(UUID id) { return DOMES.get(id); }
+    public static ActiveDome byId(UUID id) { return DOMES.get(id); }
 }

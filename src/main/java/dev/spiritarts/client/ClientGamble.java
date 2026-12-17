@@ -124,8 +124,36 @@ public final class ClientGamble {
                     .formatted(Formatting.GOLD, Formatting.BOLD);
             ctx.drawCenteredTextWithShadow(mc.textRenderer, t, cx, ctx.getScaledWindowHeight() - 62, 0xFFFFFFFF);
         }
-        if (last == null || age >= SHOW_TICKS) return;
-        reels(ctx, mc, cx, 64, tick.getTickDelta(false));
+        if (ClientStandoff.active()) standoffHeader(ctx, mc, cx);
+        if (last == null || (age >= SHOW_TICKS && !ClientStandoff.active())) return;
+        reels(ctx, mc, cx, 22, tick.getTickDelta(false));
+    }
+
+    /**
+     * Top middle, above the reels: whose gamble this is. Gold for the caster ("YOUR GAMBLE"), red for the enemy
+     * ("STEVE'S GAMBLE"), and for the enemy a short card with the rules for the first few seconds.
+     */
+    private static void standoffHeader(DrawContext ctx, MinecraftClient mc, int cx) {
+        boolean mine = ClientStandoff.mine();
+        String name = ClientStandoff.casterName();
+        int side = mine ? 0xFFFFC040 : 0xFFFF5050;
+        Text title = mine ? Text.translatable("hud.spiritarts.gamble.yours")
+                : Text.translatable("hud.spiritarts.gamble.theirs", name.toUpperCase(java.util.Locale.ROOT));
+        ctx.drawCenteredTextWithShadow(mc.textRenderer, title.copy().formatted(Formatting.BOLD), cx, 8, side);
+        int cell = 22, w = cell * 3 + 4 * 2;
+        ctx.drawBorder(cx - w / 2 - 6, 16, w + 12, cell + 12, side);
+        Text sub = mine ? Text.translatable("hud.spiritarts.gamble.yours_sub")
+                : Text.translatable("hud.spiritarts.gamble.theirs_sub", name);
+        ctx.drawCenteredTextWithShadow(mc.textRenderer, sub, cx, 52, side);
+        if (!mine && ClientStandoff.ticks() < 140) {
+            int y = 96;
+            ctx.fill(cx - 130, y - 6, cx + 130, y + 36, 0xC0101018);
+            ctx.drawBorder(cx - 130, y - 6, 260, 42, side);
+            for (int i = 1; i <= 3; i++) {
+                ctx.drawCenteredTextWithShadow(mc.textRenderer, Text.translatable("hud.spiritarts.gamble.rules." + i, name),
+                        cx, y + (i - 1) * 11, 0xFFFFFFFF);
+            }
+        }
     }
 
     private static void reels(DrawContext ctx, MinecraftClient mc, int cx, int y, float partial) {
@@ -154,8 +182,9 @@ public final class ClientGamble {
         }
         Text effect = Text.translatable("hud.spiritarts.gamble.effect." + GambleMachine.Effect.values()[last.effect()]
                 .name().toLowerCase());
-        ctx.drawCenteredTextWithShadow(mc.textRenderer, effect, cx, y + cell + 8, colour);
         int line = y + cell + 19;
+        if (ClientStandoff.active()) line = y + cell + 20 + 11; // under "whose gamble"; the effects don't apply here
+        else ctx.drawCenteredTextWithShadow(mc.textRenderer, effect, cx, y + cell + 8, colour);
         if (last.riichi() != 0 && !REELS.spinning(1)) {
             Text riichi = Text.translatable("hud.spiritarts.gamble.riichi." + GambleMachine.Riichi.values()[last.riichi()]
                     .name().toLowerCase());

@@ -26,7 +26,7 @@ public final class DomeRenderer {
     private DomeRenderer() {}
 
     public static void render(WorldRenderContext ctx) {
-        if (ClientDomes.views().isEmpty() || ctx.consumers() == null) return;
+        if (ClientDomes.views().isEmpty() || ctx.consumers() == null || dev.spiritarts.client.ClientStandoff.inArena()) return;
         RenderLayer layer = VeilRenderType.get(RENDER_TYPE);
         if (layer == null) return;
         Vec3d cam = ctx.camera().getPos();

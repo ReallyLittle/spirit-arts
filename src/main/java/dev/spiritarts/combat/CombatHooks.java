@@ -20,9 +20,6 @@ public final class CombatHooks {
             result = BlackFlash.execute(player, victim, result);
         }
 
-        if (victim instanceof ServerPlayerEntity owner) {
-            result = dev.spiritarts.dome.gamble.GlassCannon.damageTaken(result, dev.spiritarts.dome.gamble.IdleDeathGamble.allIn(owner));
-        }
         if (victim instanceof PlayerEntity target && SpiritEnergy.get(target).reinforcementActive()) {
             result = Reinforcement.reduceIncoming(result);
         }

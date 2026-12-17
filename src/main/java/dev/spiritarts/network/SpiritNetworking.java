@@ -22,6 +22,7 @@ public final class SpiritNetworking {
         PayloadTypeRegistry.playS2C().register(AlertPayload.ID, AlertPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DomeViewPayload.ID, DomeViewPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GambleSpinPayload.ID, GambleSpinPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(GambleArenaPayload.ID, GambleArenaPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenDollPayload.ID, OpenDollPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(InfinityHoldersPayload.ID, InfinityHoldersPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WheelPayload.ID, WheelPayload.CODEC);

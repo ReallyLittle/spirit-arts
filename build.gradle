@@ -11,6 +11,8 @@ base { archivesName = project.archives_base_name }
 repositories {
     // Veil (FoundryMC, LGPL-3.0): the rendering library used to draw domes.
     maven { name = "BlameJared"; url = "https://maven.blamejared.com" }
+    // Fantasy (NucleoidMC, LGPL-3.0): temporary runtime worlds for the Idle Death Gamble arena.
+    maven { name = "Nucleoid"; url = "https://maven.nucleoid.xyz" }
 }
 
 dependencies {
@@ -24,6 +26,9 @@ dependencies {
         exclude group: "me.fallenbreath"
     }
     include("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}")
+
+    modImplementation "xyz.nucleoid:fantasy:0.6.4+1.21"
+    include "xyz.nucleoid:fantasy:0.6.4+1.21"
 
     testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }

@@ -14,9 +14,9 @@ import net.minecraft.util.math.Vec3d;
 import java.util.*;
 
 /**
- * Idle Death Gamble ({@code spiritarts:idle_death_gamble}): the dome is a pachinko machine. Its sure-hit forces the
- * rules into everyone's mind — they all see the reels — and each spin's effect is a real attack. Three of a kind is
- * a jackpot: the dome vanishes and the caster gets 4:11 of endless SE and healing.
+ * Idle Death Gamble ({@code spiritarts:idle_death_gamble}): a standoff. The caster and one enemy are frozen in a
+ * white arena ({@link Standoff}) and watch at most five spins; nobody takes damage. Three of a kind is a jackpot: the
+ * dome vanishes and the caster gets 4:11 of endless SE and healing. No jackpot is a bust and leaves them open.
  */
 public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams> {
     public static final DomeType<IdleDeathGambleParams> TYPE = DomeTypes.register(new DomeType<>(
@@ -26,8 +26,7 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     private static final class Machine {
         final int interval;
         final boolean oddBonus;
-        int nextSpin = FIRST_SPIN, sinceSpin, spins, streak, jackpotIn = -1, jackpotDigit, resolveAt;
-        float healthAtSpin = -1;
+        int nextSpin = FIRST_SPIN, sinceSpin, spins, streak, jackpotIn = -1, jackpotDigit, resolveAt, bustIn = -1;
         GambleMachine.Spin pending;
 
         Machine(int interval, boolean oddBonus) { this.interval = interval; this.oddBonus = oddBonus; }
@@ -48,22 +47,36 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         FeverRules.Mode mode = Fever.takeMode(dome.owner());
         MACHINES.put(dome.id(), new Machine(FeverRules.spinInterval(p.spinIntervalTicks(), mode),
                 mode == FeverRules.Mode.HIGHER_ODDS));
+        ServerPlayerEntity owner = owner(dome);
+        if (owner != null) Standoff.open(dome, owner);
     }
+
+    @Override
+    public boolean ownerAway(ActiveDome dome, IdleDeathGambleParams p) { return Standoff.isStandoff(dome.id()); }
 
     @Override
     public void tick(ActiveDome dome, IdleDeathGambleParams p) {
         Machine m = MACHINES.get(dome.id());
         ServerPlayerEntity owner = owner(dome);
         if (m == null || owner == null) return;
+        if (!Standoff.tick(dome)) { // the enemy is gone: the gamble just ends, no penalty
+            DomeManager.close(owner.getServer(), dome, CloseReason.OPPONENT_GONE);
+            return;
+        }
         m.sinceSpin++;
+        if (m.bustIn >= 0) {
+            if (m.bustIn-- == 0) DomeManager.close(owner.getServer(), dome, CloseReason.TIMEOUT);
+            return;
+        }
         if (m.jackpotIn >= 0) {
             if (m.jackpotIn-- == 0) {
                 List<ServerPlayerEntity> watchers = watchers(dome, owner);
+                Set<UUID> ids = Set.copyOf(dome.trapped());
+                DomeManager.close(owner.getServer(), dome, CloseReason.JACKPOT); // sends both back first
                 List<LivingEntity> trapped = new ArrayList<>();
-                for (UUID id : dome.trapped()) {
+                for (UUID id : ids) {
                     if (owner.getServerWorld().getEntity(id) instanceof LivingEntity v && v != owner) trapped.add(v);
                 }
-                DomeManager.close(owner.getServer(), dome, CloseReason.JACKPOT);
                 Fever.jackpot(owner, m.jackpotDigit);
                 GambleFx.jackpot(owner, dome.id(), dome.center(), dome.radius(), m.jackpotDigit, watchers, trapped);
             }
@@ -76,6 +89,8 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     @Override
     public void onClose(ActiveDome dome, CloseReason reason, IdleDeathGambleParams p) {
         MACHINES.remove(dome.id());
+        if (owner(dome) instanceof ServerPlayerEntity o) Standoff.close(o.getServer(), dome.id());
+        else if (dome.serverWorld() != null) Standoff.close(dome.serverWorld().getServer(), dome.id());
         if (reason.startsBurnout() && owner(dome) instanceof ServerPlayerEntity owner) {
             // Bust: the machine took everything and paid nothing.
             owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(dev.spiritarts.registry.ModEffects.EXHAUSTED,
@@ -100,11 +115,6 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
     @Override
     public int burnoutTicks(CloseReason reason, int base) { return GlassCannon.bustBurnout(base); }
 
-    /** True while this player's Idle Death Gamble is running: they take more damage. */
-    public static boolean allIn(ServerPlayerEntity player) {
-        return DomeManager.activeOf(player).map(d -> MACHINES.containsKey(d.id())).orElse(false);
-    }
-
     public static int bonusGap(ActiveDome d) {
         return d.dome().params() instanceof IdleDeathGambleParams p ? p.bonusGapTicks() : 40;
     }
@@ -114,64 +124,29 @@ public final class IdleDeathGamble implements DomeBehavior<IdleDeathGambleParams
         GambleMachine.Spin s = GambleMachine.spin(RANDOM, m.spins, Fever.stacks(owner.getUuid()), m.oddBonus, m.streak);
         m.spins++;
         m.streak = s.consecutiveStreak();
-        if (!owner.isCreative()) { // every spin bleeds you
-            var data = dev.spiritarts.energy.SpiritEnergy.get(owner);
-            GlassCannon.Cost cost = GlassCannon.spinCost(data.currentSe(), data.maxSe());
-            data.setCurrentSe(cost.seAfter());
-            dev.spiritarts.energy.SpiritEnergy.sync(owner);
-            if (cost.healthLoss() > 0) owner.damage(owner.getServerWorld().getDamageSources().magic(), cost.healthLoss());
-        }
         m.sinceSpin = 0;
         boolean reach = s.riichi() != GambleMachine.Riichi.NONE;
         m.resolveAt = ReelAnimation.stopTick(reach) + 4;
         m.nextSpin = Math.max(m.interval, m.resolveAt + 8); // a reach finishes before the next spin
         m.pending = s;
-        GambleFx.board(owner.getServerWorld(), dome.id(), dome.center(), dome.radius(), GambleFx.spinText(s, false), 400);
-        if (m.healthAtSpin < 0) m.healthAtSpin = owner.getHealth();
         GambleSpinPayload payload = new GambleSpinPayload((byte) s.effect().ordinal(), (byte) s.colour().ordinal(),
                 (byte) s.a(), (byte) s.b(), (byte) s.c(), (byte) s.riichi().ordinal(), s.jackpot(), m.spins);
-        for (ServerPlayerEntity p : watchers(dome, owner)) ServerPlayNetworking.send(p, payload);
-        ServerWorld world = owner.getServerWorld();
-        world.playSound(null, dome.center().x, dome.center().y, dome.center().z, ModSounds.GAMBLE_SPIN,
-                SoundCategory.PLAYERS, 2f, 1f);
-        if (s.riichi() != GambleMachine.Riichi.NONE) {
-            world.playSound(null, dome.center().x, dome.center().y, dome.center().z, ModSounds.GAMBLE_REACH,
-                    SoundCategory.PLAYERS, 2f, 1f);
+        for (ServerPlayerEntity p : watchers(dome, owner)) {
+            ServerPlayNetworking.send(p, payload);
+            p.playSoundToPlayer(ModSounds.GAMBLE_SPIN, SoundCategory.PLAYERS, 1f, 1f);
+            if (reach) p.playSoundToPlayer(ModSounds.GAMBLE_REACH, SoundCategory.PLAYERS, 1f, 1f);
         }
     }
 
-    /** When the reels stop: the effect lands, and a jackpot is paid out a moment later. */
+    /** When the reels stop: nothing is hurt — a jackpot is paid out a moment later, the fifth miss is a bust. */
     private static void resolve(ActiveDome dome, Machine m, GambleMachine.Spin s, ServerPlayerEntity owner,
                                 IdleDeathGambleParams p) {
         m.pending = null;
-        ServerWorld world = owner.getServerWorld();
-        List<LivingEntity> targets = new ArrayList<>();
-        for (UUID id : dome.trapped()) {
-            if (world.getEntity(id) instanceof LivingEntity v && DomeManager.sureHitReaches(dome, v)) targets.add(v);
-        }
-        switch (s.effect()) {
-            case RESERVE_BALLS -> {
-                Vec3d from = owner.getEyePos();
-                for (LivingEntity v : targets) {
-                    Vec3d to = v.getBoundingBox().getCenter();
-                    Shutters.ballTrail(world, from, to);
-                    v.damage(world.getDamageSources().playerAttack(owner), p.ballDamage());
-                    world.playSound(null, to.x, to.y, to.z, ModSounds.PACHINKO_HIT, SoundCategory.PLAYERS, 1f, 1.2f);
-                    from = to;
-                }
-            }
-            case SHUTTER_DOORS -> targets.stream().min(Comparator.comparingDouble(v -> v.squaredDistanceTo(owner)))
-                    .ifPresent(v -> Shutters.slam(owner, v, p.doorDamage(), p.doorRootTicks()));
-            case CONSECUTIVE -> { // replays the sequence: the damage you took since the last spin is undone
-                float lost = m.healthAtSpin - owner.getHealth();
-                if (lost > 0) owner.heal(lost);
-            }
-        }
-        m.healthAtSpin = owner.getHealth();
-        GambleFx.board(world, dome.id(), dome.center(), dome.radius(), GambleFx.spinText(s, true), 400);
         if (s.jackpot()) {
             m.jackpotIn = 10;
             m.jackpotDigit = s.a();
+        } else if (StandoffRules.bustAfter(m.spins, false)) {
+            m.bustIn = 30;
         }
     }
 

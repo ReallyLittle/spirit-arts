@@ -18,6 +18,9 @@ public interface DomeBehavior<P> {
     /** Victims this type's sure-hit leaves alone (e.g. anyone touching the caster). */
     default boolean spares(ActiveDome dome, LivingEntity victim, P params) { return false; }
 
+    /** The caster (and their victim) are somewhere else while the dome runs, e.g. a standoff arena. */
+    default boolean ownerAway(ActiveDome dome, P params) { return false; }
+
     default boolean burnoutAfter(CloseReason reason) { return reason.startsBurnout(); }
 
     /** How long Burnout lasts after this dome closes. */
