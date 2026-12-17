@@ -15,6 +15,15 @@ public final class SpiritAttachments {
                     .copyOnDeath()
                     .initializer(SpiritData::createDefault));
 
+    /** Cursed fingers eaten (Vessel). Permanent: kept on death. */
+    @SuppressWarnings("UnstableApiUsage")
+    public static final AttachmentType<Integer> FINGERS = AttachmentRegistry.create(
+            SpiritArts.id("fingers"),
+            builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT)
+                    .copyOnDeath()
+                    .initializer(() -> 0));
+
     public static void init() {
         // Forces class loading so the attachment is registered during mod init.
     }

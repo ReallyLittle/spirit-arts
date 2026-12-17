@@ -166,7 +166,7 @@ public final class SoulAbilities {
     }
 
     /** The living thing under the crosshair within reach, unless a block is in the way. */
-    private static LivingEntity touched(ServerPlayerEntity p, double range) {
+    public static LivingEntity touched(ServerPlayerEntity p, double range) {
         Vec3d eye = p.getEyePos();
         Vec3d dir = p.getRotationVec(1f);
         Vec3d end = eye.add(dir.multiply(range));

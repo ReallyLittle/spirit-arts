@@ -21,6 +21,9 @@ public final class ModItems {
                             java.util.List.of(new net.minecraft.item.ArmorMaterial.Layer(dev.spiritarts.SpiritArts.id("blindfold"))), 0f, 0f));
     public static final Item BLINDFOLD = register("blindfold", new net.minecraft.item.ArmorItem(BLINDFOLD_MATERIAL,
             net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
+    /** One of Sukuna's fingers (Vessel). Never craftable; at most 20 a world (FingerLedger). */
+    public static final Item CURSED_FINGER = register("cursed_finger", new dev.spiritarts.item.CursedFingerItem(
+            new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC).fireproof()));
     public static final Item NAIL = register("nail", new Item(new Item.Settings()));
     public static final Item STRAW_DOLL = register("straw_doll", new StrawDollItem(new Item.Settings().maxCount(1)));
     /** Only drawn above a Mahoraga's Wheel user's head; never in a creative tab. */
@@ -37,6 +40,7 @@ public final class ModItems {
     public static void init() {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> e.add(NAIL));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> e.add(BLINDFOLD));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> e.add(CURSED_FINGER));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.add(WHEEL_SEAL));
     }
 }

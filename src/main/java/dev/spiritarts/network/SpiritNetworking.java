@@ -27,6 +27,7 @@ public final class SpiritNetworking {
         PayloadTypeRegistry.playS2C().register(InfinityHoldersPayload.ID, InfinityHoldersPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WheelPayload.ID, WheelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(HintPayload.ID, HintPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(FingerSyncPayload.ID, FingerSyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BlackFlashPayload.ID, BlackFlashPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(NailStuckPayload.ID, NailStuckPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AdaptationListPayload.ID, AdaptationListPayload.CODEC);

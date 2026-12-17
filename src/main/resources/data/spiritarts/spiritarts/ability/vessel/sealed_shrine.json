@@ -1,0 +1,7 @@
+{
+  "type": "spiritarts:sealed",
+  "se_cost": 0,
+  "cooldown_ticks": 0,
+  "fingers": 16,
+  "icon": "minecraft:item/wither_skeleton_skull"
+}

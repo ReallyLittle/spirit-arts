@@ -75,6 +75,12 @@ public final class TechniqueManager {
     }
 
     private static void activate(ServerPlayerEntity player, SpiritData data, ResolvedAbility<?> ability) {
+        int needs = ability.definition().fingers();
+        if (needs > 0 && dev.spiritarts.ability.vessel.Fingers.get(player) < needs) {
+            actionBar(player, Text.translatable("message.spiritarts.vessel.locked", needs), Formatting.DARK_RED);
+            deny(player);
+            return;
+        }
         if (ability.isToggle() && data.isToggleActive(ability.id())) {
             disableToggle(player, data, ability, true);
             return;

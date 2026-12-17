@@ -50,7 +50,20 @@ public final class ModEntities {
                     .dimensions(0.55f, 2.5f).eyeHeight(2.2f).maxTrackingRange(8).disableSaving()
                     .build(SpiritArts.id("transfigured_human").toString()));
 
+    public static final EntityType<dev.spiritarts.entity.FingerBearerEntity> FINGER_BEARER = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("finger_bearer"),
+            EntityType.Builder.<dev.spiritarts.entity.FingerBearerEntity>create(dev.spiritarts.entity.FingerBearerEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.96f, 3.1f).eyeHeight(2.7f).maxTrackingRange(10)
+                    .build(SpiritArts.id("finger_bearer").toString()));
+
     public static void init() {
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(FINGER_BEARER,
+                net.minecraft.entity.mob.ZombieEntity.createZombieAttributes()
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, 80)
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE, 8)
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.28)
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_FOLLOW_RANGE, 48)
+                        .add(net.minecraft.entity.attribute.EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS, 0));
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(TRANSFIGURED_HUMAN,
                 net.minecraft.entity.mob.ZombieEntity.createZombieAttributes()
                         .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, 30)

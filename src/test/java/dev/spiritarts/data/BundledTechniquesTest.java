@@ -18,7 +18,7 @@ class BundledTechniquesTest {
     }
 
     @Test void everyShippedTechniqueDecodesAndItsAbilitiesAndDomeExist() throws Exception {
-        for (String t : new String[]{"spatial_manipulation", "fever_jackpot", "straw_doll", "mahoragas_wheel", "idle_transfiguration"}) {
+        for (String t : new String[]{"spatial_manipulation", "fever_jackpot", "straw_doll", "mahoragas_wheel", "idle_transfiguration", "vessel"}) {
             JsonObject json = read("technique/" + t);
             assertTrue(TechniqueDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().isPresent(), t);
             for (var a : json.getAsJsonArray("abilities")) read("ability/" + a.getAsString().substring("spiritarts:".length()));

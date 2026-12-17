@@ -30,6 +30,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TRANSFIGURED_HUMAN, dev.spiritarts.client.render.TransfiguredHumanRenderer::new);
         EntityRendererRegistry.register(ModEntities.RED_SHOT, ctx -> new dev.spiritarts.client.render.TintedOrbRenderer<>(ctx, 0xFFFF3020, 0.8f));
         EntityRendererRegistry.register(ModEntities.HOLLOW_PURPLE, dev.spiritarts.client.render.HollowPurpleRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FINGER_BEARER, dev.spiritarts.client.render.FingerBearerRenderer::new);
         EntityRendererRegistry.register(ModEntities.ORB_FX, dev.spiritarts.client.render.OrbFxRenderer::new);
         EntityRendererRegistry.register(ModEntities.NAIL, dev.spiritarts.client.render.NailRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.NailStuckPayload.ID, (payload, context) -> ClientNails.accept(payload));
@@ -52,6 +53,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(ClientStandoff::tick);
         WorldRenderEvents.AFTER_ENTITIES.register(ClientStandoff::render);
         WorldRenderEvents.AFTER_ENTITIES.register(ClientHands::render);
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.FingerSyncPayload.ID, (payload, context) -> ClientFingers.update(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.HintPayload.ID, (payload, context) -> HintToasts.show(context.client(), payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.WheelPayload.ID, (payload, context) -> ClientWheels.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.AdaptationListPayload.ID, (payload, context) ->

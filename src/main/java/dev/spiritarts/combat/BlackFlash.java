@@ -56,7 +56,9 @@ public final class BlackFlash {
 
     /** This player's window right now, in ticks after the swing recharges. */
     public static float window(PlayerEntity player) {
-        return BlackFlashRules.window(chain(player), cfg().baseWindowTicks(), cfg().windowPerChain(), cfg().chainCap());
+        float w = BlackFlashRules.window(chain(player), cfg().baseWindowTicks(), cfg().windowPerChain(), cfg().chainCap());
+        return dev.spiritarts.ability.vessel.VesselRules.blackFlashWindow(w,
+                player instanceof ServerPlayerEntity sp && dev.spiritarts.ability.vessel.Fingers.isVessel(sp));
     }
 
     /** Ticks since the swing reached full charge (negative while still recharging). Vanilla uses lastAttackedTicks + 0.5. */

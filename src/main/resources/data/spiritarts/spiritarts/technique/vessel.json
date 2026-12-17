@@ -1,0 +1,7 @@
+{
+  "abilities": [
+    "spiritarts:vessel/divergent_fist"
+  ],
+  "ultimate": "spiritarts:vessel/sealed_shrine",
+  "icon": "spiritarts:item/cursed_finger"
+}

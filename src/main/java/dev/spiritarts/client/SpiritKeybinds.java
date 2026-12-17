@@ -48,7 +48,13 @@ public final class SpiritKeybinds {
         while (CYCLE_ABILITY.wasPressed()) send(AbilityInput.CYCLE);
         while (ACTIVATE_ABILITY.wasPressed()) send(AbilityInput.ACTIVATE);
         while (ULTIMATE.wasPressed()) send(AbilityInput.ULTIMATE);
-        while (ADAPTATIONS.wasPressed()) ClientPlayNetworking.send(new dev.spiritarts.network.AdaptationRequestPayload(""));
+        while (ADAPTATIONS.wasPressed()) {
+            if (dev.spiritarts.ability.vessel.Fingers.TECHNIQUE.equals(ClientSpiritState.techniqueId)) {
+                net.minecraft.client.MinecraftClient.getInstance().setScreen(new dev.spiritarts.client.screen.FingerScreen());
+            } else {
+                ClientPlayNetworking.send(new dev.spiritarts.network.AdaptationRequestPayload(""));
+            }
+        }
     }
 
     private static void send(AbilityInput input) {

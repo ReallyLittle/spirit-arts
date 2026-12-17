@@ -88,6 +88,11 @@ public final class SpiritArts implements ModInitializer {
         dev.spiritarts.ability.soul.SelfTransfiguration.init();
         dev.spiritarts.ability.soul.VillagerFear.init();
         dev.spiritarts.ability.spatial.SixEyesOverload.init();
+        dev.spiritarts.ability.vessel.Fingers.init();
+        dev.spiritarts.ability.vessel.FingerTracker.init();
+        dev.spiritarts.ability.vessel.FingerSources.init();
+        dev.spiritarts.ability.vessel.VesselAbilities.init();
+        dev.spiritarts.ability.vessel.VesselBody.init();
         dev.spiritarts.dome.soul.SelfEmbodiment.init();
         // Jackpot: only one hit of at least your max health can kill you.
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !Fever.savesFromDeath(entity, amount));
@@ -156,6 +161,7 @@ public final class SpiritArts implements ModInitializer {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             SpiritNetworking.sendDefinitions(handler.player);
+            dev.spiritarts.ability.vessel.Fingers.sync(handler.player);
             SpiritEnergy.applyBasics(handler.player);
             PickerManager.openIfNeeded(handler.player);
             dev.spiritarts.dome.gamble.Standoff.onJoin(handler.player);
