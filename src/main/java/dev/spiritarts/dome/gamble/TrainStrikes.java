@@ -194,9 +194,40 @@ public final class TrainStrikes {
         return l;
     }
 
+    /** Train cars other features (Express Line) run themselves, so cleanUp leaves them alone. */
+    private static final java.util.Set<Entity> LOOSE = new java.util.HashSet<>();
+
+    /** One train car whose nose is at {@code pos}, facing {@code yaw}. Move it with {@link #moveCar}, end it with {@link #removeCar}. */
+    public static List<Entity> spawnCar(ServerWorld world, Vec3d pos, float yaw) {
+        List<Entity> parts = new ArrayList<>();
+        spawning = true;
+        try {
+            for (TrainModel.Part p : TrainModel.CAR) {
+                Entity e = EntityType.loadEntityWithPassengers(partNbt(p, pos, yaw), world, x -> x);
+                if (e != null && world.spawnEntity(e)) parts.add(e);
+            }
+        } finally {
+            spawning = false;
+        }
+        LOOSE.addAll(parts);
+        return parts;
+    }
+
+    public static void moveCar(List<Entity> car, Vec3d pos) {
+        for (Entity e : car) e.refreshPositionAndAngles(pos.x, pos.y, pos.z, e.getYaw(), 0);
+    }
+
+    public static void removeCar(ServerWorld world, List<Entity> car) {
+        for (Entity e : car) {
+            world.spawnParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1.4, e.getZ(), 4, 0.8, 0.6, 0.8, 0.02);
+            e.discard();
+            LOOSE.remove(e);
+        }
+    }
+
     /** Removes train parts left behind by a crash or a server stop. */
     public static void cleanUp(Entity e) {
-        if (!spawning && e.getCommandTags().contains(TAG) && STRIKES.stream().noneMatch(s -> s.cars.stream().anyMatch(c -> c.contains(e)))) {
+        if (!spawning && e.getCommandTags().contains(TAG) && !LOOSE.contains(e) && STRIKES.stream().noneMatch(s -> s.cars.stream().anyMatch(c -> c.contains(e)))) {
             e.discard();
         }
     }
@@ -204,5 +235,7 @@ public final class TrainStrikes {
     public static void clearAll() {
         for (Strike s : STRIKES) for (List<Entity> car : s.cars) car.forEach(Entity::discard);
         STRIKES.clear();
+        LOOSE.forEach(Entity::discard);
+        LOOSE.clear();
     }
 }

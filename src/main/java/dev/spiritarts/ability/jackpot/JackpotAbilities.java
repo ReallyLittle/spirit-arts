@@ -35,36 +35,9 @@ public final class JackpotAbilities {
                 return true;
             }, ShutterStrikeParams::placeholders));
 
-    /** A glowing steel ball bounces between up to three enemies; every hit is a Fever stack. */
-    public static final AbilityType<PachinkoRicochetParams> PACHINKO_RICOCHET = AbilityTypes.register(new AbilityType<>(
-            SpiritArts.id("pachinko_ricochet"), PachinkoRicochetParams.CODEC, (caster, data, a) -> {
-                PachinkoRicochetParams p = a.params();
-                LivingEntity first = aim(caster, p.range());
-                if (first == null) return false;
-                ServerWorld world = caster.getServerWorld();
-                List<LivingEntity> hit = new ArrayList<>();
-                Vec3d from = caster.getEyePos();
-                LivingEntity next = first;
-                int max = GlassCannon.pachinkoTargets(p.maxTargets(), Fever.active(caster));
-                while (next != null && hit.size() < max) {
-                    Vec3d to = next.getBoundingBox().getCenter();
-                    Shutters.ballTrail(world, from, to);
-                    next.damage(world.getDamageSources().playerAttack(caster), GlassCannon.abilityDamage(p.damage(), Fever.active(caster)));
-                    world.playSound(null, to.x, to.y, to.z, ModSounds.PACHINKO_HIT, SoundCategory.PLAYERS, 1f,
-                            1f + 0.25f * hit.size());
-                    hit.add(next);
-                    Fever.addStack(caster.getUuid());
-                    dev.spiritarts.progression.Guide.hint(caster, "fever_stack");
-                    if (Fever.stacks(caster.getUuid()) >= 5) dev.spiritarts.progression.Guide.goal(caster, "fever_pitch");
-                    from = to;
-                    LivingEntity prev = next;
-                    next = Targeting.livingAround(caster, to, p.bounceRange()).stream()
-                            .filter(e -> !hit.contains(e))
-                            .min(Comparator.comparingDouble(e -> e.squaredDistanceTo(prev))).orElse(null);
-                }
-                bonus(caster);
-                return true;
-            }, PachinkoRicochetParams::placeholders));
+    /** Ride a train in, clipping everyone in the way; press again within the window to snap back out. */
+    public static final AbilityType<ExpressLineParams> EXPRESS_LINE = AbilityTypes.register(new AbilityType<>(
+            SpiritArts.id("express_line"), ExpressLineParams.CODEC, new ExpressLine(), ExpressLineParams::placeholders));
 
     public static void init() {}
 
@@ -84,7 +57,7 @@ public final class JackpotAbilities {
         return t;
     }
 
-    private static void bonus(ServerPlayerEntity caster) {
+    static void bonus(ServerPlayerEntity caster) {
         DomeManager.activeOf(caster).ifPresent(d -> IdleDeathGamble.bonusSpin(caster, IdleDeathGamble.bonusGap(d)));
     }
 }

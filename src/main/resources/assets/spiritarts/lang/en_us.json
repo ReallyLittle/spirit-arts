@@ -75,9 +75,9 @@
   "ability.spiritarts.jackpot.shutter_strike": "Shutter Strike",
   "ability.spiritarts.jackpot.shutter_strike.summary": "Two trains slam shut on an enemy.",
   "ability.spiritarts.jackpot.shutter_strike.desc": "Two trains rush in from either side and slam their doors shut on the enemy you're facing, up to {range} blocks away: {damage} damage, and they're held in place until the trains hit and then for {root} seconds more. Anyone else the trains run into along the way takes the same damage and is thrown aside. Used inside your Domain, it spins the machine again.",
-  "ability.spiritarts.jackpot.pachinko_ricochet": "Pachinko Ricochet",
-  "ability.spiritarts.jackpot.pachinko_ricochet.summary": "Bounce a steel ball between enemies.",
-  "ability.spiritarts.jackpot.pachinko_ricochet.desc": "Fires a glowing steel ball at the enemy you're facing, up to {range} blocks away. It bounces to the next enemy within {bounce} blocks, up to {targets} enemies, dealing {damage} damage to each. Every hit is a Fever stack: +3% jackpot chance in your Domain (up to 5). Used inside your Domain, it spins the machine again.",
+  "ability.spiritarts.jackpot.express_line": "Express Line",
+  "ability.spiritarts.jackpot.express_line.summary": "Ride a train in, then snap back out.",
+  "ability.spiritarts.jackpot.express_line.desc": "A train carries you up to {distance} blocks the way you're facing. Anyone it runs into takes {damage} damage, is thrown aside, and adds a Fever stack (better jackpot odds).\n\nFor {window} seconds afterwards, press again to ride back to where you started, for free.\n\nWhen the ride is over the ability waits {cooldown} seconds, but there's a {lucky}% chance your luck skips the wait. While a jackpot is running, it always does.",
   "dome.spiritarts.idle_death_gamble": "Idle Death Gamble",
   "dome.spiritarts.idle_death_gamble.desc": "Your Domain Expansion: an all-or-nothing bet. Press {key} and hold a {windup}-second hand sign; any hit breaks it, and nothing is spent. It needs an enemy within {radius} blocks and costs {percent}% of your max SE (any shortfall is paid in health, half a heart per {backlash}% missing). You and the enemy you're aiming at are taken to a glowing white place, face to face, with two trains rushing past. Neither of you can move, attack, use anything or be hurt. You both watch up to 5 spins of three numbers from 1 to 7: two matching is a reach, and the colour shows your odds (rainbow is a sure jackpot). About half of all gambles hit. Three of a kind is a JACKPOT: you're both sent back, and for 4:11 your SE is unlimited, nothing has a cooldown, the trains hit twice as hard and Pachinko bounces to 6 enemies, you heal 3 hearts a second and shake off bad effects, you move and hit much harder and faster, only a single hit of at least your max health can kill you, and your Domain is ready again for free. An odd jackpot raises your odds next time; an even one makes the next machine spin twice as fast. No match after 5 spins is a bust: you're both sent back, your technique burns out for twice as long ({burnout} doubled), and you're Exhausted for 20 seconds (weaker, slower, no SE comes back), with the enemy right in front of you.",
   "effect.spiritarts.jackpot": "Jackpot",
@@ -103,7 +103,7 @@
   "hud.spiritarts.jackpot.perks": "JACKPOT perks",
   "hud.spiritarts.jackpot.perk.se": "Unlimited SE",
   "hud.spiritarts.jackpot.perk.cooldowns": "No cooldowns",
-  "hud.spiritarts.jackpot.perk.power": "2× trains, Pachinko hits 6",
+  "hud.spiritarts.jackpot.perk.power": "2× trains, Express Line never waits",
   "hud.spiritarts.jackpot.perk.heal": "Heal 3 hearts/s",
   "hud.spiritarts.jackpot.perk.undying": "Nearly unkillable",
   "hud.spiritarts.jackpot.perk.speed": "Faster, harder hits",
@@ -241,7 +241,7 @@
   "advancements.spiritarts.full_mastery.title": "Full Mastery",
   "advancements.spiritarts.full_mastery.description": "Bring your wheel to full mastery.",
   "advancements.spiritarts.fever_pitch.title": "Fever Pitch",
-  "advancements.spiritarts.fever_pitch.description": "Build up 5 Fever stacks with Pachinko Ricochet.",
+  "advancements.spiritarts.fever_pitch.description": "Build up 5 Fever stacks by running enemies over with Express Line.",
   "advancements.spiritarts.goes_bust.title": "Goes Bust",
   "advancements.spiritarts.goes_bust.description": "Let Idle Death Gamble end without a jackpot.",
   "advancements.spiritarts.jackpot.title": "Jackpot!",
@@ -322,5 +322,6 @@
   "entity.spiritarts.transfigured_human": "Transfigured Human",
   "death.attack.spiritarts.soul_reshape": "%1$s's soul was reshaped",
   "death.attack.spiritarts.soul_reshape.player": "%1$s's soul was reshaped by %2$s",
-  "death.attack.spiritarts.soul_reshape.item": "%1$s's soul was reshaped by %2$s"
+  "death.attack.spiritarts.soul_reshape.item": "%1$s's soul was reshaped by %2$s",
+  "message.spiritarts.express.lucky": "Lucky! Express Line is ready again."
 }

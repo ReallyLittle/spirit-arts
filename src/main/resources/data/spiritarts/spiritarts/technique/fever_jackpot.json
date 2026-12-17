@@ -1,7 +1,7 @@
 {
   "abilities": [
     "spiritarts:jackpot/shutter_strike",
-    "spiritarts:jackpot/pachinko_ricochet"
+    "spiritarts:jackpot/express_line"
   ],
   "ultimate": "spiritarts:idle_death_gamble",
   "icon": "spiritarts:icon/technique/fever_jackpot"
