@@ -35,3 +35,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 - All the Heads 21.1.2 (https://github.com/Fuzss/alltheheads), Puzzles Lib 21.1.66 (https://github.com/Fuzss/puzzleslib) and Forge Config API Port 21.1.6 (https://github.com/Fuzss/forgeconfigapiport), all MPL-2.0, bundled unmodified (jar-in-jar) from Modrinth. Used by Idle Transfiguration for a head for every mob. Source is available at the links above.
 - Forge Config API Port itself bundles NightConfig 3.8.0 (https://github.com/TheElectronWill/night-config, LGPL-3.0), unmodified.
 - Side effect: All the Heads also gives mobs killed by players a small chance to drop their head.
+
+## Pehkui and KanosConfig (Virtuoel)
+- Pehkui 3.8.3 (https://github.com/Virtuoel/Pehkui), MIT, bundled unmodified (jar-in-jar) from Modrinth. Resizes the player for Self-Transfiguration.
+- Pehkui bundles KanosConfig 0.4.1 (https://github.com/Virtuoel/KanosConfig), MIT. `libs/KanosConfig-0.4.1.jar` is that same jar, used only so the dev game and tests can load Pehkui.

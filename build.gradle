@@ -31,6 +31,11 @@ dependencies {
 
     modImplementation "xyz.nucleoid:fantasy:0.6.4+1.21"
     include "xyz.nucleoid:fantasy:0.6.4+1.21"
+    // Pehkui (Virtuoel, MIT): resizes Mahito for Self-Transfiguration.
+    modImplementation "maven.modrinth:pehkui:6fzxx6SC"
+    include "maven.modrinth:pehkui:6fzxx6SC"
+    // Pehkui nests KanosConfig (Virtuoel, MIT), which the dev game and tests need directly; libs/ holds that same jar.
+    modLocalRuntime files("libs/KanosConfig-0.4.1.jar")
     modImplementation "maven.modrinth:all-the-heads:wEvm9Abo"
     include "maven.modrinth:all-the-heads:wEvm9Abo"
     modImplementation "maven.modrinth:puzzles-lib:IV6k1yRp"

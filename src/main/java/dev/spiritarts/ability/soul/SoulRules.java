@@ -17,6 +17,21 @@ public final class SoulRules {
         return maxHealth > limit ? Grab.TOO_STRONG : Grab.OK;
     }
 
+    public enum Touch { GRAB, RELEASE, NOTHING }
+
+    /** Soul Grab's one button: a mob or player in reach is grabbed; otherwise a head you hold or look at is released. */
+    public static Touch touch(boolean livingInReach, boolean headAvailable) {
+        if (livingInReach) return Touch.GRAB;
+        return headAvailable ? Touch.RELEASE : Touch.NOTHING;
+    }
+
+    public enum Shape { BIG, SMALL }
+
+    /** Self-Transfiguration: sneak while turning it on to shrink, otherwise grow. */
+    public static Shape shape(boolean sneaking) {
+        return sneaking ? Shape.SMALL : Shape.BIG;
+    }
+
     /** Harmless animal → the fighter Reshape turns it into. */
     public static final Map<String, String> RESHAPE = Map.of(
             "minecraft:pig", "minecraft:piglin_brute",

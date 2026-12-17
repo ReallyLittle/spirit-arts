@@ -1,11 +1,14 @@
 {
   "type": "spiritarts:soul_grab",
-  "se_cost": 40,
-  "cooldown_ticks": 60,
-  "icon": "spiritarts:icon/ability/soul_grab",
+  "se_cost": 35,
+  "cooldown_ticks": 40,
+  "icon": "alltheheads:minecraft/enderman",
   "params": {
     "range": 3.0,
     "max_health": 40.0,
-    "twist_ticks": 80
+    "twist_ticks": 80,
+    "release_range": 5.0,
+    "lifetime_ticks": 1200,
+    "cap": 3
   }
 }

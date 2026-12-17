@@ -57,4 +57,16 @@ class SoulRulesTest {
                 SoulRules.mostSpecific(List.of("minecraft/villager/plains", "minecraft/villager/plains/farmer")).orElseThrow());
         assertTrue(SoulRules.mostSpecific(List.of()).isEmpty());
     }
+
+    @Test void oneButtonGrabsWhatYouTouchElseReleasesAHead() {
+        assertEquals(SoulRules.Touch.GRAB, SoulRules.touch(true, true));
+        assertEquals(SoulRules.Touch.GRAB, SoulRules.touch(true, false));
+        assertEquals(SoulRules.Touch.RELEASE, SoulRules.touch(false, true));
+        assertEquals(SoulRules.Touch.NOTHING, SoulRules.touch(false, false));
+    }
+
+    @Test void sneakingShrinksOtherwiseGrows() {
+        assertEquals(SoulRules.Shape.SMALL, SoulRules.shape(true));
+        assertEquals(SoulRules.Shape.BIG, SoulRules.shape(false));
+    }
 }

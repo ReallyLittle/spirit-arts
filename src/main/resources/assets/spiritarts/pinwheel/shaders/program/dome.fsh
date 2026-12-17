@@ -20,30 +20,8 @@ void main() {
             fragColor = vec4(vec3(sheenH, sheenH * 0.95, sheenH * 1.05), 1.0) * ColorModulator;
             return;
         }
-        // From inside: dim space crowded with pale hands reaching in, pixel-drawn to match the game.
-        vec2 g = texCoord * vec2(64.0, 32.0);
-        vec2 hc = floor(g);
-        float hh = hash(hc);
+        // From inside: dim purple-black with a faint grain; the reaching hands are real models (ClientHands).
         vec3 bg = vec3(0.05, 0.035, 0.06) + 0.03 * hash(floor(texCoord * vec2(320.0, 160.0)));
-        if (hh < 0.45) { fragColor = vec4(bg, 1.0) * ColorModulator; return; }
-        vec2 px = floor(fract(g) * 12.0); // 12x12 pixels per hand cell
-        float sway = floor(1.5 + 1.5 * sin(6.2831 * (vertexColor.g + hh * 5.0))); // fingers curl 0..3 px
-        float curl = 0.0;
-        if (mod(px.x, 4.0) == 1.0) curl = sway;
-        float fingerTop = 10.0 - curl;
-        if (px.x == 8.0) fingerTop = 9.0;
-        float thumbTop = 5.0;
-        if (px.x == 1.0) thumbTop = 4.0;
-        bool palm = px.x >= 3.0 && px.x <= 8.0 && px.y >= 1.0 && px.y <= 5.0;
-        bool fingerCol = px.x == 3.0 || px.x == 5.0 || px.x == 7.0 || px.x == 8.0;
-        bool finger = fingerCol && px.y >= 6.0 && px.y <= fingerTop;
-        bool thumb = px.x >= 1.0 && px.x <= 2.0 && px.y >= 3.0 && px.y <= thumbTop;
-        if (palm || finger || thumb) {
-            float shade = 0.72 + 0.2 * hash(hc + 3.3);
-            if (px.x == 3.0 || px.y == 1.0) shade -= 0.12;
-            fragColor = vec4(vec3(shade, shade * 0.93, shade * 0.88), 1.0) * ColorModulator;
-            return;
-        }
         fragColor = vec4(bg, 1.0) * ColorModulator;
         return;
     }

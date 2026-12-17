@@ -42,62 +42,73 @@ public final class SoulAbilities {
     static final Set<EntityType<?>> BOSSES = Set.of(EntityType.WITHER, EntityType.ENDER_DRAGON, EntityType.WARDEN,
             EntityType.ELDER_GUARDIAN);
 
-    /** Touch a mob to shrink it into its head; touch a player to twist a limb. */
+    /**
+     * One slot, two uses. Touch a mob to shrink it into its head (a player gets a twisted limb); with nothing in reach,
+     * a head you look at (placed) or hold grows back into its mob, fighting for you.
+     */
     public static final AbilityType<SoulParams.SoulGrab> SOUL_GRAB = AbilityTypes.register(new AbilityType<>(
             SpiritArts.id("soul_grab"), SoulParams.SoulGrab.CODEC, (caster, data, a) -> {
                 LivingEntity t = touched(caster, a.params().range());
-                if (t == null) return fail(caster, "no_touch");
                 ServerWorld world = caster.getServerWorld();
-                if (t instanceof ServerPlayerEntity p) {
-                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, a.params().twistTicks(), 1));
-                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, a.params().twistTicks(), 0));
-                    world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BONE_BLOCK_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);
-                    Allies.puff(p);
-                    caster.swingHand(Hand.MAIN_HAND, true);
-                    return true;
-                }
-                if (Allies.isAllyOf(t, caster.getUuid())) return fail(caster, "already_yours");
-                switch (SoulRules.grab(BOSSES.contains(t.getType()), t.getMaxHealth(), a.params().maxHealth())) {
-                    case BOSS -> { return fail(caster, "boss"); }
-                    case TOO_STRONG -> { return fail(caster, "too_strong"); }
-                    default -> {}
-                }
-                Optional<ItemStack> head = Heads.headFor(world, t);
-                if (head.isEmpty()) return fail(caster, "no_head");
-                Allies.crumble(t);
-                caster.getInventory().offerOrDrop(head.get());
-                caster.swingHand(Hand.MAIN_HAND, true);
-                return true;
+                BlockPos placed = placedHead(caster, a.params().releaseRange());
+                boolean head = placed != null || Heads.typeOf(caster.getMainHandStack()).isPresent();
+                return switch (SoulRules.touch(t != null, head)) {
+                    case GRAB -> grab(caster, world, t, a.params());
+                    case RELEASE -> release(caster, world, placed, a.params());
+                    case NOTHING -> fail(caster, "no_touch");
+                };
             }, SoulParams.SoulGrab::placeholders));
 
-    /** Grow a head back into its mob, fighting for you: the placed head you look at, or the one in your hand. */
-    public static final AbilityType<SoulParams.Allied> RELEASE = AbilityTypes.register(new AbilityType<>(
-            SpiritArts.id("release"), SoulParams.Allied.CODEC, (caster, data, a) -> {
-                ServerWorld world = caster.getServerWorld();
-                HitResult look = caster.raycast(a.params().range(), 0f, false);
-                Optional<EntityType<?>> type = Optional.empty();
-                Vec3d at = null;
-                if (look instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK) {
-                    BlockPos pos = b.getBlockPos();
-                    type = Heads.typeOf(world, pos);
-                    if (type.isPresent()) {
-                        if (BOSSES.contains(type.get())) return fail(caster, "boss");
-                        if (spawn(caster, type.get(), Vec3d.ofBottomCenter(pos), a.params(), null) == null) return fail(caster, "cant_release");
-                        world.removeBlock(pos, false);
-                        return true;
-                    }
-                }
-                ItemStack held = caster.getMainHandStack();
-                type = Heads.typeOf(held);
-                if (type.isEmpty()) return fail(caster, "no_head_held");
-                if (BOSSES.contains(type.get())) return fail(caster, "boss");
-                Vec3d fwd = caster.getRotationVector().multiply(1, 0, 1).normalize().multiply(2);
-                at = caster.getPos().add(fwd);
-                if (spawn(caster, type.get(), at, a.params(), null) == null) return fail(caster, "cant_release");
-                if (!caster.isCreative()) held.decrement(1);
-                caster.swingHand(Hand.MAIN_HAND, true);
-                return true;
-            }, SoulParams.Allied::placeholders));
+    private static boolean grab(ServerPlayerEntity caster, ServerWorld world, LivingEntity t, SoulParams.SoulGrab p) {
+        if (t instanceof ServerPlayerEntity pl) {
+            pl.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, p.twistTicks(), 1));
+            pl.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, p.twistTicks(), 0));
+            world.playSound(null, pl.getX(), pl.getY(), pl.getZ(), SoundEvents.BLOCK_BONE_BLOCK_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);
+            Allies.puff(pl);
+            caster.swingHand(Hand.MAIN_HAND, true);
+            return true;
+        }
+        if (Allies.isAllyOf(t, caster.getUuid())) return fail(caster, "already_yours");
+        switch (SoulRules.grab(BOSSES.contains(t.getType()), t.getMaxHealth(), p.maxHealth())) {
+            case BOSS -> { return fail(caster, "boss"); }
+            case TOO_STRONG -> { return fail(caster, "too_strong"); }
+            default -> {}
+        }
+        Optional<ItemStack> head = Heads.headFor(world, t);
+        if (head.isEmpty()) return fail(caster, "no_head");
+        Allies.crumble(t);
+        caster.getInventory().offerOrDrop(head.get());
+        caster.swingHand(Hand.MAIN_HAND, true);
+        return true;
+    }
+
+    private static boolean release(ServerPlayerEntity caster, ServerWorld world, BlockPos placed, SoulParams.SoulGrab p) {
+        SoulParams.Allied allied = new SoulParams.Allied(p.releaseRange(), p.lifetimeTicks(), p.cap());
+        if (placed != null) {
+            EntityType<?> type = Heads.typeOf(world, placed).orElseThrow();
+            if (BOSSES.contains(type)) return fail(caster, "boss");
+            if (spawn(caster, type, Vec3d.ofBottomCenter(placed), allied, null) == null) return fail(caster, "cant_release");
+            world.removeBlock(placed, false);
+            caster.swingHand(Hand.MAIN_HAND, true);
+            return true;
+        }
+        ItemStack held = caster.getMainHandStack();
+        EntityType<?> type = Heads.typeOf(held).orElseThrow();
+        if (BOSSES.contains(type)) return fail(caster, "boss");
+        Vec3d at = caster.getPos().add(caster.getRotationVector().multiply(1, 0, 1).normalize().multiply(2));
+        if (spawn(caster, type, at, allied, null) == null) return fail(caster, "cant_release");
+        if (!caster.isCreative()) held.decrement(1);
+        caster.swingHand(Hand.MAIN_HAND, true);
+        return true;
+    }
+
+    /** A placed head the caster looks at, within reach. */
+    private static BlockPos placedHead(ServerPlayerEntity caster, double range) {
+        HitResult look = caster.raycast(range, 0f, false);
+        if (look instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
+                && Heads.typeOf(caster.getServerWorld(), b.getBlockPos()).isPresent()) return b.getBlockPos();
+        return null;
+    }
 
     /** Touch a harmless animal and reshape it into a fighter on the spot. */
     public static final AbilityType<SoulParams.Allied> RESHAPE = AbilityTypes.register(new AbilityType<>(

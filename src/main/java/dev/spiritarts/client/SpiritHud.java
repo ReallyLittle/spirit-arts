@@ -115,7 +115,7 @@ public final class SpiritHud {
             int y = l.slotsY() - (selected ? 2 : 0);
             ctx.drawGuiTexture(selected ? SLOT_SELECTED : SLOT, x, y, HudLayout.SLOT, HudLayout.SLOT);
             if (ability == null) continue;
-            ctx.drawGuiTexture(ability.icon(), x + 3, y + 3, 16, 16);
+            IconDraw.draw(ctx, ability.icon(), x + 3, y + 3);
 
             // Cooldown: a white veil like vanilla item cooldowns, shrinking as it recovers.
             int remaining = ClientSpiritState.cooldown(i);

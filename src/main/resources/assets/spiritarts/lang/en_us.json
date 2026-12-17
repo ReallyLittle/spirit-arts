@@ -296,14 +296,11 @@
   "message.spiritarts.gamble.no_target": "No one to gamble with",
   "message.spiritarts.gamble.no_clash": "Can't start a gamble inside another domain",
   "technique.spiritarts.idle_transfiguration": "Idle Transfiguration",
-  "technique.spiritarts.idle_transfiguration.desc": "Your touch reaches the soul, and a soul can be reshaped. Shrink mobs down into their heads and carry them with you, then grow them back to fight on your side, or reshape harmless animals into fighters on the spot.\n\nThe mobs you make are throwaway: each fights for you for a short time, then crumbles. They attack whatever you hit and whatever hits you, never you or each other, and drop nothing.\n\nAgainst players your touch only twists a limb. Reshaping a player's soul is only possible inside your domain.",
+  "technique.spiritarts.idle_transfiguration.desc": "Your touch reaches the soul, and a soul can be reshaped. Shrink mobs down into their heads and carry them with you, then grow them back to fight on your side, reshape harmless animals into fighters on the spot, or reshape your own body to grow huge or shrink small.\n\nThe mobs you make are throwaway: each fights for you for a short time, then crumbles. They attack whatever you hit and whatever hits you, never you or each other, and drop nothing.\n\nAgainst players your touch only twists a limb. Reshaping a player's soul is only possible inside your domain.",
   "technique.spiritarts.idle_transfiguration.summary": "Turn mobs into heads, grow them back as your army.",
   "ability.spiritarts.soul.soul_grab": "Soul Grab",
-  "ability.spiritarts.soul.soul_grab.summary": "Touch a mob to shrink it into its head.",
-  "ability.spiritarts.soul.soul_grab.desc": "Touch the mob you're looking at, up to {range} blocks away: it shrinks into its head, which goes into your inventory. You can carry it, wear it or place it. Works on any mob with at most {hearts} hearts, but not on bosses. Touching a player twists a limb instead: they're slowed and weakened for {twist} seconds.",
-  "ability.spiritarts.soul.release": "Release",
-  "ability.spiritarts.soul.release.summary": "Grow a head back into a mob that fights for you.",
-  "ability.spiritarts.soul.release.desc": "Look at a placed head up to {range} blocks away, or hold a head in your main hand: it grows back into its mob, fighting for you for {seconds} seconds before it crumbles. The head is used up. Up to {cap} of your mobs can be out at once; a new one makes the oldest crumble.",
+  "ability.spiritarts.soul.soul_grab.summary": "Shrink a mob into its head, or grow a head back into your mob.",
+  "ability.spiritarts.soul.soul_grab.desc": "Touch the mob you're looking at, up to {range} blocks away: it shrinks into its head, which goes into your inventory. You can carry it, wear it or place it. Works on any mob with at most {hearts} hearts, but not on bosses. Touching a player twists a limb instead: they're slowed and weakened for {twist} seconds.",  
   "ability.spiritarts.soul.reshape": "Reshape",
   "ability.spiritarts.soul.reshape.summary": "Reshape a harmless animal into a fighter.",
   "ability.spiritarts.soul.reshape.desc": "Touch an animal up to {range} blocks away and reshape it on the spot: a pig becomes a piglin brute, a cow a ravager (with half its health), a sheep a vindicator, a chicken a vex and a villager a pillager. It fights for you for {seconds} seconds, then crumbles. Up to {cap} of your mobs can be out at once.",
@@ -317,5 +314,9 @@
   "message.spiritarts.soul.no_head": "That mob has no head to shrink into",
   "message.spiritarts.soul.no_head_held": "Look at a placed head or hold one",
   "message.spiritarts.soul.cant_release": "That head can't grow back",
-  "message.spiritarts.soul.cant_reshape": "Can't reshape that — try a pig, cow, sheep, chicken or villager"
+  "message.spiritarts.soul.cant_reshape": "Can't reshape that — try a pig, cow, sheep, chicken or villager",
+  "ability.spiritarts.soul.soul_grab.desc": "One move, two uses.\n\nGrab: touch the mob you're looking at, up to {range} blocks away, and it shrinks into its head, which goes into your inventory. You can carry it, wear it or place it. Works on any mob with at most {hearts} hearts, but not on bosses. Touching a player twists a limb instead: they're slowed and weakened for {twist} seconds.\n\nRelease: with nothing in reach, look at a placed head up to {release_range} blocks away, or hold a head in your main hand, and it grows back into its mob, fighting for you for {seconds} seconds before it crumbles. The head is used up. Up to {cap} of your mobs can be out at once; a new one makes the oldest crumble.",
+  "ability.spiritarts.soul.self_transfiguration": "Self-Transfiguration",
+  "ability.spiritarts.soul.self_transfiguration.summary": "Reshape your own body: grow huge or shrink small.",
+  "ability.spiritarts.soul.self_transfiguration.desc": "Reshape your own body until you press it again. It drains SE while it lasts.\n\nGrow: you become {big_scale}× your size. Your hits do {big_damage}% more damage and you reach a block further, but you're {big_speed}% slower and easier to hit.\n\nShrink: sneak while you turn it on. You become {small_scale}× your size, {small_speed}% faster, fit through small gaps and are harder to hit, but your hits do {small_damage}% less damage and your reach is a block shorter."
 }

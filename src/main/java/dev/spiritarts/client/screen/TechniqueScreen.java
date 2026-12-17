@@ -138,7 +138,7 @@ public class TechniqueScreen extends Screen {
         ctx.drawGuiTexture(WINDOW, left, top, W, H);
         drawContent(ctx, page, left, top);
         ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
-        ctx.drawGuiTexture(page.icon(), left + 15, top + 15, 16, 16);
+        dev.spiritarts.client.IconDraw.draw(ctx, page.icon(), left + 15, top + 15);
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
 

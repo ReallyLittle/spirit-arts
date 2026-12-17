@@ -1,0 +1,17 @@
+{
+  "type": "spiritarts:self_transfiguration",
+  "se_cost": 20,
+  "cooldown_ticks": 60,
+  "drain_per_tick": 0.2,
+  "icon": "minecraft:item/player_head",
+  "params": {
+    "big_scale": 1.5,
+    "big_damage": 0.4,
+    "big_speed": -0.15,
+    "big_reach": 1.0,
+    "small_scale": 0.5,
+    "small_damage": -0.4,
+    "small_speed": 0.25,
+    "small_reach": -1.0
+  }
+}

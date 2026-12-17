@@ -49,6 +49,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.GambleArenaPayload.ID, (payload, context) -> ClientStandoff.receive(payload));
         ClientTickEvents.END_CLIENT_TICK.register(ClientStandoff::tick);
         WorldRenderEvents.AFTER_ENTITIES.register(ClientStandoff::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(ClientHands::render);
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.HintPayload.ID, (payload, context) -> HintToasts.show(context.client(), payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.WheelPayload.ID, (payload, context) -> ClientWheels.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.AdaptationListPayload.ID, (payload, context) ->
