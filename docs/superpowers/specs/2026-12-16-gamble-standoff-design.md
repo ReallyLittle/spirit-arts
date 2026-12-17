@@ -35,6 +35,7 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
 - Nobody takes damage during the domain.
 - The jackpot stays as it is.
 - Jackpot chance per domain: a coin flip, about 1 in 2.
+- The domain glows white instead of the old pachinko look.
 
 ## The flow
 1. **Cast.** The target is the lock-on target if any, else the living entity nearest the crosshair within a 45° cone, else the nearest living entity in range (18). If there's no target, the domain doesn't open, costs nothing, and the actionbar says "No one to gamble with."
@@ -57,7 +58,7 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
    - **Bust:** the existing Burnout ×2 and Exhausted apply to Hakari. The enemy is freed at the same instant.
 
 ## Look
-- **Backdrop.** The pachinko-board shader (pins, falling balls, neon, bulbs, carpet) is replaced by a dark interior, with the sphere edge barely visible.
+- **Backdrop.** The pachinko-board shader (pins, falling balls, neon, bulbs, carpet) is removed. **The arena glows white** (owner): bright white sky and fog, and a softly glowing white floor strip, with the trains and screen standing out against it. The dome shell seen from outside in the real world turns white to match (my call).
 - **Trains.** Drawn by the client at full frame rate, not server-moved display entities, so they stay smooth at high speed. Two tracks at ±4 blocks from the line. On each track a train (the existing train look, drawn client-side) loops end to end, one each way, appearing and vanishing at the corridor ends, with a passing whoosh and bell. No collision.
 - **Screen.** A large departure-board screen at one end of the line, side-on so both players see it, shows the three numbers and the colour. It replaces the floating text board. The HUD reels stay.
 - **Reach.** A short train-romance card (existing scenario names: Transit Card, Seat Struggle, Potty Emergency, Friday Night Final Train) shows on both screens while the last number slows.
