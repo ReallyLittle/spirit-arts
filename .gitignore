@@ -7,3 +7,5 @@ out/
 .superpowers/
 previews/
 research_notes/
+logs/
+*.log
