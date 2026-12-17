@@ -65,7 +65,10 @@ public final class Standoff {
     private Standoff() {}
 
     public static void init() {
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !frozen(entity));
+        // Nobody in a standoff takes damage; /kill and the void still work, so an admin can clear a stuck one.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !frozen(entity)
+                || source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)
+                || source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD));
         AttackEntityCallback.EVENT.register((p, w, h, e, hit) -> frozen(p) ? ActionResult.FAIL : ActionResult.PASS);
         AttackBlockCallback.EVENT.register((p, w, h, pos, dir) -> frozen(p) ? ActionResult.FAIL : ActionResult.PASS);
         UseBlockCallback.EVENT.register((p, w, h, hit) -> frozen(p) ? ActionResult.FAIL : ActionResult.PASS);
@@ -128,6 +131,8 @@ public final class Standoff {
         FROZEN.add(e.getUuid());
         if (e instanceof ServerPlayerEntity) e.addCommandTag(TAG);
         e.stopRiding();
+        e.removeAllPassengers(); // a rider would be dragged along and stranded
+        if (e instanceof ServerPlayerEntity p) dev.spiritarts.dome.DomeCasting.clear(p); // no domain finishes in here
         Entity moved = e.teleportTo(new TeleportTarget(arena, spot, Vec3d.ZERO, s.yaw(), 0f, TeleportTarget.NO_OP));
         if (moved == null) return;
         moved.setNoGravity(true);
@@ -186,6 +191,8 @@ public final class Standoff {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
             if (p != null) ServerPlayNetworking.send(p, new GambleArenaPayload(false, id.equals(a.caster), ""));
         }
+        arena.setChunkForced(-1, 0, false); // forced chunks never unload, and Fantasy only deletes an unloaded world
+        arena.setChunkForced(0, 0, false);
         a.handle.delete();
     }
 

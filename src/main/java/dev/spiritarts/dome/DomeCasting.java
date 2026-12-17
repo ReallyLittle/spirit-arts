@@ -76,6 +76,7 @@ public final class DomeCasting {
 
     private static void finish(ServerPlayerEntity p) {
         WINDUP.remove(p.getUuid());
+        if (dev.spiritarts.dome.gamble.Standoff.frozen(p)) { deny(p); return; }
         ResolvedTechnique t = TechniqueManager.techniqueOf(p);
         ResolvedDome<?> dome = t == null || t.dome() == null ? null : DomeTypes.resolve(t.domeId(), t.dome());
         if (dome == null || DomeManager.activeOf(p).isPresent() || !DomeManager.canOpen(p, dome.definition().radius())) {
