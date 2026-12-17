@@ -37,6 +37,12 @@ public final class ModEntities {
                     .trackingTickInterval(20) // like arrows: nails stuck in blocks are saved
                     .build(SpiritArts.id("nail").toString()));
 
+    public static final EntityType<dev.spiritarts.entity.OrbFxEntity> ORB_FX = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("orb_fx"),
+            EntityType.Builder.<dev.spiritarts.entity.OrbFxEntity>create(dev.spiritarts.entity.OrbFxEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.5f, 0.5f).maxTrackingRange(6).trackingTickInterval(1).disableSaving()
+                    .build(SpiritArts.id("orb_fx").toString()));
+
     /** A villager Mahito reshaped (Reshape). Never saved: Allies removes any found on load. */
     public static final EntityType<dev.spiritarts.entity.TransfiguredHumanEntity> TRANSFIGURED_HUMAN = Registry.register(Registries.ENTITY_TYPE,
             SpiritArts.id("transfigured_human"),
