@@ -28,13 +28,11 @@ import net.minecraft.world.dimension.DimensionType;
  */
 public final class ClientStandoff {
     private static final RegistryKey<DimensionType> ARENA = RegistryKey.of(RegistryKeys.DIMENSION_TYPE, Standoff.ARENA_TYPE);
-    private static final double CAR_LENGTH = 7.2;
 
     private static boolean active, mine;
     private static String casterName = "";
     private static long startMs;
     private static int ticks;
-    private static final double[] lastX = {Double.NaN, Double.NaN};
 
     private ClientStandoff() {}
 
@@ -45,11 +43,14 @@ public final class ClientStandoff {
             casterName = p.casterName();
             startMs = Util.getMeasuringTimeMs();
             ticks = 0;
-            lastX[0] = lastX[1] = Double.NaN;
         }
     }
 
-    static void tick(MinecraftClient client) { if (active) ticks++; }
+    static void tick(MinecraftClient client) {
+        if (!active) return;
+        ticks++;
+        if (inArena()) rumble(client);
+    }
 
     static void reset() { active = false; casterName = ""; }
 
@@ -77,19 +78,14 @@ public final class ClientStandoff {
         MatrixStack stack = ctx.matrixStack() != null ? ctx.matrixStack() : new MatrixStack();
         for (int lane = 0; lane < 2; lane++) {
             boolean forward = lane == 0;
-            double nose = StandoffRules.trainX(seconds, forward);
             double z = forward ? StandoffRules.LANE : -StandoffRules.LANE;
-            whoosh(mc, lane, nose, cam.x);
-            stack.push();
-            stack.translate(nose - cam.x, StandoffRules.CENTER_Y - cam.y, z - cam.z);
-            stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(forward ? 90 : -90)); // local +z = travel
-            for (int car = 0; car < 2; car++) {
+            for (double nose : StandoffRules.carNoses(seconds, forward)) {
                 stack.push();
-                stack.translate(0, 0, -car * CAR_LENGTH);
+                stack.translate(nose - cam.x, StandoffRules.CENTER_Y - cam.y, z - cam.z);
+                stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(forward ? 90 : -90)); // local +z = travel
                 for (TrainModel.Part part : TrainModel.CAR) drawPart(mc, ctx, stack, part);
                 stack.pop();
             }
-            stack.pop();
         }
     }
 
@@ -103,13 +99,9 @@ public final class ClientStandoff {
         stack.pop();
     }
 
-    /** A rush of air as a train's nose passes you. */
-    private static void whoosh(MinecraftClient mc, int lane, double nose, double camX) {
-        double before = lastX[lane];
-        lastX[lane] = nose;
-        if (Double.isNaN(before) || Math.abs(nose - before) > StandoffRules.TRAIN_HALF_RUN) return; // looped round
-        if (Math.signum(before - camX) != Math.signum(nose - camX)) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(ModSounds.TRAIN_RUSH, 1.3f, 0.6f));
-        }
+    /** The endless trains rumble past the whole time. */
+    private static void rumble(MinecraftClient mc) {
+        if (ticks % 30 == 1) mc.getSoundManager().play(PositionedSoundInstance.master(ModSounds.TRAIN_RUSH,
+                0.9f + mc.world.random.nextFloat() * 0.3f, 0.45f));
     }
 }

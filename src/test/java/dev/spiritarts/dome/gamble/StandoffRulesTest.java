@@ -24,16 +24,23 @@ class StandoffRulesTest {
         assertTrue(StandoffRules.drifted(0.3, 0.1, 0.1));
     }
 
-    @Test void trainsLoopEndToEndInOppositeDirections() {
-        double h = StandoffRules.TRAIN_HALF_RUN, v = StandoffRules.TRAIN_SPEED;
-        assertEquals(-h, StandoffRules.trainX(0, true), 1e-9);
-        assertEquals(h, StandoffRules.trainX(0, false), 1e-9);
-        double t = 0.5;
-        assertEquals(-h + v * t, StandoffRules.trainX(t, true), 1e-9);
-        assertEquals(h - v * t, StandoffRules.trainX(t, false), 1e-9);
-        for (double s = 0; s < 30; s += 0.37) {
-            double x = StandoffRules.trainX(s, true);
-            assertTrue(x >= -h && x < h);
+    @Test void eachLaneIsAnEndlessTrainOfCarsBackToBack() {
+        double h = StandoffRules.TRAIN_HALF_RUN, car = StandoffRules.CAR_LENGTH;
+        for (double t = 0; t < 10; t += 0.13) {
+            for (boolean forward : new boolean[]{true, false}) {
+                double[] noses = StandoffRules.carNoses(t, forward);
+                assertTrue(noses.length >= (int) (2 * h / car) - 1, "lane always full");
+                for (int i = 0; i < noses.length; i++) {
+                    assertTrue(noses[i] >= -h && noses[i] <= h);
+                    if (i > 0) assertEquals(car, Math.abs(noses[i] - noses[i - 1]), 1e-9);
+                }
+            }
         }
+    }
+
+    @Test void theTrainsMoveOppositeWays() {
+        double dt = 0.01, v = StandoffRules.TRAIN_SPEED;
+        assertEquals(v * dt, StandoffRules.carNoses(dt, true)[0] - StandoffRules.carNoses(0, true)[0], 1e-9);
+        assertEquals(-v * dt, StandoffRules.carNoses(dt, false)[0] - StandoffRules.carNoses(0, false)[0], 1e-9);
     }
 }

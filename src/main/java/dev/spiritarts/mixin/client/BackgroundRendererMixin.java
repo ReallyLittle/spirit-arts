@@ -32,7 +32,7 @@ public abstract class BackgroundRendererMixin {
                                        boolean thickFog, float tickDelta, CallbackInfo ci) {
         if (!ClientStandoff.inArena()) return;
         RenderSystem.setShaderFogStart(16f);
-        RenderSystem.setShaderFogEnd(100f);
+        RenderSystem.setShaderFogEnd(80f);
         RenderSystem.setShaderFogShape(FogShape.SPHERE);
     }
 }

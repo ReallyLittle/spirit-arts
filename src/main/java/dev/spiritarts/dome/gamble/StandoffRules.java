@@ -8,8 +8,8 @@ package dev.spiritarts.dome.gamble;
 public final class StandoffRules {
     public static final int MAX_SPINS = 5;
     public static final double HALF_GAP = 7.0, LANE = 4.0, DRIFT = 0.3, CENTER_Y = 100.0;
-    /** Blocks per second, and how far each way a train runs before it loops back into the white. */
-    public static final double TRAIN_SPEED = 70.0, TRAIN_HALF_RUN = 110.0;
+    /** Blocks per second, how far each way the trains are drawn (the white fog hides the ends), and one car's length. */
+    public static final double TRAIN_SPEED = 70.0, TRAIN_HALF_RUN = 85.0, CAR_LENGTH = 7.2;
 
     public record Spot(double x, double z, float yaw) {}
 
@@ -27,10 +27,18 @@ public final class StandoffRules {
     /** Moved far enough from their spot that the server puts them back. */
     public static boolean drifted(double dx, double dy, double dz) { return dx * dx + dy * dy + dz * dz > DRIFT * DRIFT; }
 
-    /** Where a train's nose is after {@code seconds}: it runs end to end, then loops. */
-    public static double trainX(double seconds, boolean forward) {
-        double run = 2 * TRAIN_HALF_RUN;
-        double along = ((seconds * TRAIN_SPEED) % run + run) % run;
-        return forward ? -TRAIN_HALF_RUN + along : TRAIN_HALF_RUN - along;
+    /**
+     * Each lane is one endless train: cars back to back, always running past. The nose of every car between
+     * -{@link #TRAIN_HALF_RUN} and +{@link #TRAIN_HALF_RUN} after {@code seconds}, in order along the direction of travel's
+     * tail.
+     */
+    public static double[] carNoses(double seconds, boolean forward) {
+        double offset = ((seconds * TRAIN_SPEED) % CAR_LENGTH + CAR_LENGTH) % CAR_LENGTH;
+        int n = (int) Math.floor((2 * TRAIN_HALF_RUN - offset) / CAR_LENGTH) + 1;
+        double[] noses = new double[n];
+        for (int k = 0; k < n; k++) {
+            noses[k] = forward ? -TRAIN_HALF_RUN + offset + k * CAR_LENGTH : TRAIN_HALF_RUN - offset - k * CAR_LENGTH;
+        }
+        return noses;
     }
 }
