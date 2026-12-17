@@ -3,7 +3,8 @@
 $ErrorActionPreference = 'Stop'
 $inst = Join-Path $env:APPDATA 'PrismLauncher\instances\SpiritArts'
 $mods = Join-Path $inst 'minecraft\mods'
-$modJar = Join-Path $PSScriptRoot '..\build\libs\spirit-arts-0.1.0.jar'
+$version = ((Get-Content (Join-Path $PSScriptRoot '..\gradle.properties')) -match '^mod_version=' -replace 'mod_version=','').Trim()
+$modJar = Join-Path $PSScriptRoot "..\build\libs\spirit-arts-$version.jar"
 $fabricApi = Join-Path $env:USERPROFILE '.gradle\caches\modules-2\files-2.1\net.fabricmc.fabric-api\fabric-api\0.116.8+1.21.1\7bb69655470af3afa456bb2b6e984c87fdfacf47\fabric-api-0.116.8+1.21.1.jar'
 
 foreach ($f in @($modJar, $fabricApi)) { if (-not (Test-Path $f)) { throw "Missing: $f" } }
