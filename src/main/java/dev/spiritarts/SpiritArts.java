@@ -166,6 +166,9 @@ public final class SpiritArts implements ModInitializer {
             SpiritNetworking.sendDefinitions(handler.player);
             dev.spiritarts.ability.vessel.Fingers.sync(handler.player);
             SpiritEnergy.applyBasics(handler.player);
+            var held = dev.spiritarts.technique.TechniqueManager.techniqueOf(handler.player);
+            if (held != null) dev.spiritarts.technique.Claims.get(server).set(handler.player.getUuid(),
+                    handler.player.getGameProfile().getName(), held.id().toString()); // characters from before the Roll
             PickerManager.openIfNeeded(handler.player);
             dev.spiritarts.dome.gamble.Standoff.onJoin(handler.player);
             dev.spiritarts.ability.soul.SelfTransfiguration.reset(handler.player);
