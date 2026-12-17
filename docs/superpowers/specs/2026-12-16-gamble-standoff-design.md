@@ -34,6 +34,7 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
 - Nobody can do anything until the domain ends.
 - Nobody takes damage during the domain.
 - The jackpot stays as it is.
+- Jackpot chance per domain: a coin flip, about 1 in 2.
 
 ## The flow
 1. **Cast.** The target is the lock-on target if any, else the living entity nearest the crosshair within a 45° cone, else the nearest living entity in range (18). If there's no target, the domain doesn't open, costs nothing, and the actionbar says "No one to gamble with."
@@ -63,13 +64,10 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
 - **Rules card.** The enemy (if a player) gets a short plain-language card at the start: "You're in a gamble. Nobody can move or be hurt. If three numbers match, Hakari hits a jackpot. If not, he's left drained."
 
 ## Builder's calls (marked as mine)
-- **Odds.** Retune `GambleOdds` for 5 spins with no bonus spins, to the owner's chosen jackpot chance per domain (see the open question). Check it with the `GlassCannonTest` simulation.
+- **Odds.** Retune `GambleOdds` for 5 spins with no bonus spins, to a **coin flip: about 1 in 2 domains hits the jackpot** (owner's choice; was about 4 in 5). Check it with the `GlassCannonTest` simulation.
 - **Clash.** While the standoff runs, no other domain can be opened over it. Idle Death Gamble can't be opened into another domain's clash, and the actionbar says so.
 - **Logout or death.** If Hakari logs out or dies, it's a bust. If the target logs out, dies or is removed, the domain ends with no penalty for Hakari. Anyone who logs back in inside a deleted arena is sent to their stored return spot, or else to world spawn.
 - **Escape attempts.** Ender pearls, chorus fruit and similar are blocked while frozen. Knockback from outside is cancelled.
 
 ## Left to the builder
 Exact corridor size and the display-block palette for the stage and tracks; train speed (about one pass every 2–3 s per track); screen size and font. Pure rules (target choice, line placement, freeze checks, the 5-spin limit, end resolution) go in small testable classes.
-
-## Open question
-- Jackpot chance per domain (today about 4 in 5).
