@@ -37,8 +37,13 @@ import java.util.Set;
 public final class FingerSources {
     private FingerSources() {}
 
-    static final int SPAWN_EVERY = 1200;
-    static final float SPAWN_CHANCE = 0.04f, CHEST_CHANCE = 0.08f;
+    /** Finger Bearers only lurk in big structures: checked every 10 s, at most one per structure per player. */
+    static final int SPAWN_EVERY = 200;
+    static final float SPAWN_CHANCE = 0.25f, CHEST_CHANCE = 0.08f;
+    static final net.minecraft.registry.tag.TagKey<net.minecraft.world.gen.structure.Structure> LAIRS = net.minecraft.registry.tag.TagKey.of(
+            net.minecraft.registry.RegistryKeys.STRUCTURE, SpiritArts.id("finger_bearer_lairs"));
+    /** "player|dimension|structure start" already visited this server session. */
+    private static final Set<String> MET = new java.util.HashSet<>();
 
     private static final Set<EntityType<?>> BOSSES = Set.of(EntityType.WITHER, EntityType.ENDER_DRAGON, EntityType.WARDEN, EntityType.ELDER_GUARDIAN);
     private static final Set<RegistryKey<LootTable>> CHESTS = Set.of(LootTables.ANCIENT_CITY_CHEST, LootTables.BASTION_TREASURE_CHEST,
@@ -79,39 +84,37 @@ public final class FingerSources {
     private static void tick(MinecraftServer server) {
         if (server.getTicks() % SPAWN_EVERY != 0) return;
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            if (p.isSpectator() || p.getRandom().nextFloat() >= SPAWN_CHANCE) continue;
+            if (p.isSpectator()) continue;
             ServerWorld w = p.getServerWorld();
-            boolean night = w.isNight() && w.isSkyVisible(p.getBlockPos());
-            boolean deep = p.getY() < 0;
-            if (!night && !deep) continue;
-            BlockPos at = spot(w, p, deep);
+            var start = w.getStructureAccessor().getStructureContaining(p.getBlockPos(), LAIRS);
+            if (start == null || !start.hasChildren()) continue;
+            String key = p.getUuidAsString() + "|" + w.getRegistryKey().getValue() + "|" + start.getPos().toLong();
+            if (MET.contains(key) || p.getRandom().nextFloat() >= SPAWN_CHANCE) continue;
+            BlockPos at = lairSpot(w, p);
             if (at == null || !FingerLedger.get(server).tryCreate()) continue;
             FingerBearerEntity b = ModEntities.FINGER_BEARER.create(w);
             if (b == null) { FingerLedger.get(server).lost(); continue; }
             b.refreshPositionAndAngles(at, p.getRandom().nextFloat() * 360, 0);
             b.initialize(w, w.getLocalDifficulty(at), SpawnReason.EVENT, null);
             w.spawnEntity(b);
+            MET.add(key);
         }
     }
 
-    /** A free spot 24–40 blocks away: on the surface at night, or in a cave near the player's height when deep. */
-    private static BlockPos spot(ServerWorld w, ServerPlayerEntity p, boolean deep) {
-        for (int tries = 0; tries < 12; tries++) {
-            double a = p.getRandom().nextDouble() * Math.PI * 2, d = 24 + p.getRandom().nextDouble() * 16;
+    /** A free spot 8–16 blocks away, near the player's height (structures are mostly indoors). */
+    private static BlockPos lairSpot(ServerWorld w, ServerPlayerEntity p) {
+        for (int tries = 0; tries < 16; tries++) {
+            double a = p.getRandom().nextDouble() * Math.PI * 2, d = 8 + p.getRandom().nextDouble() * 8;
             int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
-            if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
-            if (!deep) {
-                BlockPos top = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-                if (fits(w, top)) return top;
-                continue;
-            }
-            for (int y = (int) p.getY() + 6; y > (int) p.getY() - 6; y--) {
-                BlockPos at = new BlockPos(x, y, z);
-                if (fits(w, at)) return at;
+            for (int dy = 4; dy >= -6; dy--) {
+                BlockPos pos = new BlockPos(x, (int) Math.floor(p.getY()) + dy, z);
+                if (w.getBlockState(pos.down()).isSolidBlock(w, pos.down()) && w.isAir(pos) && w.isAir(pos.up())
+                        && w.isAir(pos.up(2)) && w.isAir(pos.up(3))) return pos;
             }
         }
         return null;
     }
+
 
     private static boolean fits(ServerWorld w, BlockPos at) {
         if (!w.getBlockState(at.down()).isSolidBlock(w, at.down())) return false;

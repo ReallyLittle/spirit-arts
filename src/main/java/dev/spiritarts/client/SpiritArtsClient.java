@@ -46,7 +46,10 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(DefinitionsSyncPayload.ID,
                 (payload, context) -> ClientDefinitions.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenTechniqueScreenPayload.ID,
-                (payload, context) -> TechniqueScreens.onOpen(context.client(), payload.picker()));
+                (payload, context) -> TechniqueScreens.onOpen(context.client(), payload));
+        ClientPlayNetworking.registerGlobalReceiver(dev.spiritarts.network.RollResultPayload.ID,
+                (payload, context) -> ClientRoll.result = payload.technique());
+        RollMascot.writeHelp();
         ClientPlayNetworking.registerGlobalReceiver(AlertPayload.ID, (payload, context) -> AlertOverlay.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(DomeViewPayload.ID, (payload, context) -> ClientDomes.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(GambleSpinPayload.ID, (payload, context) -> ClientGamble.receive(payload));

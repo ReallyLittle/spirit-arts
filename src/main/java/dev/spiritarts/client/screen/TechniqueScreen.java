@@ -3,7 +3,7 @@ package dev.spiritarts.client.screen;
 import dev.spiritarts.SpiritArts;
 import dev.spiritarts.client.ClientDefinitions;
 import dev.spiritarts.client.ClientSpiritState;
-import dev.spiritarts.network.ChooseTechniquePayload;
+import dev.spiritarts.network.RollTechniquePayload;
 import dev.spiritarts.network.ClientInfo;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -56,7 +56,7 @@ public class TechniqueScreen extends Screen {
     public Mode mode() { return mode; }
 
     /** True during the short pause after Awaken is pressed. */
-    public boolean isClosing() { return closeIn >= 0; }
+    public boolean isClosing() { return closeIn >= 0 || rolled; }
 
     private int pageCount() {
         return mode == Mode.PICKER ? ClientDefinitions.techniques().size() : 2;
@@ -87,7 +87,7 @@ public class TechniqueScreen extends Screen {
             addDrawableChild(new TalismanButton(left + W + 20, height / 2 - 10, 20, 20, Text.literal(">"), b -> turn(1)));
         }
         if (mode == Mode.PICKER) {
-            mainButton = new TalismanButton(left + 14, layout.buttonY(), 96, 20, Text.translatable("screen.spiritarts.awaken"), b -> awaken());
+            mainButton = new TalismanButton(left + 14, layout.buttonY(), 96, 20, Text.translatable("screen.spiritarts.roll"), b -> awaken());
             mainButton.active = closeIn < 0 && pickedTechnique() != null;
         } else {
             mainButton = new TalismanButton(left + 14, layout.buttonY(), 96, 20, Text.translatable("gui.done"), b -> close());
@@ -101,23 +101,88 @@ public class TechniqueScreen extends Screen {
         addDrawableChild(moreButton);
     }
 
+    // ---- the roll: press Roll, the server answers, the reel spins through free characters and lands on it ----
+    private static final int SPIN_TICKS = 55, SPIN_STEPS = 24, AFTER_WIN_TICKS = 30;
+    private boolean rolled;
+    private int spin = -1;
+    private int[] reel;
+
+    private boolean spinning() { return rolled && (spin < SPIN_TICKS); }
+
+    private dev.spiritarts.client.RollMascot.State mascotState() {
+        if (!rolled) return dev.spiritarts.client.RollMascot.State.IDLE;
+        return spinning() ? dev.spiritarts.client.RollMascot.State.SPIN : dev.spiritarts.client.RollMascot.State.WIN;
+    }
+
+    /** The reel: free characters in screen order, ending on the result. */
+    private void startSpin(net.minecraft.util.Identifier result) {
+        List<ClientInfo.Technique> all = ClientDefinitions.techniques();
+        java.util.List<Integer> free = new java.util.ArrayList<>();
+        int target = 0;
+        for (int i = 0; i < all.size(); i++) {
+            var e = dev.spiritarts.client.ClientRoll.entry(all.get(i).id());
+            if (all.get(i).id().equals(result)) target = i;
+            if (e == null || e.percent() > 0 || all.get(i).id().equals(result)) free.add(i);
+        }
+        int pos = free.indexOf(target);
+        reel = new int[SPIN_STEPS + 1];
+        for (int s = 0; s <= SPIN_STEPS; s++) reel[s] = free.get(Math.floorMod(pos - (SPIN_STEPS - s), free.size()));
+        spin = 0;
+        index = reel[0];
+    }
+
+    private void tickSpin() {
+        if (!rolled) return;
+        if (spin < 0) {
+            if (dev.spiritarts.client.ClientRoll.result != null) startSpin(dev.spiritarts.client.ClientRoll.result);
+            return;
+        }
+        if (spin >= SPIN_TICKS) return;
+        int before = steps(spin);
+        spin++;
+        int after = steps(spin);
+        if (after != before) {
+            index = reel[after];
+            scroll = 0;
+            playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.4f + 0.3f * after / SPIN_STEPS);
+        }
+        if (spin == SPIN_TICKS) {
+            index = reel[SPIN_STEPS];
+            playSound(net.minecraft.sound.SoundEvents.ENTITY_PLAYER_LEVELUP, 1f);
+            closeIn = AFTER_WIN_TICKS;
+        }
+    }
+
+    /** Fast at first, slowing to a stop. */
+    private static int steps(int t) {
+        double p = Math.min(1, t / (double) SPIN_TICKS);
+        return (int) Math.floor(SPIN_STEPS * (1 - (1 - p) * (1 - p)));
+    }
+
+    private void playSound(net.minecraft.sound.SoundEvent sound, float pitch) {
+        if (client != null) client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(sound, pitch));
+    }
+
     private void turn(int by) {
-        if (closeIn >= 0) return;
+        if (closeIn >= 0 || rolled) return;
         index += by;
         scroll = 0;
     }
 
     private void awaken() {
-        ClientInfo.Technique t = pickedTechnique();
-        if (t == null || closeIn >= 0) return;
-        ClientPlayNetworking.send(new ChooseTechniquePayload(t.id()));
-        if (mainButton != null) mainButton.active = false;
-        closeIn = CLOSE_DELAY_TICKS;
+        if (pickedTechnique() == null || closeIn >= 0 || rolled) return;
+        ClientPlayNetworking.send(RollTechniquePayload.INSTANCE);
+        if (mainButton != null) {
+            mainButton.active = false;
+            mainButton.setMessage(Text.translatable("screen.spiritarts.rolling"));
+        }
+        rolled = true;
     }
 
     @Override
     public void tick() {
-        if (mode == Mode.PICKER && mainButton != null && closeIn < 0) mainButton.active = pickedTechnique() != null;
+        if (mode == Mode.PICKER && mainButton != null && closeIn < 0 && !rolled) mainButton.active = pickedTechnique() != null;
+        if (mode == Mode.PICKER) tickSpin();
         if (closeIn > 0 && --closeIn == 0) close();
     }
 
@@ -140,6 +205,7 @@ public class TechniqueScreen extends Screen {
         ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
         dev.spiritarts.client.IconDraw.draw(ctx, page.icon(), left + 15, top + 15);
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
+        if (mode == Mode.PICKER) drawRollInfo(ctx, left, top);
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
 
         ctx.drawGuiTexture(SCROLL_SLOT, left + SLOT_X, top + SLOT_Y, 8, SLOT_H);
@@ -149,6 +215,24 @@ public class TechniqueScreen extends Screen {
     }
 
     /** The scrolling list, clipped to the window's content band. */
+    private static final int MASCOT_W = 64, MASCOT_H = 80;
+
+    /** Under the window: the character's tier and odds, or who has it. Left of the window: the mascot picture. */
+    private void drawRollInfo(DrawContext ctx, int left, int top) {
+        ClientInfo.Technique t = pickedTechnique();
+        var e = t == null ? null : dev.spiritarts.client.ClientRoll.entry(t.id());
+        if (e != null) {
+            int color = switch (e.tier()) { case "rare" -> 0xFFD34A; case "common" -> 0xBFBFBF; default -> 0x7FD3FF; };
+            Text tier = Text.translatable("screen.spiritarts.tier." + e.tier());
+            Text line = !e.holder().isEmpty() ? Text.translatable("screen.spiritarts.taken", e.holder())
+                    : Text.translatable("screen.spiritarts.odds", tier, String.format(java.util.Locale.ROOT, "%.1f", e.percent()));
+            int c = !e.holder().isEmpty() ? 0xFF7060 : color;
+            ctx.drawCenteredTextWithShadow(textRenderer, line, left + TechniqueScreenLayout.W / 2, top + TechniqueScreenLayout.H + 6, c);
+        }
+        int mx = left - MASCOT_W - 8;
+        if (mx >= 2) dev.spiritarts.client.RollMascot.draw(ctx, mascotState(), mx, top + TechniqueScreenLayout.H - MASCOT_H, MASCOT_W, MASCOT_H);
+    }
+
     private void drawContent(DrawContext ctx, ScreenPage page, int left, int top) {
         int x = left + CONTENT_X;
         int y0 = top + CONTENT_TOP;

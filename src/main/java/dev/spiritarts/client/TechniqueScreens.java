@@ -10,8 +10,11 @@ public final class TechniqueScreens {
     /** Set by the server's open-picker message; cleared once the synced technique is valid. */
     private static boolean pickerRequired;
 
-    static void onOpen(MinecraftClient client, boolean picker) {
+    static void onOpen(MinecraftClient client, dev.spiritarts.network.OpenTechniqueScreenPayload payload) {
+        boolean picker = payload.picker();
         if (picker) {
+            ClientRoll.entries = payload.entries();
+            ClientRoll.result = null;
             pickerRequired = true;
             client.setScreen(new TechniqueScreen(TechniqueScreen.Mode.PICKER));
         } else if (hasTechnique()) {

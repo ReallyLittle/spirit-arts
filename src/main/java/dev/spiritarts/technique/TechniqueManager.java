@@ -180,6 +180,8 @@ public final class TechniqueManager {
         disableAllToggles(player, false);
         SpiritData data = SpiritEnergy.get(player);
         data.setTechniqueId(techniqueId);
+        Claims.get(player.getServer()).set(player.getUuid(), player.getGameProfile().getName(),
+                techniqueId.equals(SpiritData.NO_TECHNIQUE) ? null : techniqueId.toString());
         data.clearCooldowns();
         PickerManager.releaseIfResolved(player); // e.g. an admin set the technique while the picker was open
         SpiritEnergy.sync(player);

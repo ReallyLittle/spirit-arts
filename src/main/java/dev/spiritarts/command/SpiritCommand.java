@@ -33,6 +33,14 @@ import static net.minecraft.server.command.CommandManager.literal;
 public final class SpiritCommand {
     private SpiritCommand() {}
 
+    /** Frees the player's character (it goes back in the pool) and makes them roll again. */
+    private static int clearTechnique(ServerCommandSource src, ServerPlayerEntity player) {
+        TechniqueManager.setTechnique(player, SpiritData.NO_TECHNIQUE);
+        PickerManager.open(player);
+        src.sendFeedback(() -> Text.translatable("command.spiritarts.technique_cleared"), false);
+        return 1;
+    }
+
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access,
                                 CommandManager.RegistrationEnvironment env) {
         dispatcher.register(literal("spirit")
@@ -43,13 +51,9 @@ public final class SpiritCommand {
                 .then(literal("max").then(argument("value", FloatArgumentType.floatArg(1f)).executes(ctx ->
                         apply(ctx.getSource(), SpiritData::setMaxSe, FloatArgumentType.getFloat(ctx, "value")))))
                 .then(literal("technique")
-                        .then(literal("clear").executes(ctx -> {
-                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                            TechniqueManager.setTechnique(player, SpiritData.NO_TECHNIQUE);
-                            PickerManager.open(player);
-                            ctx.getSource().sendFeedback(() -> Text.translatable("command.spiritarts.technique_cleared"), false);
-                            return 1;
-                        }))
+                        .then(literal("clear").executes(ctx -> clearTechnique(ctx.getSource(), ctx.getSource().getPlayerOrThrow()))
+                                .then(argument("player", EntityArgumentType.player()).executes(ctx ->
+                                        clearTechnique(ctx.getSource(), EntityArgumentType.getPlayer(ctx, "player")))))
                         .then(argument("id", IdentifierArgumentType.identifier())
                                 .suggests((ctx, builder) -> CommandSource.suggestIdentifiers(
                                         SpiritDefinitions.current().techniques().stream().map(ResolvedTechnique::id), builder))

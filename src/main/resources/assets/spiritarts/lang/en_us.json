@@ -41,7 +41,7 @@
   "basics.spiritarts.in_the_zone.stats": "{duration}s · +{per}s per hit, up to {cap} in a row",
   "basics.spiritarts.in_the_zone.summary": "Stay primed: chain Black Flashes.",
   "basics.spiritarts.in_the_zone.desc": "After a Black Flash you're In the Zone for {duration} seconds and your fist stays primed. Each Black Flash in a row widens the window by {per} seconds, up to {cap} in a row, and resets the timer. One mistimed hit ends the zone and the chain.",
-  "screen.spiritarts.picker_title": "Choose your Innate Technique",
+  "screen.spiritarts.picker_title": "Roll your Innate Technique",
   "screen.spiritarts.awaken": "Awaken",
   "alert.spiritarts.awakens": "Awakens",
   "screen.spiritarts.locked": "Locked",
@@ -364,5 +364,12 @@
   "ability.spiritarts.vessel.flame_arrow": "Flame Arrow",
   "ability.spiritarts.vessel.flame_arrow.summary": "Loose an arrow of fire that explodes.",
   "ability.spiritarts.vessel.flame_arrow.desc": "Awake from 12 fingers. Draw fire into an arrow for {charge} seconds (you're slowed), then loose it. It flies up to {range} blocks and bursts into a fiery explosion on whatever it hits, dealing {damage} damage to a direct hit and setting the area alight.",
-  "message.spiritarts.vessel.locked_cleave": "Cleave needs %s fingers"
+  "message.spiritarts.vessel.locked_cleave": "Cleave needs %s fingers",
+  "screen.spiritarts.roll": "Roll",
+  "screen.spiritarts.rolling": "Rolling…",
+  "screen.spiritarts.tier.common": "Common",
+  "screen.spiritarts.tier.uncommon": "Uncommon",
+  "screen.spiritarts.tier.rare": "Rare",
+  "screen.spiritarts.odds": "%s · %s%% chance",
+  "screen.spiritarts.taken": "Taken by %s"
 }

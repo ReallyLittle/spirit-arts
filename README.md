@@ -6,7 +6,7 @@
   <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge">
   <img alt="Fabric Loader 0.19.4+" src="https://img.shields.io/badge/Fabric%20Loader-0.19.4%2B-DBD0B4?style=for-the-badge">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-276%20passing-8A4FFF?style=for-the-badge">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-282%20passing-8A4FFF?style=for-the-badge">
   <img alt="License: All Rights Reserved" src="https://img.shields.io/badge/license-All%20Rights%20Reserved-555555?style=for-the-badge">
 </p>
 
@@ -31,7 +31,7 @@
 | | |
 |---|---|
 | **Spirit Energy** | A personal energy bar (shown as pips on the HUD) that every ability draws from, regenerating over time. |
-| **Innate techniques** | Each player wakes up with one cursed technique, picked from a vanilla-styled menu, each with its own abilities and domain. |
+| **The Roll** | On first join you browse every character, then press **Roll**. Rare characters (Spatial Manipulation, Idle Transfiguration, Vessel) come up less often, and on a server nobody shares a character. |
 | **Domain Expansions** | Real barrier domes that trap everyone inside with a sure-hit effect. Domains clash by refinement, and casting one leaves you burnt out. |
 | **Black Flash** | Time a fully charged punch perfectly to land a Black Flash: distorted impact frames, a camera shake, and a chain that widens the timing window. |
 | **Simple Domain & Reinforcement** | Hold back an enemy's sure-hit with Simple Domain, or channel energy into your fists. |
@@ -76,7 +76,7 @@ Scary on purpose.
 Start as **Yuji Itadori**, a fighter with no technique, and grow into **Sukuna** by eating his twenty **Cursed Fingers**.
 - **Divergent Fist**, a stronger body and a Black Flash window twice as wide.
 - Fingers unlock **Dismantle** (1), **Healing** (4), **Cleave** (8, sneak + Dismantle), **Flame Arrow** (12), **Malevolent Shrine** (16) and, at 20, a **Sukuna takeover**.
-- Fingers are very rare and never craftable: **Finger Bearers**, first boss kills and the best chests, never more than 20 in a world. Press **K** to see your fingers and sense the nearest one.
+- Fingers are very rare and never craftable: **Finger Bearers** lurking in big structures (Ancient Cities, Strongholds, Mansions, Fortresses, Bastions, End Cities, Trial Chambers), first boss kills and the best chests, never more than 20 in a world. Press **K** to see your fingers and sense the nearest one.
 
 ## Items
 
@@ -110,7 +110,14 @@ All keys can be rebound in *Options → Controls*.
 
 Everything else ships inside the jar: Veil, Fantasy, Pehkui, All the Heads and their libraries. Install the mod on **both the server and every client**.
 
-**Server setting:** `abilitiesBreakBlocks` in the server config turns all ability block damage on or off.
+### Settings anyone can edit
+| File | What it changes |
+|---|---|
+| `config/spiritarts.json` (server) | `abilities_break_blocks`, awakening XP, domain burnout time |
+| `config/spiritarts-roll.json` (server) | Roll odds per tier, which tier each character is in, one player per character on/off. A help note is inside. |
+| `config/spiritarts/images/` (each player) | Your own pictures beside the Roll button: `roll_idle.png`, `roll_spin.png`, `roll_win.png`. See the README.txt there. |
+
+An op can free a player's character with `/spirit technique clear <player>`; that player rolls again.
 
 ## Building from source
 

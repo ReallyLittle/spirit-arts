@@ -103,8 +103,11 @@ public final class SpiritArts implements ModInitializer {
         WorldEffectManager.init();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
 
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> SpiritServerConfig.load(
-                FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json")));
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            SpiritServerConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json"));
+            dev.spiritarts.config.RollConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts-roll.json"));
+        });
+        PickerManager.init();
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             SpiritNetworking.broadcastDefinitions(server);
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
