@@ -323,5 +323,9 @@
   "death.attack.spiritarts.soul_reshape": "%1$s's soul was reshaped",
   "death.attack.spiritarts.soul_reshape.player": "%1$s's soul was reshaped by %2$s",
   "death.attack.spiritarts.soul_reshape.item": "%1$s's soul was reshaped by %2$s",
-  "message.spiritarts.express.lucky": "Lucky! Express Line is ready again."
+  "message.spiritarts.express.lucky": "Lucky! Express Line is ready again.",
+  "item.spiritarts.blindfold": "Blindfold",
+  "hint.spiritarts.six_eyes.title": "Your Six Eyes see too much",
+  "hint.spiritarts.six_eyes": "Craft a Blindfold (3 string in a row) and wear it on your head to calm them.",
+  "tooltip.spiritarts.blindfold": "Calms the Six Eyes. You still see through it."
 }

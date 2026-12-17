@@ -86,6 +86,8 @@ public final class SpiritArtsClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register(SpiritHud::render);
         HudRenderCallback.EVENT.register(ClientBlackFlash::renderHud);
+        HudRenderCallback.EVENT.register(ClientSixEyes::renderHud);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientSixEyes::tick);
         HudRenderCallback.EVENT.register(ClientDomes::renderHud);
         HudRenderCallback.EVENT.register(ClientGamble::renderHud);
         HudRenderCallback.EVENT.register(AlertOverlay::render);

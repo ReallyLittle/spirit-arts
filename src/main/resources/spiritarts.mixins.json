@@ -19,7 +19,8 @@
     "client.KeyboardInputMixin",
     "client.BackgroundRendererMixin",
     "client.WorldRendererMixin",
-    "client.GameRendererMixin"
+    "client.GameRendererMixin",
+    "client.OutlineMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

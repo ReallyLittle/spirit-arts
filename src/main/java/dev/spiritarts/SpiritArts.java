@@ -87,6 +87,7 @@ public final class SpiritArts implements ModInitializer {
         dev.spiritarts.ability.soul.Allies.init();
         dev.spiritarts.ability.soul.SelfTransfiguration.init();
         dev.spiritarts.ability.soul.VillagerFear.init();
+        dev.spiritarts.ability.spatial.SixEyesOverload.init();
         dev.spiritarts.dome.soul.SelfEmbodiment.init();
         // Jackpot: only one hit of at least your max health can kill you.
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !Fever.savesFromDeath(entity, amount));

@@ -12,6 +12,15 @@ import net.minecraft.registry.Registry;
 public final class ModItems {
     private ModItems() {}
 
+    /** Gojo-style blindfold: no protection, but it stops the Six Eyes overload (ClientSixEyes). Head slot. */
+    public static final net.minecraft.registry.entry.RegistryEntry<net.minecraft.item.ArmorMaterial> BLINDFOLD_MATERIAL =
+            net.minecraft.registry.Registry.registerReference(net.minecraft.registry.Registries.ARMOR_MATERIAL, dev.spiritarts.SpiritArts.id("blindfold"),
+                    new net.minecraft.item.ArmorMaterial(java.util.Map.of(net.minecraft.item.ArmorItem.Type.HELMET, 0), 0,
+                            net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_LEATHER,
+                            () -> net.minecraft.recipe.Ingredient.ofItems(net.minecraft.item.Items.STRING),
+                            java.util.List.of(new net.minecraft.item.ArmorMaterial.Layer(dev.spiritarts.SpiritArts.id("blindfold"))), 0f, 0f));
+    public static final Item BLINDFOLD = register("blindfold", new net.minecraft.item.ArmorItem(BLINDFOLD_MATERIAL,
+            net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
     public static final Item NAIL = register("nail", new Item(new Item.Settings()));
     public static final Item STRAW_DOLL = register("straw_doll", new StrawDollItem(new Item.Settings().maxCount(1)));
     /** Only drawn above a Mahoraga's Wheel user's head; never in a creative tab. */
@@ -27,6 +36,7 @@ public final class ModItems {
 
     public static void init() {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> e.add(NAIL));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> e.add(BLINDFOLD));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> e.add(WHEEL_SEAL));
     }
 }
