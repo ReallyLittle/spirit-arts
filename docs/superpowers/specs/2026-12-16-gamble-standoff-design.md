@@ -35,12 +35,12 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
 - Nobody takes damage during the domain.
 - The jackpot stays as it is.
 - Jackpot chance per domain: a coin flip, about 1 in 2.
-- The domain glows white instead of the old pachinko look.
+- The whole domain glows softly white. The only things visible in it: the other person and two very fast trains, one on each side of the line, passing both players.
 
 ## The flow
 1. **Cast.** The target is the lock-on target if any, else the living entity nearest the crosshair within a 45° cone, else the nearest living entity in range (18). If there's no target, the domain doesn't open, costs nothing, and the actionbar says "No one to gamble with."
 2. **Setup** (during the existing 20-tick windup). The dome sphere still forms in the real world as the cast visual.
-   - Then a temporary Fantasy void world opens. Hakari and the target are moved there to ±7 blocks from the arena centre, facing each other, on a display-block floor strip.
+   - Then a temporary Fantasy void world opens. Hakari and the target are moved there to ±7 blocks from the arena centre, facing each other. No floor or other objects; both simply hang in the glow.
    - Original world and position, rotation and velocity are stored so both can be returned at the end.
 3. **Frozen.** Both have no movement, no jumping, no gravity drift, no attacks, no item use and no abilities. Looking around is allowed. Mobs get their AI paused. All damage to either is cancelled, whatever the source.
 4. **Spins.**
@@ -48,8 +48,8 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
    - It ends early on a jackpot.
    - Spins cost nothing extra: the cast already costs 100% SE. The per-spin SE/heart cost and the All In (+50% damage taken) state are removed.
 5. **Spin effects become show only.**
-   - Reserve Balls: steel balls pour past.
-   - Shutter Doors: train doors slam shut beside the enemy, with no damage and no root.
+   - Reserve Balls: shown only on the HUD reels (no objects in the arena).
+   - Shutter Doors: shown only on the HUD reels (no objects in the arena).
    - Consecutive: nothing to undo, so it only counts toward its 4-in-a-row rule.
    - Colours still raise the odds. Fever stacks earned outside still count.
 6. **End.**
@@ -58,10 +58,10 @@ The owner wants Hakari's domain closer to canon and more of a moment. Canon: the
    - **Bust:** the existing Burnout ×2 and Exhausted apply to Hakari. The enemy is freed at the same instant.
 
 ## Look
-- **Backdrop.** The pachinko-board shader (pins, falling balls, neon, bulbs, carpet) is removed. **The arena glows white** (owner): bright white sky and fog, and a softly glowing white floor strip, with the trains and screen standing out against it. The dome shell seen from outside in the real world turns white to match (my call).
-- **Trains.** Drawn by the client at full frame rate, not server-moved display entities, so they stay smooth at high speed. Two tracks at ±4 blocks from the line. On each track a train (the existing train look, drawn client-side) loops end to end, one each way, appearing and vanishing at the corridor ends, with a passing whoosh and bell. No collision.
-- **Screen.** A large departure-board screen at one end of the line, side-on so both players see it, shows the three numbers and the colour. It replaces the floating text board. The HUD reels stay.
-- **Reach.** A short train-romance card (existing scenario names: Transit Card, Seat Struggle, Potty Emergency, Friday Night Final Train) shows on both screens while the last number slows.
+- **Arena (owner).** Pachinko-board shader removed. Everything is a soft, even white glow (white sky, fog and light, no floor, no horizon). **Nothing else is visible in the world except the other person and the two trains.** The dome shell seen from outside in the real world turns white to match (my call).
+- **Trains.** Exactly two trains, one per track, very fast. Drawn by the client at full frame rate, not server-moved display entities, so they stay smooth at high speed. Two tracks at ±4 blocks from the line. On each track a train (the existing train look, drawn client-side) loops end to end, one each way, appearing and vanishing at the corridor ends, with a passing whoosh and bell. No collision.
+- **Numbers.** No screen in the world. The three numbers and their colour are shown only on each player's HUD (existing reels); there's no floating board.
+- **Reach.** A short train-romance card (existing scenario names: Transit Card, Seat Struggle, Potty Emergency, Friday Night Final Train) shows on each player's HUD (not in the world) while the last number slows.
 - **Rules card.** The enemy (if a player) gets a short plain-language card at the start: "You're in a gamble. Nobody can move or be hurt. If three numbers match, Hakari hits a jackpot. If not, he's left drained."
 
 ## Builder's calls (marked as mine)
