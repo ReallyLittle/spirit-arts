@@ -41,6 +41,12 @@ if (-not (Test-Path $cfg)) {
     Write-Host 'Created instance: Spirit Arts (Fabric 1.21.1)'
 }
 
+# Keep an existing instance's Fabric Loader up to date (All the Heads needs 0.19.4 or later).
+$packFile = Join-Path $inst 'mmc-pack.json'
+$packText = [IO.File]::ReadAllText($packFile)
+$newPack = [regex]::Replace($packText, '("uid":\s*"net\.fabricmc\.fabric-loader",\s*"version":\s*")[^"]+(")', '${1}0.19.4${2}')
+if ($newPack -ne $packText) { [IO.File]::WriteAllText($packFile, $newPack); Write-Host 'Fabric Loader set to 0.19.4' }
+
 Get-ChildItem $mods -Filter 'spirit-arts-*.jar' | Remove-Item -Force
 Copy-Item $modJar $mods -Force
 Copy-Item $fabricApi $mods -Force

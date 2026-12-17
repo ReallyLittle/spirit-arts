@@ -13,10 +13,11 @@
   },
   "mixins": ["spiritarts.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.18.4",
+    "fabricloader": ">=0.19.4",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": ">=0.116.8",
-    "veil": "*"
+    "veil": "*",
+    "alltheheads": "*"
   }
 }
