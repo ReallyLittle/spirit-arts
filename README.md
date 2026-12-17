@@ -115,6 +115,7 @@ Everything else ships inside the jar: Veil, Fantasy, Pehkui, All the Heads and t
 |---|---|
 | `config/spiritarts.json` (server) | `abilities_break_blocks`, awakening XP, domain burnout time |
 | `config/spiritarts-roll.json` (server) | Roll odds per tier, which tier each character is in, one player per character on/off. A help note is inside. |
+| `Spirit-Arts-Roll-Mascot-Template.zip` (optional, on the Releases page) | A resource pack template for the roll screen's mascot: five labeled picture slots and the speech-bubble lines, with a how-to. Put in your own art; set it as a server resource pack so every player sees it. |
 | `config/spiritarts/images/` (each player) | Your own pictures beside the Roll button: `roll_idle.png`, `roll_spin.png`, `roll_win.png`. See the README.txt there. |
 
 An op can free a player's character with `/spirit technique clear <player>`; that player rolls again.

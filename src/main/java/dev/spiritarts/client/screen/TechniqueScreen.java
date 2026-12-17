@@ -214,7 +214,7 @@ public class TechniqueScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
         if (roll) {
             mascot.draw(ctx, RollMascotLayer.Layer.FRONT, left, top, width, age, delta, leftPose(), rightPose());
-            mascot.bubble(ctx, textRenderer, mascotLine(), !rolled, left, top, width, age, delta);
+            mascot.bubble(ctx, textRenderer, mascotLine(), rolled ? leftPose() : rightPose(), left, top, width, age, delta);
             drawRollInfo(ctx, left, top);
         }
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);

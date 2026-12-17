@@ -72,31 +72,36 @@ final class RollMascotLayer {
         return 1 + (c + 1) * y * y * y + c * y * y;
     }
 
-    /**
-     * The speech bubble, in the empty side column under the arrow on the speaker's side, its tail pointing up at him.
-     * @param right true if the speaker is the right-hand pose
-     */
-    void bubble(DrawContext ctx, TextRenderer tr, Text line, boolean right, int left, int top, int screenW, int age, float delta) {
+    /** The speech bubble, beside the speaker's head on the outside, its tail pointing at him. */
+    void bubble(DrawContext ctx, TextRenderer tr, Text line, State speaker, int left, int top, int screenW, int age, float delta) {
         String key = line.getString();
         if (!key.equals(saying)) { saying = key; sayingAt = age; }
-        int bw = 86, x = right ? left + W + 8 : left - 8 - bw, y = top + 108;
-        if (x < 2 || x + bw > screenW - 2) return;
+        Spot sp = spot(speaker);
+        if (!fits(sp, left, top, screenW)) return;
+        boolean onRight = sp.x() > W / 2;                         // right-hand poses talk to the right
+        int bw = 80;
         List<OrderedText> lines = tr.wrapLines(line, bw - 10);
         int bh = lines.size() * 10 + 8;
+        int headY = top + sp.bottom() - Math.round(sp.h() * 0.72f);
+        int x = onRight ? left + sp.x() + sp.w() + 7 : left + sp.x() - 7 - bw;
+        int y = Math.max(2, headY - bh / 2);
+        if (x < 2 || x + bw > screenW - 2) return;
+        int tailY = Math.max(y + 4, Math.min(y + bh - 5, headY));
         float s = backOut(Math.min(1, (age - sayingAt + delta) / 5f));
-        float tx = right ? x + bw - 20 : x + 20;                  // tail sits under the speaker
+        float px = onRight ? x : x + bw;                          // grows out of the tail
         var m = ctx.getMatrices();
         m.push();
-        m.translate(tx, y, 0);
+        m.translate(px, tailY, 0);
         m.scale(s, s, 1);
-        m.translate(-tx, -y, 0);
+        m.translate(-px, -tailY, 0);
         int ink = 0xFF111111, paper = 0xFFFFFFFF;
         ctx.fill(x - 1, y - 1, x + bw + 1, y + bh + 1, ink);
         ctx.fill(x, y, x + bw, y + bh, paper);
-        int ti = (int) tx;
-        for (int i = 0; i < 6; i++) {                             // the tail, pointing up
-            ctx.fill(ti - (6 - i) / 2 - 1, y - i - 1, ti + (6 - i) / 2 + 1, y - i, ink);
-            if (i < 5) ctx.fill(ti - (6 - i) / 2, y - i, ti + (6 - i) / 2, y - i + 1, paper);
+        for (int i = 0; i < 6; i++) {                             // the tail, pointing sideways at him
+            int half = (6 - i) / 2;
+            int tx = onRight ? x - i - 1 : x + bw + i;
+            ctx.fill(tx, tailY - half - 1, tx + 1, tailY + half + 1, ink);
+            if (i < 5) ctx.fill(onRight ? tx + 1 : tx - 1, tailY - half, onRight ? tx + 2 : tx, tailY + half, paper);
         }
         for (int i = 0; i < lines.size(); i++) ctx.drawText(tr, lines.get(i), x + 5, y + 5 + i * 10, ink, false);
         m.pop();
