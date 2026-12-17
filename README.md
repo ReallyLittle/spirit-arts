@@ -155,4 +155,4 @@ Spirit Arts bundles or adapts these open-source projects; see [THIRD_PARTY_NOTIC
 
 ## License
 
-All rights reserved. This is a private fan project; third-party components keep their own licences as listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+All rights reserved. This is a fan project shared for players; third-party components keep their own licences as listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
