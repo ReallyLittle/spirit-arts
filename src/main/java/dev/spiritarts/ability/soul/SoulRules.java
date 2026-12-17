@@ -38,10 +38,20 @@ public final class SoulRules {
             "minecraft:cow", "minecraft:ravager",
             "minecraft:sheep", "minecraft:vindicator",
             "minecraft:chicken", "minecraft:vex",
-            "minecraft:villager", "minecraft:pillager");
+            "minecraft:villager", "spiritarts:transfigured_human"); // a person, twisted into something else
 
     public static Optional<String> reshapeInto(String entityId) {
         return Optional.ofNullable(RESHAPE.get(entityId));
+    }
+
+    /** Soul Grab kills a player outright (reshaping their soul) once they're down to {@code killHealth} or less. */
+    public static boolean touchKills(float health, float killHealth) {
+        return health <= killHealth;
+    }
+
+    /** Villagers panic within {@code range} blocks of Mahito or one of his transfigured humans. */
+    public static boolean scared(double distanceSq, double range) {
+        return distanceSq < range * range;
     }
 
     /** How many of the oldest allies crumble so one more fits under {@code cap}. */

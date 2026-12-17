@@ -37,5 +37,17 @@ public final class ModEntities {
                     .trackingTickInterval(20) // like arrows: nails stuck in blocks are saved
                     .build(SpiritArts.id("nail").toString()));
 
-    public static void init() {}
+    /** A villager Mahito reshaped (Reshape). Never saved: Allies removes any found on load. */
+    public static final EntityType<dev.spiritarts.entity.TransfiguredHumanEntity> TRANSFIGURED_HUMAN = Registry.register(Registries.ENTITY_TYPE,
+            SpiritArts.id("transfigured_human"),
+            EntityType.Builder.<dev.spiritarts.entity.TransfiguredHumanEntity>create(dev.spiritarts.entity.TransfiguredHumanEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.55f, 2.5f).eyeHeight(2.2f).maxTrackingRange(8).disableSaving()
+                    .build(SpiritArts.id("transfigured_human").toString()));
+
+    public static void init() {
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(TRANSFIGURED_HUMAN,
+                net.minecraft.entity.mob.ZombieEntity.createZombieAttributes()
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, 30)
+                        .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE, 5));
+    }
 }

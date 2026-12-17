@@ -15,11 +15,12 @@ public final class SoulParams {
      * Soul Grab and Release share one slot.
      * @param maxHealth strongest mob (max health) that can be grabbed; @param twistTicks how long a twisted limb lasts
      */
-    public record SoulGrab(double range, float maxHealth, int twistTicks, double releaseRange, int lifetimeTicks, int cap) {
+    public record SoulGrab(double range, float maxHealth, int twistTicks, float killHealth, double releaseRange, int lifetimeTicks, int cap) {
         public static final MapCodec<SoulGrab> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.doubleRange(1, 8).optionalFieldOf("range", 3.0).forGetter(SoulGrab::range),
                 Codec.floatRange(1, 1024).optionalFieldOf("max_health", 40f).forGetter(SoulGrab::maxHealth),
                 Codec.intRange(0, 1200).optionalFieldOf("twist_ticks", 80).forGetter(SoulGrab::twistTicks),
+                Codec.floatRange(0, 1024).optionalFieldOf("kill_health", 6f).forGetter(SoulGrab::killHealth),
                 Codec.doubleRange(1, 8).optionalFieldOf("release_range", 5.0).forGetter(SoulGrab::releaseRange),
                 Codec.intRange(20, 72000).optionalFieldOf("lifetime_ticks", 1200).forGetter(SoulGrab::lifetimeTicks),
                 Codec.intRange(1, 20).optionalFieldOf("cap", 3).forGetter(SoulGrab::cap)
@@ -28,7 +29,8 @@ public final class SoulParams {
         public static Map<String, String> placeholders(SoulGrab p) {
             return Map.of("range", NumberText.of(p.range), "hearts", NumberText.of(p.maxHealth / 2),
                     "twist", NumberText.of(p.twistTicks / 20.0), "release_range", NumberText.of(p.releaseRange),
-                    "seconds", NumberText.of(p.lifetimeTicks / 20.0), "cap", NumberText.of(p.cap));
+                    "seconds", NumberText.of(p.lifetimeTicks / 20.0), "cap", NumberText.of(p.cap),
+                    "kill_hearts", NumberText.of(p.killHealth / 2));
         }
     }
 

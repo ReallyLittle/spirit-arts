@@ -21,8 +21,8 @@ public final class ClientHands {
     private ClientHands() {}
 
     private static final String TYPE = "self_embodiment_of_perfection";
-    private static final int HANDS = 44;
-    private static final float SIZE = 2.2f;
+    private static final int HANDS = 90;
+    private static final float SIZE = 3.4f;
     private static final BlockState SKIN = Blocks.WHITE_TERRACOTTA.getDefaultState();
     private static final int LIGHT = LightmapTextureManager.pack(11, 11);
 

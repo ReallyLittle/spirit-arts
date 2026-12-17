@@ -27,6 +27,7 @@ public final class SpiritArtsClient implements ClientModInitializer {
         ModParticleFactories.register();
         EntityModelLayerRegistry.registerModelLayer(GravityOrbModel.LAYER, GravityOrbModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GRAVITY_ORB, GravityOrbRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TRANSFIGURED_HUMAN, dev.spiritarts.client.render.TransfiguredHumanRenderer::new);
         EntityRendererRegistry.register(ModEntities.RED_SHOT, ctx -> new dev.spiritarts.client.render.TintedOrbRenderer<>(ctx, 0xFFFF3020, 0.8f));
         EntityRendererRegistry.register(ModEntities.HOLLOW_PURPLE, ctx -> new dev.spiritarts.client.render.TintedOrbRenderer<>(ctx, 0xFFB040FF, 3.0f));
         EntityRendererRegistry.register(ModEntities.NAIL, dev.spiritarts.client.render.NailRenderer::new);

@@ -20,7 +20,7 @@ class SoulRulesTest {
         assertEquals(Optional.of("minecraft:ravager"), SoulRules.reshapeInto("minecraft:cow"));
         assertEquals(Optional.of("minecraft:vindicator"), SoulRules.reshapeInto("minecraft:sheep"));
         assertEquals(Optional.of("minecraft:vex"), SoulRules.reshapeInto("minecraft:chicken"));
-        assertEquals(Optional.of("minecraft:pillager"), SoulRules.reshapeInto("minecraft:villager"));
+        assertEquals(Optional.of("spiritarts:transfigured_human"), SoulRules.reshapeInto("minecraft:villager"));
         assertEquals(Optional.empty(), SoulRules.reshapeInto("minecraft:zombie"));
     }
 
@@ -68,5 +68,17 @@ class SoulRulesTest {
     @Test void sneakingShrinksOtherwiseGrows() {
         assertEquals(SoulRules.Shape.SMALL, SoulRules.shape(true));
         assertEquals(SoulRules.Shape.BIG, SoulRules.shape(false));
+    }
+
+    @Test void aBadlyHurtPlayerIsKilledByTheTouchOthersAreTwisted() {
+        assertTrue(SoulRules.touchKills(6f, 6f));
+        assertTrue(SoulRules.touchKills(1f, 6f));
+        assertFalse(SoulRules.touchKills(6.5f, 6f));
+        assertFalse(SoulRules.touchKills(20f, 6f));
+    }
+
+    @Test void villagersPanicNearMahitoOrHisHumans() {
+        assertTrue(SoulRules.scared(9.9 * 9.9, 10));
+        assertFalse(SoulRules.scared(10.1 * 10.1, 10));
     }
 }

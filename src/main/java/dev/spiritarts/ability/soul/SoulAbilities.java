@@ -38,6 +38,10 @@ import java.util.Set;
 public final class SoulAbilities {
     private SoulAbilities() {}
 
+    /** Soul Grab's killing touch: ignores armour, enchantments and Resistance. */
+    public static final net.minecraft.registry.RegistryKey<net.minecraft.entity.damage.DamageType> SOUL_RESHAPE =
+            net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.DAMAGE_TYPE, SpiritArts.id("soul_reshape"));
+
     /** Bosses keep their souls: they can't be grabbed or released. */
     static final Set<EntityType<?>> BOSSES = Set.of(EntityType.WITHER, EntityType.ENDER_DRAGON, EntityType.WARDEN,
             EntityType.ELDER_GUARDIAN);
@@ -60,6 +64,19 @@ public final class SoulAbilities {
             }, SoulParams.SoulGrab::placeholders));
 
     private static boolean grab(ServerPlayerEntity caster, ServerWorld world, LivingEntity t, SoulParams.SoulGrab p) {
+        if (t instanceof ServerPlayerEntity pl && SoulRules.touchKills(pl.getHealth(), p.killHealth())) {
+            // Badly hurt: Mahito simply reshapes their soul. They die and he keeps their head.
+            Vec3d at = pl.getPos();
+            pl.damage(world.getDamageSources().create(SOUL_RESHAPE, caster), Float.MAX_VALUE);
+            world.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_BONE_BLOCK_BREAK, SoundCategory.PLAYERS, 1.5f, 0.4f);
+            if (!pl.isAlive()) { // a totem of undying still saves them
+                ItemStack head = new ItemStack(net.minecraft.item.Items.PLAYER_HEAD);
+                head.set(net.minecraft.component.DataComponentTypes.PROFILE, new net.minecraft.component.type.ProfileComponent(pl.getGameProfile()));
+                world.spawnEntity(new net.minecraft.entity.ItemEntity(world, at.x, at.y + 0.5, at.z, head));
+            }
+            caster.swingHand(Hand.MAIN_HAND, true);
+            return true;
+        }
         if (t instanceof ServerPlayerEntity pl) {
             pl.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, p.twistTicks(), 1));
             pl.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, p.twistTicks(), 0));
