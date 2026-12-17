@@ -187,6 +187,7 @@ public class TechniqueScreen extends Screen {
     public void tick() {
         if (mode == Mode.PICKER && mainButton != null && closeIn < 0 && !rolled) mainButton.active = pickedTechnique() != null;
         if (mode == Mode.PICKER) tickSpin();
+        age++;
         if (closeIn > 0 && --closeIn == 0) close();
     }
 
@@ -204,12 +205,18 @@ public class TechniqueScreen extends Screen {
         ScreenPage page = page();
         int left = layout.left(), top = layout.top();
 
+        boolean roll = mode == Mode.PICKER;
+        if (roll) mascot.draw(ctx, RollMascotLayer.Layer.BEHIND, left, top, width, age, delta, leftPose(), rightPose());
         ctx.drawGuiTexture(WINDOW, left, top, W, H);
         drawContent(ctx, page, left, top);
         ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
         dev.spiritarts.client.IconDraw.draw(ctx, page.icon(), left + 15, top + 15);
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
-        if (mode == Mode.PICKER) drawRollInfo(ctx, left, top);
+        if (roll) {
+            mascot.draw(ctx, RollMascotLayer.Layer.FRONT, left, top, width, age, delta, leftPose(), rightPose());
+            mascot.bubble(ctx, textRenderer, mascotLine(), !rolled, left, top, width, age, delta);
+            drawRollInfo(ctx, left, top);
+        }
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
 
         ctx.drawGuiTexture(SCROLL_SLOT, left + SLOT_X, top + SLOT_Y, 8, SLOT_H);
@@ -219,9 +226,20 @@ public class TechniqueScreen extends Screen {
     }
 
     /** The scrolling list, clipped to the window's content band. */
-    private static final int MASCOT_W = 64, MASCOT_H = 80;
+    private final RollMascotLayer mascot = new RollMascotLayer();
+    private int age;
 
-    /** Above the window: the character's tier and odds, or who has it. Either side: the mascot poses. */
+    /** What the mascot says: about the page you're looking at, then while it spins, then when it lands. */
+    private Text mascotLine() {
+        if (rolled) return Text.translatable(spinning() ? "screen.spiritarts.mascot.spin" : "screen.spiritarts.mascot.win");
+        ClientInfo.Technique t = pickedTechnique();
+        var e = t == null ? null : dev.spiritarts.client.ClientRoll.entry(t.id());
+        if (e == null) return Text.translatable("screen.spiritarts.mascot.uncommon");
+        if (!e.holder().isEmpty()) return Text.translatable("screen.spiritarts.mascot.taken");
+        return Text.translatable("screen.spiritarts.mascot." + e.tier());
+    }
+
+    /** Above the window: the character's tier and odds, or who has it. */
     private void drawRollInfo(DrawContext ctx, int left, int top) {
         ClientInfo.Technique t = pickedTechnique();
         var e = t == null ? null : dev.spiritarts.client.ClientRoll.entry(t.id());
@@ -233,9 +251,6 @@ public class TechniqueScreen extends Screen {
             int c = !e.holder().isEmpty() ? 0xFF7060 : color;
             ctx.drawCenteredTextWithShadow(textRenderer, line, left + TechniqueScreenLayout.W / 2, layout.rollInfoY(), c);
         }
-        int y = top + TechniqueScreenLayout.H - MASCOT_H, lx = left - MASCOT_W - 8, rx = left + TechniqueScreenLayout.W + 8;
-        if (lx >= 2) dev.spiritarts.client.RollMascot.draw(ctx, leftPose(), lx, y, MASCOT_W, MASCOT_H);
-        if (rx + MASCOT_W <= width - 2) dev.spiritarts.client.RollMascot.draw(ctx, rightPose(), rx, y, MASCOT_W, MASCOT_H);
     }
 
     private void drawContent(DrawContext ctx, ScreenPage page, int left, int top) {

@@ -371,5 +371,11 @@
   "screen.spiritarts.tier.uncommon": "Uncommon",
   "screen.spiritarts.tier.rare": "Rare",
   "screen.spiritarts.odds": "%s · %s%% chance",
-  "screen.spiritarts.taken": "Taken by %s"
+  "screen.spiritarts.taken": "Taken by %s",
+  "screen.spiritarts.mascot.rare": "Ooh, a rare one! Feeling lucky?",
+  "screen.spiritarts.mascot.uncommon": "Decent odds on this one.",
+  "screen.spiritarts.mascot.common": "The safe bet. Probably.",
+  "screen.spiritarts.mascot.taken": "Somebody beat you to it!",
+  "screen.spiritarts.mascot.spin": "Come on, come on…",
+  "screen.spiritarts.mascot.win": "JACKPOT!!"
 }
