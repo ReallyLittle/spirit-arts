@@ -2,7 +2,7 @@
   "type": "spiritarts:reshape",
   "se_cost": 50,
   "cooldown_ticks": 100,
-  "icon": "minecraft:item/piglin_head",
+  "icon": "spiritarts:icon/ability/reshape",
   "params": {
     "range": 3.0,
     "lifetime_ticks": 1200,

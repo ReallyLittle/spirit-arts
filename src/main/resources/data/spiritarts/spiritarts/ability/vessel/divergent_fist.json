@@ -2,6 +2,6 @@
   "type": "spiritarts:divergent_fist",
   "se_cost": 20,
   "cooldown_ticks": 40,
-  "icon": "minecraft:item/mace",
+  "icon": "spiritarts:icon/ability/divergent_fist",
   "params": { "range": 3.5, "damage": 6.0, "echo_delay_ticks": 8, "echo_fraction": 0.7 }
 }

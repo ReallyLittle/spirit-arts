@@ -3,7 +3,7 @@
   "se_cost": 20,
   "cooldown_ticks": 60,
   "drain_per_tick": 0.2,
-  "icon": "minecraft:item/player_head",
+  "icon": "spiritarts:icon/ability/self_transfiguration",
   "params": {
     "big_scale": 1.5,
     "big_damage": 0.4,

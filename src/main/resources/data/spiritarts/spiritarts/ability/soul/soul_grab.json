@@ -2,7 +2,7 @@
   "type": "spiritarts:soul_grab",
   "se_cost": 35,
   "cooldown_ticks": 40,
-  "icon": "alltheheads:minecraft/enderman",
+  "icon": "spiritarts:icon/ability/soul_grab",
   "params": {
     "range": 3.0,
     "max_health": 40.0,

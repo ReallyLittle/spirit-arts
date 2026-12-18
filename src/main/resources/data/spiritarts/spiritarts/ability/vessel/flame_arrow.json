@@ -3,6 +3,6 @@
   "se_cost": 150,
   "cooldown_ticks": 400,
   "fingers": 12,
-  "icon": "minecraft:item/fire_charge",
+  "icon": "spiritarts:icon/ability/flame_arrow",
   "params": { "charge_ticks": 20, "speed": 2.2, "range": 64.0, "damage": 14.0, "power": 3.0 }
 }

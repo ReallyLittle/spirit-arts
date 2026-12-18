@@ -2,6 +2,6 @@
   "type": "spiritarts:express_line",
   "se_cost": 50,
   "cooldown_ticks": 0,
-  "icon": "minecraft:item/minecart",
+  "icon": "spiritarts:icon/ability/express_line",
   "params": { "distance": 12.0, "damage": 5.0, "window_ticks": 60, "cooldown_ticks": 120, "lucky_chance": 0.25 }
 }

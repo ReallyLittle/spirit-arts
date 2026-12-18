@@ -9,6 +9,7 @@ All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https:
 - Issue templates, contributing guide and this changelog.
 - **Settings screen** (Mod Menu's Configure button, or `/spiritsettings`): camera shake and screen flash strength, screen warp, tips and the roll screen mascot on or off. Saved per player in `config/spiritarts-client.json`.
 - Admin commands: `/spirit who` (who holds each character), `/spirit reload` (re-read the config files; vanilla `/reload` does too), `/spirit fingers <player> <count>`; `/spirit technique <id> [player]` and `/spirit cooldowns reset [player]` can target another player.
+- Icons for every Vessel and Idle Transfiguration ability, both techniques, Self-Embodiment of Perfection and Express Line (they used vanilla item pictures).
 ### Fixed
 - Mahoraga's Wheel slashes and the Flame Arrow explosion no longer break blocks inside spawn protection.
 - Transfigured humans no longer make the server scan every entity in every world twice a second.

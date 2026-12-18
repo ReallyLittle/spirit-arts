@@ -1,6 +1,6 @@
 {
   "type": "spiritarts:self_embodiment_of_perfection",
-  "icon": "minecraft:item/wither_skeleton_skull",
+  "icon": "spiritarts:icon/dome/self_embodiment_of_perfection",
   "se_cost_fraction": 0.8,
   "backlash_pct_per_hp": 4,
   "radius": 18,

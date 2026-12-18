@@ -1092,6 +1092,203 @@ public class ArtGenerator {
     }
 
     // ---------------------------------------------------------------- main
+
+    // ---------------------------------------------------------------- Vessel, Idle Transfiguration, Express Line
+    static final int SKIN = c(0xE8B890), SKIN_HI = c(0xFFD8B8), SKIN_LO = c(0xB07850);
+    static final int PALE = c(0xC8D0D8), PALE_LO = c(0x98A6B8), STITCH = c(0x2A2A3A);
+
+    /** Express Line: a train charging out of the frame on its rails, speed lines behind. */
+    static Canvas iconExpressLine() {
+        Canvas cv = new Canvas("express_line", 16, 16);
+        cv.map(1, 1, new String[]{
+                "..............",
+                "....bbbbbbbbb.",
+                "...bwwwwwwwwb.",
+                "-..bwkkwwkkwb.",
+                "--.bwkkwwkkwb.",
+                "...bbbbbbbbbb.",
+                "-.-bbbbYYbbbb.",
+                "...byybbbbyyb.",
+                "--.bbbbbbbbbb.",
+                "...dddddddddd.",
+                "....dd....dd..",
+                "rrrrrrrrrrrrrr",
+        }, 'b', c(0xB8BCC8), 'w', c(0xD8E8FF), 'k', c(0x506080), 'Y', GOLD[3], 'y', c(0xFFF0A0),
+                'd', c(0x5A5E6A), '-', c(0xE8F0FF), 'r', c(0x6A5040));
+        return cv.outline(OUTLINE);
+    }
+
+    /** Dismantle: two clean parallel cuts. */
+    static Canvas iconDismantle() {
+        Canvas cv = new Canvas("dismantle", 16, 16);
+        for (int k = 0; k < 2; k++) {
+            int ox = k * 5;
+            for (int i = 0; i < 10; i++) {
+                cv.set(ox + 3 + i, 12 - i, c(0xFFFFFF));
+                cv.set(ox + 3 + i, 13 - i, RED[2]);
+            }
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    /** Divergent Fist: a fist with its cursed-energy echo a beat behind it. */
+    static Canvas iconDivergentFist() {
+        Canvas cv = new Canvas("divergent_fist", 16, 16);
+        String[] fist = {
+                ".ssssssss.",
+                "sffffffffs",
+                "sfFfFfFfFs",
+                "sffffffffs",
+                "sffffffffs",
+                "ssfffffffs",
+                ".sffffffs.",
+                ".sffffffs.",
+                "..ssssss..",
+        };
+        cv.map(5, 2, fist, 's', BLUE[1], 'f', BLUE[2], 'F', BLUE[3]);           // the echo
+        cv.map(2, 5, fist, 's', SKIN_LO, 'f', SKIN, 'F', SKIN_HI);
+        return cv.outline(OUTLINE);
+    }
+
+    /** Flame Arrow: a streak of fire, white-hot at the head. */
+    static Canvas iconFlameArrow() {
+        Canvas cv = new Canvas("flame_arrow", 16, 16);
+        cv.map(1, 1, new String[]{
+                "...........yy.",
+                ".........yYYy.",
+                "........yYYo..",
+                ".......oYYo...",
+                "......oYo.....",
+                ".....oYo......",
+                "....oYo.......",
+                "...oYo........",
+                "..rYo.........",
+                ".rro..........",
+                "rro...........",
+                ".r............",
+        }, 'y', c(0xFFF4C0), 'Y', c(0xFFD040), 'o', c(0xF07020), 'r', c(0xA02010));
+        return cv.outline(OUTLINE);
+    }
+
+    /** The sealed shrine: a dark shrine with a seal across its door. */
+    static Canvas iconSealedShrine() {
+        Canvas cv = new Canvas("sealed_shrine", 16, 16);
+        cv.map(1, 1, new String[]{
+                "......kk......",
+                "..kkkkkkkkkk..",
+                "kkkRRRRRRRRkkk",
+                ".kRRRRRRRRRRk.",
+                "...rr....rr...",
+                "...rr.ww.rr...",
+                "...rrwwwwrr...",
+                "...rr.wm.rr...",
+                "...rr.ww.rr...",
+                "...rr....rr...",
+                ".kkkkkkkkkkkk.",
+                ".kkkkkkkkkkkk.",
+        }, 'k', c(0x2A1A1A), 'R', RED[1], 'r', RED[0], 'w', c(0xF0E6C8), 'm', RED[2]);
+        return cv.outline(OUTLINE);
+    }
+
+    /** Idle Transfiguration: a face sewn together from two halves. */
+    static Canvas iconIdleTransfiguration() {
+        Canvas cv = new Canvas("idle_transfiguration", 16, 16);
+        cv.map(1, 1, new String[]{
+                "...hhhhhhhh...",
+                "..hhhhhhhhhh..",
+                ".hpppppsPPPPh.",
+                ".pppppsPPPPPP.",
+                ".ppkkpsPPkkPP.",
+                ".ppkkpsPPkkPP.",
+                ".pppppsPPPPPP.",
+                ".ppssssssPPPP.",
+                ".pppsPPPPPPPP.",
+                "..ppsPmmmmPP..",
+                "...psPPPPPP...",
+                "....sPPPPP....",
+        }, 'h', c(0x5A6C8A), 'p', PALE, 'P', PALE_LO, 's', STITCH, 'k', c(0x30405A), 'm', c(0x5A2030));
+        return cv.outline(OUTLINE);
+    }
+
+    /** Self-Transfiguration: a hand whose fingers stretch into spikes. */
+    static Canvas iconSelfTransfiguration() {
+        Canvas cv = new Canvas("self_transfiguration", 16, 16);
+        cv.map(1, 1, new String[]{
+                "..t...t...t...",
+                "..t..tt..tt...",
+                "..tt.tt..t....",
+                "..pt.pt.pt....",
+                "..pp.pp.pp....",
+                "..pp.pp.pp.pp.",
+                "..pppppppppp..",
+                "..pppppppppp..",
+                "...ppsssspp...",
+                "...pPPPPPPp...",
+                "....pPPPPp....",
+                ".....pPPp.....",
+        }, 't', c(0x8090A0), 'p', PALE, 'P', PALE_LO, 's', STITCH);
+        return cv.outline(OUTLINE);
+    }
+
+    /** Reshape: a soul twisted into a spiral. */
+    static Canvas iconReshape() {
+        Canvas cv = new Canvas("reshape", 16, 16);
+        for (double t = 0; t < 15; t += 0.05) {
+            double r = 0.6 + t * 0.42, a = t * 1.15;
+            int x = (int) Math.round(8 + Math.cos(a) * r - 0.5), y = (int) Math.round(8 + Math.sin(a) * r - 0.5);
+            cv.set(x, y, t < 5 ? CYAN[3] : t < 10 ? CYAN[2] : CYAN[1]);
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    /** Soul Grab: an open hand closing on a soul. */
+    static Canvas iconSoulGrab() {
+        Canvas cv = new Canvas("soul_grab", 16, 16);
+        bevel(cv, teardrop(8, 5.5, 3.2, 0.5), CYAN[1], CYAN[2], CYAN[3]);
+        cv.map(2, 7, new String[]{
+                "p..........p",
+                "pp.p.pp.p.pp",
+                ".pppppppppp.",
+                ".pppppppppp.",
+                "..pPPPPPPp..",
+                "...pPPPPp...",
+                "....pPPp....",
+                "....pPPp....",
+        }, 'p', PALE, 'P', PALE_LO);
+        return cv.outline(OUTLINE);
+    }
+
+    /** Self-Embodiment of Perfection: a dark dome sewn shut. */
+    static Canvas iconSelfEmbodiment() {
+        Canvas cv = new Canvas("self_embodiment_of_perfection", 16, 16);
+        sphere(cv, 8, 8.5, 6.8, VOID);
+        for (int x = 3; x <= 12; x++) {
+            cv.set(x, 9, PALE);
+            if (x % 2 == 1) { cv.set(x, 8, PALE_LO); cv.set(x, 10, PALE_LO); }
+        }
+        return cv.outline(OUTLINE);
+    }
+
+    /** Vessel: the eyes, with the marks beneath them. */
+    static Canvas iconVessel() {
+        Canvas cv = new Canvas("vessel", 16, 16);
+        cv.map(1, 1, new String[]{
+                "..ffffffffff..",
+                ".ffffffffffff.",
+                ".ffmmffffmmff.",
+                ".ffffffffffff.",
+                ".fkkkkffkkkkf.",
+                ".kwwRwkfkwRwwk",
+                ".fkkkkffkkkkf.",
+                ".fmmffffffmmf.",
+                ".fmmffffffmmf.",
+                ".ffffffffffff.",
+                "..ffffssffff..",
+                "...ffffffff...",
+        }, 'f', SKIN, 'm', c(0x1A1014), 'k', c(0x1A1014), 'w', c(0xF4ECE0), 'R', RED[2], 's', SKIN_LO);
+        return cv.outline(OUTLINE);
+    }
+
     public static void main(String[] args) throws IOException {
         // HUD
         sprite("hud/se_pip_full", pip("se_pip_full", BLUE, false));
@@ -1157,6 +1354,18 @@ public class ArtGenerator {
         save(nailModelSheet(true), TEXTURES.resolve("item/nail_model_blood.png"));
         save(hammerModelSheet(), TEXTURES.resolve("item/hammer_model.png"));
         sprite("icon/ability/nail_burst", iconNailBurst());
+
+        sprite("icon/ability/express_line", iconExpressLine());
+        sprite("icon/ability/dismantle", iconDismantle());
+        sprite("icon/ability/divergent_fist", iconDivergentFist());
+        sprite("icon/ability/flame_arrow", iconFlameArrow());
+        sprite("icon/ability/sealed_shrine", iconSealedShrine());
+        sprite("icon/ability/self_transfiguration", iconSelfTransfiguration());
+        sprite("icon/ability/reshape", iconReshape());
+        sprite("icon/ability/soul_grab", iconSoulGrab());
+        sprite("icon/dome/self_embodiment_of_perfection", iconSelfEmbodiment());
+        sprite("icon/technique/idle_transfiguration", iconIdleTransfiguration());
+        sprite("icon/technique/vessel", iconVessel());
 
         // Particles
         Path particles = TEXTURES.resolve("particle");
