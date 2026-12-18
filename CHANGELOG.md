@@ -11,7 +11,7 @@ All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https:
 - Admin commands: `/spirit who` (who holds each character), `/spirit reload` (re-read the config files; vanilla `/reload` does too), `/spirit fingers <player> <count>`; `/spirit technique <id> [player]` and `/spirit cooldowns reset [player]` can target another player.
 - Icons for every Vessel and Idle Transfiguration ability, both techniques, Self-Embodiment of Perfection and Express Line (they used vanilla item pictures).
 ### Changed
-- **Shutter Strike** reworked: two train doors appear flat above and below the target and slam shut, pinning it between them (no more trains from the sides).
+- **Shutter Strike** reworked: two flat train doors slide in from either side at waist height and slam their edges shut on the target, pinning it.
 - **Express Line** flows better: you step off the train still moving, the ride climbs 1-block steps, and a countdown shows the ride-back window. Anyone it runs over is Shutter Strike's target for 2 seconds (even behind you, at double range).
 - The mascot now also leans on tip pop-ups and sits on the Fever Jackpot page of your technique menu (the "Mascot" setting turns all of it off).
 ### Fixed
