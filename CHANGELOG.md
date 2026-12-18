@@ -3,6 +3,8 @@
 All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https://semver.org/); while the mod is `0.x`, minor versions may change saves or balance.
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-17 - Ready for servers
 ### Added
 - Version check on join: a client with a different Spirit Arts version is turned away with a message naming the server's version.
 - Continuous integration: every push is built and tested on GitHub.
@@ -33,6 +35,7 @@ All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https:
 ### Added
 - First public release: Spatial Manipulation, Fever Jackpot, Straw Doll, Mahoraga's Wheel, Idle Transfiguration and Vessel (in progress), Domain Expansions, Black Flash, Simple Domain, the HUD and the technique screens.
 
-[Unreleased]: https://github.com/ReallyLittle/spirit-arts/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ReallyLittle/spirit-arts/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ReallyLittle/spirit-arts/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ReallyLittle/spirit-arts/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ReallyLittle/spirit-arts/releases/tag/v0.1.0
