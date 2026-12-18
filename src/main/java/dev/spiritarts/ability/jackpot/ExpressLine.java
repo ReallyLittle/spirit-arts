@@ -48,6 +48,21 @@ public final class ExpressLine implements AbilityBehavior<ExpressLineParams> {
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
 
+    /** Who each rider last ran over, and when: Shutter Strike locks onto them for {@link ExpressRules#COMBO_TICKS}. */
+    private record Clip(UUID target, long at) {}
+    private static final Map<UUID, Clip> LAST_CLIP = new HashMap<>();
+
+    /** The enemy this player just ran over with Express Line, if still fresh, alive and within {@code range}; else null. */
+    public static LivingEntity comboTarget(ServerPlayerEntity p, double range) {
+        Clip c = LAST_CLIP.get(p.getUuid());
+        if (c == null) return null;
+        if (p.getServerWorld().getTime() - c.at() > ExpressRules.COMBO_TICKS) { LAST_CLIP.remove(p.getUuid()); return null; }
+        return p.getServerWorld().getEntity(c.target()) instanceof LivingEntity e && e.isAlive()
+                && e.squaredDistanceTo(p) <= range * range ? e : null;
+    }
+
+    public static void forgetCombo(ServerPlayerEntity p) { LAST_CLIP.remove(p.getUuid()); }
+
     static {
         ServerTickEvents.END_SERVER_TICK.register(ExpressLine::tick);
     }
@@ -82,14 +97,20 @@ public final class ExpressLine implements AbilityBehavior<ExpressLineParams> {
         return true;
     }
 
-    /** Furthest free spot along the line, stopping at the first wall. */
+    /** Furthest free spot along the line: climbs single-block steps (up to {@link ExpressRules#MAX_STEPS}), stops at walls. */
     private static Vec3d lineEnd(ServerPlayerEntity p, Vec3d start, Vec3d dir, double distance) {
         ServerWorld w = p.getServerWorld();
         Box box = p.getBoundingBox();
         Vec3d last = start;
+        int steps = 0;
         for (double d = 0.5; d <= distance; d += 0.5) {
-            Vec3d at = start.add(dir.multiply(d));
-            if (!w.isSpaceEmpty(p, box.offset(at.subtract(start)))) break;
+            Vec3d at = start.add(dir.multiply(d)).add(0, steps, 0);
+            if (!w.isSpaceEmpty(p, box.offset(at.subtract(start)))) {
+                Vec3d up = at.add(0, 1, 0);
+                if (steps >= ExpressRules.MAX_STEPS || !w.isSpaceEmpty(p, box.offset(up.subtract(start)))) break;
+                steps++;
+                at = up;
+            }
             last = at;
         }
         return last;
@@ -126,12 +147,19 @@ public final class ExpressLine implements AbilityBehavior<ExpressLineParams> {
                     r.riding = false;
                     TrainStrikes.removeCar(p.getServerWorld(), r.car);
                     r.car = List.of();
+                    // Step off the train still moving, so the ride flows into running or a follow-up.
+                    Vec3d carry = dir.multiply(ExpressRules.EXIT_SPEED);
+                    p.setVelocity(carry.x, 0.1, carry.z);
+                    p.velocityModified = true;
                     if (r.back) { finish(p, r); it.remove(); }
                     else r.windowLeft = r.p.windowTicks();
                 }
             } else if (--r.windowLeft <= 0) {
                 finish(p, r);
                 it.remove();
+            } else if (r.windowLeft % 10 == 0) {
+                p.sendMessage(Text.translatable("message.spiritarts.express.ride_back",
+                        Text.keybind("key.spiritarts.activate_ability"), (r.windowLeft + 19) / 20).formatted(Formatting.YELLOW), true);
             }
         }
     }
@@ -143,6 +171,7 @@ public final class ExpressLine implements AbilityBehavior<ExpressLineParams> {
         for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(1.0),
                 e -> e != p && e.isAlive() && !e.isSpectator() && !r.hit.contains(e.getUuid()))) {
             r.hit.add(e.getUuid());
+            LAST_CLIP.put(p.getUuid(), new Clip(e.getUuid(), w.getTime()));
             e.damage(w.getDamageSources().playerAttack(p), GlassCannon.abilityDamage(r.p.damage(), Fever.active(p)));
             Vec3d push = side.multiply(side.dotProduct(e.getPos().subtract(p.getPos())) >= 0 ? 1.1 : -1.1);
             e.addVelocity(push.x, 0.35, push.z);

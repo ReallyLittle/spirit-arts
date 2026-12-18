@@ -73,11 +73,11 @@
   "technique.spiritarts.fever_jackpot": "Fever Jackpot",
   "technique.spiritarts.fever_jackpot.desc": "Your energy runs on luck. Slam spectral train doors, bounce steel balls between enemies, and in your Domain, gamble for a jackpot that makes you almost unkillable.",
   "ability.spiritarts.jackpot.shutter_strike": "Shutter Strike",
-  "ability.spiritarts.jackpot.shutter_strike.summary": "Two trains slam shut on an enemy.",
-  "ability.spiritarts.jackpot.shutter_strike.desc": "Two trains rush in from either side and slam their doors shut on the enemy you're facing, up to {range} blocks away: {damage} damage, and they're held in place until the trains hit and then for {root} seconds more. Anyone else the trains run into along the way takes the same damage and is thrown aside. Used inside your Domain, it spins the machine again.",
+  "ability.spiritarts.jackpot.shutter_strike.summary": "Two train doors slam shut on an enemy.",
+  "ability.spiritarts.jackpot.shutter_strike.desc": "Two train doors appear flat above and below the enemy you're facing, up to {range} blocks away, and slam shut, pinning them between: {damage} damage, and they're held in place for {root} seconds. Someone you just ran over with Express Line is targeted instead, even behind you and twice as far. Used inside your Domain, it spins the machine again.",
   "ability.spiritarts.jackpot.express_line": "Express Line",
   "ability.spiritarts.jackpot.express_line.summary": "Ride a train in, then snap back out.",
-  "ability.spiritarts.jackpot.express_line.desc": "A train carries you up to {distance} blocks the way you're facing. Anyone it runs into takes {damage} damage, is thrown aside, and adds a Fever stack (better jackpot odds).\n\nFor {window} seconds afterwards, press again to ride back to where you started, for free.\n\nWhen the ride is over the ability waits {cooldown} seconds, but there's a {lucky}% chance your luck skips the wait. While a jackpot is running, it always does.",
+  "ability.spiritarts.jackpot.express_line.desc": "A train carries you up to {distance} blocks the way you're facing, climbing small steps, and you step off still moving. Anyone it runs into takes {damage} damage, is thrown aside, and adds a Fever stack (better jackpot odds). For 2 seconds, Shutter Strike locks onto them.\n\nFor {window} seconds afterwards, press again to ride back to where you started, for free.\n\nWhen the ride is over the ability waits {cooldown} seconds, but there's a {lucky}% chance your luck skips the wait. While a jackpot is running, it always does.",
   "dome.spiritarts.idle_death_gamble": "Idle Death Gamble",
   "dome.spiritarts.idle_death_gamble.desc": "Your Domain Expansion: an all-or-nothing bet. Press {key} and hold a {windup}-second hand sign; any hit breaks it, and nothing is spent. It needs an enemy within {radius} blocks and costs {percent}% of your max SE (any shortfall is paid in health, half a heart per {backlash}% missing). You and the enemy you're aiming at are taken to a glowing white place, face to face, with two trains rushing past. Neither of you can move, attack, use anything or be hurt. You both watch up to 5 spins of three numbers from 1 to 7: two matching is a reach, and the colour shows your odds (rainbow is a sure jackpot). About half of all gambles hit. Three of a kind is a JACKPOT: you're both sent back, and for 4:11 your SE is unlimited, nothing has a cooldown, the trains hit twice as hard and Pachinko bounces to 6 enemies, you heal 3 hearts a second and shake off bad effects, you move and hit much harder and faster, only a single hit of at least your max health can kill you, and your Domain is ready again for free. An odd jackpot raises your odds next time; an even one makes the next machine spin twice as fast. No match after 5 spins is a bust: you're both sent back, your technique burns out for twice as long ({burnout} doubled), and you're Exhausted for 20 seconds (weaker, slower, no SE comes back), with the enemy right in front of you.",
   "effect.spiritarts.jackpot": "Jackpot",
@@ -394,6 +394,8 @@
   "option.spiritarts.screen_warp.tip": "Effects that bend the whole screen, like Black Flash's distortion.",
   "option.spiritarts.hint_toasts": "Tips",
   "option.spiritarts.hint_toasts.tip": "Small pop-ups that explain things the first time they happen.",
-  "option.spiritarts.roll_mascot": "Roll Screen Mascot",
-  "option.spiritarts.roll_mascot.tip": "The character who hangs around the window when you roll your technique."
+  "option.spiritarts.roll_mascot": "Mascot",
+  "option.spiritarts.roll_mascot.tip": "The character on the roll screen, beside tips, and on the Fever Jackpot page.",
+  "screen.spiritarts.mascot.own": "Nice pick. You've got taste.",
+  "message.spiritarts.express.ride_back": "Press %s to ride back · %ss"
 }

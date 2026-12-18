@@ -126,6 +126,7 @@ public final class SpiritArts implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(DomeProtection::restoreAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             TrainStrikes.clearAll();
+            dev.spiritarts.dome.gamble.ShutterDoors.clearAll();
             GambleFx.clearAll();
             DomeManager.closeAll(server, CloseReason.SERVER_STOP);
             DomeProtection.restoreAll(server);

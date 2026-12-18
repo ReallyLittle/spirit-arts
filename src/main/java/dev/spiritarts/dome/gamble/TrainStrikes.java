@@ -199,10 +199,15 @@ public final class TrainStrikes {
 
     /** One train car whose nose is at {@code pos}, facing {@code yaw}. Move it with {@link #moveCar}, end it with {@link #removeCar}. */
     public static List<Entity> spawnCar(ServerWorld world, Vec3d pos, float yaw) {
+        return spawnParts(world, TrainModel.CAR, pos, yaw);
+    }
+
+    /** Any block model (train car, shutter door) at {@code pos}, facing {@code yaw}; tagged for crash clean-up. */
+    public static List<Entity> spawnParts(ServerWorld world, List<TrainModel.Part> model, Vec3d pos, float yaw) {
         List<Entity> parts = new ArrayList<>();
         spawning = true;
         try {
-            for (TrainModel.Part p : TrainModel.CAR) {
+            for (TrainModel.Part p : model) {
                 Entity e = EntityType.loadEntityWithPassengers(partNbt(p, pos, yaw), world, x -> x);
                 if (e != null && world.spawnEntity(e)) parts.add(e);
             }

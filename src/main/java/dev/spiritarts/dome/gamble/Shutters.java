@@ -15,7 +15,7 @@ public final class Shutters {
     private Shutters() {}
 
     public static void slam(ServerPlayerEntity caster, LivingEntity target, float damage, int rootTicks) {
-        TrainStrikes.start(caster, target, damage, rootTicks);
+        ShutterDoors.slam(caster, target, damage, rootTicks);
     }
 
     /** A glowing steel ball's path between two points. */

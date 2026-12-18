@@ -6,6 +6,12 @@ public final class ExpressRules {
 
     /** Ticks one ride (in or back out) takes. */
     public static final int DASH_TICKS = 5;
+    /** Blocks per tick you keep moving when the ride ends. */
+    public static final double EXIT_SPEED = 0.8;
+    /** How many one-block steps a ride climbs. */
+    public static final int MAX_STEPS = 2;
+    /** How long someone you ran over stays Shutter Strike's target. */
+    public static final int COMBO_TICKS = 40;
 
     public enum Press { DASH, RETURN, BUSY }
 

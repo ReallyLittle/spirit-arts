@@ -18,6 +18,7 @@ public final class HintToasts {
                 Text.keybind("key.spiritarts.activate_ability"), Text.keybind("key.spiritarts.cycle_ability"),
                 Text.keybind("key.spiritarts.technique_screen"), Text.keybind("key.spiritarts.adaptations"),
                 Text.keybind("key.spiritarts.ultimate"), Text.keybind("key.spiritarts.reinforce"));
-        client.getToastManager().add(SystemToast.create(client, HINT, title, body));
+        SystemToast toast = SystemToast.create(client, HINT, title, body);
+        client.getToastManager().add(ClientSettings.get().rollMascot ? new HakariToast(toast) : toast);
     }
 }

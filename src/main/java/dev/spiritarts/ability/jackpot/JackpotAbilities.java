@@ -28,7 +28,10 @@ public final class JackpotAbilities {
     /** Spectral train doors slam shut on the enemy you're facing. */
     public static final AbilityType<ShutterStrikeParams> SHUTTER_STRIKE = AbilityTypes.register(new AbilityType<>(
             SpiritArts.id("shutter_strike"), ShutterStrikeParams.CODEC, (caster, data, a) -> {
-                LivingEntity target = aim(caster, a.params().range());
+                // Combo: whoever Express Line just ran over is the target, even behind you, at double range.
+                LivingEntity combo = ExpressLine.comboTarget(caster, a.params().range() * 2);
+                LivingEntity target = combo != null ? combo : aim(caster, a.params().range());
+                if (combo != null) ExpressLine.forgetCombo(caster);
                 if (target == null) return false;
                 Shutters.slam(caster, target, GlassCannon.abilityDamage(a.params().damage(), Fever.active(caster)), a.params().rootTicks());
                 bonus(caster);

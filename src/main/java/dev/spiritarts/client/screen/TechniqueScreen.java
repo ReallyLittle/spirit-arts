@@ -206,20 +206,21 @@ public class TechniqueScreen extends Screen {
         int left = layout.left(), top = layout.top();
 
         boolean roll = mode == Mode.PICKER;
-        boolean mascotOn = roll && dev.spiritarts.client.ClientSettings.get().rollMascot;
+        // He also hangs around his own technique's page, for a Fever Jackpot player.
+        boolean hisPage = mode == Mode.VIEWER && Math.floorMod(index, 2) == 0
+                && FEVER_JACKPOT.equals(dev.spiritarts.client.ClientSpiritState.techniqueId);
+        boolean mascotOn = (roll || hisPage) && dev.spiritarts.client.ClientSettings.get().rollMascot;
         if (mascotOn) mascot.draw(ctx, RollMascotLayer.Layer.BEHIND, left, top, width, age, delta, leftPose(), rightPose());
         ctx.drawGuiTexture(WINDOW, left, top, W, H);
         drawContent(ctx, page, left, top);
         ctx.drawGuiTexture(NAME_PLATE, left + 10, top + 10, 150, 26);
         dev.spiritarts.client.IconDraw.draw(ctx, page.icon(), left + 15, top + 15);
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(page.name().getString(), 112), left + 39, top + 19, PLATE_TEXT);
-        if (roll) {
-            if (mascotOn) {
-                mascot.draw(ctx, RollMascotLayer.Layer.FRONT, left, top, width, age, delta, leftPose(), rightPose());
-                mascot.bubble(ctx, textRenderer, mascotLine(), rolled ? leftPose() : rightPose(), left, top, width, age, delta);
-            }
-            drawRollInfo(ctx, left, top);
+        if (mascotOn) {
+            mascot.draw(ctx, RollMascotLayer.Layer.FRONT, left, top, width, age, delta, leftPose(), rightPose());
+            mascot.bubble(ctx, textRenderer, mascotLine(), rolled ? leftPose() : rightPose(), left, top, width, age, delta);
         }
+        if (roll) drawRollInfo(ctx, left, top);
         ctx.drawCenteredTextWithShadow(textRenderer, page.title(), width / 2, layout.titleY(), 0xFFFFFF);
 
         ctx.drawGuiTexture(SCROLL_SLOT, left + SLOT_X, top + SLOT_Y, 8, SLOT_H);
@@ -233,7 +234,10 @@ public class TechniqueScreen extends Screen {
     private int age;
 
     /** What the mascot says: about the page you're looking at, then while it spins, then when it lands. */
+    private static final net.minecraft.util.Identifier FEVER_JACKPOT = dev.spiritarts.SpiritArts.id("fever_jackpot");
+
     private Text mascotLine() {
+        if (mode == Mode.VIEWER) return Text.translatable("screen.spiritarts.mascot.own");
         if (rolled) return Text.translatable(spinning() ? "screen.spiritarts.mascot.spin" : "screen.spiritarts.mascot.win");
         ClientInfo.Technique t = pickedTechnique();
         var e = t == null ? null : dev.spiritarts.client.ClientRoll.entry(t.id());
