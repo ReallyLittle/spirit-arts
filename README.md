@@ -6,7 +6,8 @@
   <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge">
   <img alt="Fabric Loader 0.19.4+" src="https://img.shields.io/badge/Fabric%20Loader-0.19.4%2B-DBD0B4?style=for-the-badge">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-282%20passing-8A4FFF?style=for-the-badge">
+  <a href="https://github.com/ReallyLittle/spirit-arts/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/ReallyLittle/spirit-arts/build.yml?branch=main&style=for-the-badge"></a>
+  <a href="https://github.com/ReallyLittle/spirit-arts/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ReallyLittle/spirit-arts?style=for-the-badge&color=8A4FFF"></a>
   <img alt="License: All Rights Reserved" src="https://img.shields.io/badge/license-All%20Rights%20Reserved-555555?style=for-the-badge">
 </p>
 
@@ -24,6 +25,7 @@
 - [Installation](#installation)
 - [Building from source](#building-from-source)
 - [Project layout](#project-layout)
+- [Contributing](#contributing)
 - [Credits](#credits)
 
 ## Features
@@ -150,6 +152,10 @@ docs/superpowers/               design specs and implementation plans
 ```
 
 Pure game rules live in small classes (`*Rules.java`) with JUnit tests under `src/test/`.
+
+## Contributing
+
+Found a bug or have an idea? Open an [issue](https://github.com/ReallyLittle/spirit-arts/issues/new/choose); the forms ask for what's needed. See [CONTRIBUTING.md](CONTRIBUTING.md) for building and code rules, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Credits
 

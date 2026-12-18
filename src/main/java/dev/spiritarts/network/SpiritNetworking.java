@@ -13,6 +13,7 @@ public final class SpiritNetworking {
     private SpiritNetworking() {}
 
     public static void initCommon() {
+        VersionCheck.initCommon();
         PayloadTypeRegistry.playS2C().register(SyncSpiritPayload.ID, SyncSpiritPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DefinitionsSyncPayload.ID, DefinitionsSyncPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ReinforcePayload.ID, ReinforcePayload.CODEC);

@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https://semver.org/); while the mod is `0.x`, minor versions may change saves or balance.
+
+## [Unreleased]
+### Added
+- Version check on join: a client with a different Spirit Arts version is turned away with a message naming the server's version.
+- Continuous integration: every push is built and tested on GitHub.
+- Issue templates, contributing guide and this changelog.
+
+## [0.2.0] - 2026-12-17 - The Roll
+### Added
+- **The Roll**: new players browse every character, then press Roll; a slot-style reel picks one, weighted by rarity (common / uncommon / rare).
+- One player per character on a server (configurable). Each page shows its odds, or who already has it.
+- `config/spiritarts-roll.json`: odds, tiers and the one-per-character rule, with a help note inside.
+- `/spirit technique clear [player]` frees a player's character so they can roll again.
+- Roll screen mascot: perches on the window, rises from behind the frame, talks in speech bubbles. Pictures and lines can be replaced by a resource pack (template attached to the release).
+- Vessel: Dismantle, Cleave (sneak + Dismantle), Flame Arrow and passive healing, unlocked by fingers.
+### Changed
+- Finger Bearers only appear in large structures (Ancient Cities, Strongholds, Mansions, Fortresses, Bastions, End Cities, Trial Chambers).
+
+## [0.1.0] - 2026-12-16
+### Added
+- First public release: Spatial Manipulation, Fever Jackpot, Straw Doll, Mahoraga's Wheel, Idle Transfiguration and Vessel (in progress), Domain Expansions, Black Flash, Simple Domain, the HUD and the technique screens.
+
+[Unreleased]: https://github.com/ReallyLittle/spirit-arts/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ReallyLittle/spirit-arts/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ReallyLittle/spirit-arts/releases/tag/v0.1.0

@@ -1,0 +1,16 @@
+name: Idea or balance feedback
+description: A new technique, a change to an existing one, or a balance note.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should change, and what moment in the show (if any) it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What feels wrong or missing today.

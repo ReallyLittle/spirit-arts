@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 public final class SpiritArtsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ClientVersionCheck.register();
         SpiritKeybinds.register();
         ModParticleFactories.register();
         EntityModelLayerRegistry.registerModelLayer(GravityOrbModel.LAYER, GravityOrbModel::getTexturedModelData);
