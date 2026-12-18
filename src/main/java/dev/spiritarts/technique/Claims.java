@@ -34,6 +34,13 @@ public final class Claims extends PersistentState {
         return out;
     }
 
+    /** Every held character and who holds it, sorted by character. */
+    public java.util.SortedMap<String, String> holders() {
+        java.util.SortedMap<String, String> out = new java.util.TreeMap<>();
+        byPlayer.values().forEach(c -> out.put(c.technique(), c.name()));
+        return out;
+    }
+
     /** The name of someone else who has this character, or null. */
     @Nullable
     public String holder(String technique, UUID self) {

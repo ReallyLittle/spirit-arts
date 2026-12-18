@@ -377,5 +377,12 @@
   "screen.spiritarts.mascot.common": "The safe bet. Probably.",
   "screen.spiritarts.mascot.taken": "Somebody beat you to it!",
   "screen.spiritarts.mascot.spin": "Come on, come on…",
-  "screen.spiritarts.mascot.win": "JACKPOT!!"
+  "screen.spiritarts.mascot.win": "JACKPOT!!",
+  "command.spiritarts.technique_set_for": "Set %s's Innate Technique to %s",
+  "command.spiritarts.cooldowns_reset_for": "Reset %s's ability cooldowns",
+  "command.spiritarts.fingers_set": "%s now has %s finger(s)",
+  "command.spiritarts.reloaded": "Spirit Arts config files reloaded",
+  "command.spiritarts.who_header": "Characters on this server:",
+  "command.spiritarts.who_held": "%s: %s",
+  "command.spiritarts.who_free": "%s: free"
 }

@@ -68,7 +68,9 @@ public class FlameArrowEntity extends Entity {
 
     private void burst(ServerWorld w, Vec3d at, @Nullable LivingEntity hit) {
         if (hit != null) hit.damage(w.getDamageSources().indirectMagic(this, owner), params.damage());
-        boolean breaks = SpiritServerConfig.current().abilitiesBreakBlocks() && owner.canModifyBlocks();
+        // Explosions ignore spawn protection in vanilla; this one doesn't, so it can't grief a server's spawn.
+        boolean breaks = SpiritServerConfig.current().abilitiesBreakBlocks() && owner.canModifyBlocks()
+                && (!(owner instanceof net.minecraft.entity.player.PlayerEntity pl) || w.canPlayerModifyAt(pl, net.minecraft.util.math.BlockPos.ofFloored(at)));
         w.createExplosion(this, w.getDamageSources().explosion(this, owner), null, at.x, at.y, at.z, params.power(), true,
                 breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
         w.spawnParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 120, 1.2, 1.2, 1.2, 0.25);

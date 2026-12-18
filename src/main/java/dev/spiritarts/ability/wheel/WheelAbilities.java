@@ -105,14 +105,14 @@ public final class WheelAbilities {
             float dmg = le.getType().isIn(EntityTypeTags.UNDEAD) ? damage * p.undeadMultiplier() : damage;
             le.damage(w.getDamageSources().playerAttack(caster), dmg);
         }
-        if (!SpiritServerConfig.current().abilitiesBreakBlocks()) return;
+        if (!SpiritServerConfig.current().abilitiesBreakBlocks() || !caster.canModifyBlocks()) return;
         int r = (int) Math.ceil(p.range()), broken = 0;
         BlockPos base = caster.getBlockPos();
         for (BlockPos pos : BlockPos.iterate(base.add(-r, 0, -r), base.add(r, 3, r))) {
             if (broken >= maxBlocks) break;
             if (!inArc(look, eye, Vec3d.ofBottomCenter(pos), p.range(), cosHalf)) continue;
             BlockState s = w.getBlockState(pos);
-            if (s.isAir() || !cuttable(s)) continue;
+            if (s.isAir() || !cuttable(s) || !w.canPlayerModifyAt(caster, pos)) continue;   // spawn protection, world border
             if (w.breakBlock(pos.toImmutable(), true, caster)) broken++;
         }
     }

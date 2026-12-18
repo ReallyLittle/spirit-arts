@@ -67,6 +67,12 @@ public final class SpiritArts implements ModInitializer {
         return Identifier.of(MOD_ID, path);
     }
 
+    /** Reads the server's config files; called at start-up and by /reload and /spirit reload. */
+    public static void loadConfigs() {
+        SpiritServerConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json"));
+        dev.spiritarts.config.RollConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts-roll.json"));
+    }
+
     @Override
     public void onInitialize() {
         SpiritAttachments.init();
@@ -103,12 +109,10 @@ public final class SpiritArts implements ModInitializer {
         WorldEffectManager.init();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new SpiritDataLoader());
 
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-            SpiritServerConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts.json"));
-            dev.spiritarts.config.RollConfig.load(FabricLoader.getInstance().getConfigDir().resolve("spiritarts-roll.json"));
-        });
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> loadConfigs());
         PickerManager.init();
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+            loadConfigs();   // vanilla /reload also re-reads the config files
             SpiritNetworking.broadcastDefinitions(server);
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 SpiritEnergy.applyBasics(player);
