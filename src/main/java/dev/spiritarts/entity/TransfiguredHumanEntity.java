@@ -36,6 +36,12 @@ public class TransfiguredHumanEntity extends ZombieVillagerEntity {
     }
 
     @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (getWorld() instanceof net.minecraft.server.world.ServerWorld w) dev.spiritarts.ability.soul.VillagerFear.fromTransfigured(w, this);
+    }
+
+    @Override
     protected boolean burnsInDaylight() { return false; }
 
     @Override

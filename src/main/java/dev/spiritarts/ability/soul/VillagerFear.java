@@ -30,11 +30,13 @@ public final class VillagerFear {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (!p.isSpectator() && TECHNIQUE.equals(SpiritEnergy.get(p).techniqueId())) scare(p.getServerWorld(), p);
         }
-        for (ServerWorld w : server.getWorlds()) {
-            for (Entity e : w.iterateEntities()) {
-                if (e instanceof TransfiguredHumanEntity h && h.isAlive()) scare(w, h);
-            }
-        }
+        // Transfigured humans scare villagers from their own tick (see TransfiguredHumanEntity#mobTick),
+        // so no scan of every entity in every world is needed here.
+    }
+
+    /** Called by each transfigured human every {@link #EVERY} ticks. */
+    public static void fromTransfigured(ServerWorld w, TransfiguredHumanEntity h) {
+        if (h.age % EVERY == 0) scare(w, h);
     }
 
     private static void scare(ServerWorld w, Entity source) {

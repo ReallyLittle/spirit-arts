@@ -11,6 +11,7 @@ All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https:
 - Admin commands: `/spirit who` (who holds each character), `/spirit reload` (re-read the config files; vanilla `/reload` does too), `/spirit fingers <player> <count>`; `/spirit technique <id> [player]` and `/spirit cooldowns reset [player]` can target another player.
 ### Fixed
 - Mahoraga's Wheel slashes and the Flame Arrow explosion no longer break blocks inside spawn protection.
+- Transfigured humans no longer make the server scan every entity in every world twice a second.
 
 ## [0.2.0] - 2026-12-17 - The Roll
 ### Added
