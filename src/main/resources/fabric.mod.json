@@ -10,9 +10,13 @@
   "environment": "*",
   "entrypoints": {
     "main": ["dev.spiritarts.SpiritArts"],
-    "client": ["dev.spiritarts.client.SpiritArtsClient"]
+    "client": ["dev.spiritarts.client.SpiritArtsClient"],
+    "modmenu": ["dev.spiritarts.client.ModMenuEntry"]
   },
   "mixins": ["spiritarts.mixins.json"],
+  "suggests": {
+    "modmenu": "*"
+  },
   "depends": {
     "fabricloader": ">=0.19.4",
     "minecraft": "~1.21.1",

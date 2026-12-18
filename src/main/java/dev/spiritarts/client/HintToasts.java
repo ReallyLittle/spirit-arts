@@ -12,6 +12,7 @@ public final class HintToasts {
     private static final SystemToast.Type HINT = new SystemToast.Type(9000L);
 
     public static void show(MinecraftClient client, HintPayload p) {
+        if (!ClientSettings.get().hintToasts) return;
         Text title = Text.translatable("hint.spiritarts." + p.id() + ".title");
         Text body = Text.translatable("hint.spiritarts." + p.id(),
                 Text.keybind("key.spiritarts.activate_ability"), Text.keybind("key.spiritarts.cycle_ability"),

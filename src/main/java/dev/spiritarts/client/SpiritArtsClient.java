@@ -24,6 +24,13 @@ public final class SpiritArtsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientVersionCheck.register();
+        ClientSettings.load();
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
+                dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("spiritsettings").executes(ctx -> {
+                    var mc = ctx.getSource().getClient();
+                    mc.send(() -> mc.setScreen(new dev.spiritarts.client.screen.SettingsScreen(null)));
+                    return 1;
+                })));
         SpiritKeybinds.register();
         ModParticleFactories.register();
         EntityModelLayerRegistry.registerModelLayer(GravityOrbModel.LAYER, GravityOrbModel::getTexturedModelData);

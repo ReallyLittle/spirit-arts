@@ -7,6 +7,10 @@ All notable changes to Spirit Arts. Versions follow [Semantic Versioning](https:
 - Version check on join: a client with a different Spirit Arts version is turned away with a message naming the server's version.
 - Continuous integration: every push is built and tested on GitHub.
 - Issue templates, contributing guide and this changelog.
+- **Settings screen** (Mod Menu's Configure button, or `/spiritsettings`): camera shake and screen flash strength, screen warp, tips and the roll screen mascot on or off. Saved per player in `config/spiritarts-client.json`.
+- Admin commands: `/spirit who` (who holds each character), `/spirit reload` (re-read the config files; vanilla `/reload` does too), `/spirit fingers <player> <count>`; `/spirit technique <id> [player]` and `/spirit cooldowns reset [player]` can target another player.
+### Fixed
+- Mahoraga's Wheel slashes and the Flame Arrow explosion no longer break blocks inside spawn protection.
 
 ## [0.2.0] - 2026-12-17 - The Roll
 ### Added

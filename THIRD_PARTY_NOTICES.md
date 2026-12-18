@@ -39,3 +39,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 ## Pehkui and KanosConfig (Virtuoel)
 - Pehkui 3.8.3 (https://github.com/Virtuoel/Pehkui), MIT, bundled unmodified (jar-in-jar) from Modrinth. Resizes the player for Self-Transfiguration.
 - Pehkui bundles KanosConfig 0.4.1 (https://github.com/Virtuoel/KanosConfig), MIT. `libs/KanosConfig-0.4.1.jar` is that same jar, used only so the dev game and tests can load Pehkui.
+
+## Mod Menu (optional, not bundled)
+TerraformersMC, MIT License. https://github.com/TerraformersMC/ModMenu
+Used only at compile time to add a "Configure" button that opens the Spirit Arts settings screen when Mod Menu is installed. No Mod Menu code ships in the Spirit Arts jar.

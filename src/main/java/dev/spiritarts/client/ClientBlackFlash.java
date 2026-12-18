@@ -48,7 +48,7 @@ public final class ClientBlackFlash {
         if (warp > 0) warp--;
         if (flash > 0) flash--;
         if (shake > 0) shake--;
-        boolean want = warp > 0;
+        boolean want = warp > 0 && ClientSettings.get().screenWarp;
         if (want != warpOn) {
             try {
                 var post = foundry.veil.api.client.render.VeilRenderSystem.renderer().getPostProcessingManager();
@@ -68,7 +68,7 @@ public final class ClientBlackFlash {
         if (shake <= 0) return 0f;
         float left = (shake - tickDelta) / SHAKE_TICKS;
         float t = (MinecraftClient.getInstance().player == null ? 0 : MinecraftClient.getInstance().player.age) + tickDelta;
-        return MathHelper.sin(t * freq * 3.1f) * left * (0.9f + 0.35f * strength);
+        return MathHelper.sin(t * freq * 3.1f) * left * (0.9f + 0.35f * strength) * (float) ClientSettings.get().cameraShake;
     }
 
     public static void renderHud(DrawContext ctx, RenderTickCounter counter) {
@@ -89,7 +89,7 @@ public final class ClientBlackFlash {
         int bands = 10, depth = Math.max(w, h) / 9;
         for (int i = 0; i < bands; i++) {
             float k = 1f - i / (float) bands;
-            int a = (int) (200 * f * k * k);
+            int a = (int) (200 * f * k * k * ClientSettings.get().screenFlashes);
             int col = (a << 24) | (i < 3 ? 0x000000 : 0x7A0008);
             int d0 = i * depth / bands, d1 = (i + 1) * depth / bands;
             ctx.fill(0, d0, w, d1, col);

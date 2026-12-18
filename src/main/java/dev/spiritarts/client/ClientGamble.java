@@ -113,7 +113,7 @@ public final class ClientGamble {
         if (mc.player == null || mc.options.hudHidden) return;
         int cx = ctx.getScaledWindowWidth() / 2;
         if (flash > 0) {
-            int a = (int) (180 * flash / 30f);
+            int a = (int) (180 * flash / 30f * ClientSettings.get().screenFlashes);
             ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), (a << 24) | 0xFFD040);
         }
         drawPerks(ctx, mc);

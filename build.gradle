@@ -9,6 +9,8 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 
 repositories {
+    // Mod Menu (TerraformersMC, MIT): optional; adds a Configure button for the settings screen.
+    maven { name = "Terraformers"; url = "https://maven.terraformersmc.com/releases" }
     // Veil (FoundryMC, LGPL-3.0): the rendering library used to draw domes.
     maven { name = "BlameJared"; url = "https://maven.blamejared.com" }
     // Fantasy (NucleoidMC, LGPL-3.0): temporary runtime worlds for the Idle Death Gamble arena.
@@ -22,6 +24,7 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:11.0.3"
     // Bundled inside the Spirit Arts jar, so players install nothing extra.
     modImplementation("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}") {
         exclude group: "maven.modrinth"

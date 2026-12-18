@@ -384,5 +384,16 @@
   "command.spiritarts.reloaded": "Spirit Arts config files reloaded",
   "command.spiritarts.who_header": "Characters on this server:",
   "command.spiritarts.who_held": "%s: %s",
-  "command.spiritarts.who_free": "%s: free"
+  "command.spiritarts.who_free": "%s: free",
+  "screen.spiritarts.settings": "Spirit Arts Settings",
+  "option.spiritarts.camera_shake": "Camera Shake",
+  "option.spiritarts.camera_shake.tip": "How hard the camera shakes on impacts like Black Flash.",
+  "option.spiritarts.screen_flashes": "Screen Flashes",
+  "option.spiritarts.screen_flashes.tip": "How bright full-screen flashes are, like Black Flash's edges and the jackpot.",
+  "option.spiritarts.screen_warp": "Screen Warp",
+  "option.spiritarts.screen_warp.tip": "Effects that bend the whole screen, like Black Flash's distortion.",
+  "option.spiritarts.hint_toasts": "Tips",
+  "option.spiritarts.hint_toasts.tip": "Small pop-ups that explain things the first time they happen.",
+  "option.spiritarts.roll_mascot": "Roll Screen Mascot",
+  "option.spiritarts.roll_mascot.tip": "The character who hangs around the window when you roll your technique."
 }
